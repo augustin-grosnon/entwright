@@ -23,6 +23,7 @@ target_sources(
         src/ECS/ComponentManager.cpp
         src/ECS/EntityManager.cpp
         src/ECS/EntitySignatures.cpp
+        src/ECS/QueryCache.cpp
         src/ECS/World.cpp
 )
 

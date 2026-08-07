@@ -27,7 +27,8 @@ public:
     );
 
 
-    [[nodiscard]] auto get(
+    [[nodiscard]]
+    auto get(
         Entity entity
     ) const -> const ComponentMask&;
 

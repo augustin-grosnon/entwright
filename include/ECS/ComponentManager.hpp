@@ -3,10 +3,13 @@
 #include "Core/Types.hpp"
 #include "ECS/Component.hpp"
 #include "ECS/ComponentStorage.hpp"
+#include "ECS/ComponentStorageBase.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/EntitySignatures.hpp"
+#include "ECS/QueryAccess.hpp"
 
 #include <cassert>
+#include <cstddef>
 #include <memory>
 #include <unordered_map>
 
@@ -95,6 +98,37 @@ public:
     );
 
 
+    [[nodiscard]]
+    auto getStorageBase(
+        ComponentID id
+    ) -> QueryAccess*;
+
+    [[nodiscard]]
+    auto getStorageBase(
+        ComponentID id
+    ) const -> const QueryAccess*;
+
+
+    template<Component T>
+    [[nodiscard]]
+    auto getComponent(
+        Entity entity
+    ) -> T&
+    {
+        return getStorage<T>()
+            .get(entity);
+    }
+
+
+    template<Component T>
+    [[nodiscard]]
+    auto storageSize() const -> std::size_t
+    {
+        return getStorage<T>()
+            .size();
+    }
+
+
 private:
 
     template<Component T>
@@ -162,13 +196,9 @@ private:
     }
 
 
-    struct StorageWrapperBase
+    struct StorageWrapperBase :
+        ComponentStorageBase // * this is simply a rename, we might want to check if we want to keep it
     {
-        virtual ~StorageWrapperBase() = default;
-
-        virtual void remove(
-            Entity entity
-        ) = 0;
     };
 
 

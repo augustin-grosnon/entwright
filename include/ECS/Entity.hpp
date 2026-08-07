@@ -16,7 +16,8 @@ struct Entity
     Generation generation = 0;
 
 
-    [[nodiscard]] constexpr auto isNull() const -> bool
+    [[nodiscard]]
+    constexpr auto isNull() const -> bool
     {
         return id == 0;
     }

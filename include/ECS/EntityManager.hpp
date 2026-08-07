@@ -23,7 +23,8 @@ public:
     );
 
 
-    [[nodiscard]] auto isValid(
+    [[nodiscard]]
+    auto isValid(
         Entity entity
     ) const -> bool;
 

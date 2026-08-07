@@ -1,6 +1,8 @@
 #include "ECS/ComponentManager.hpp"
+#include "Core/Types.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/EntitySignatures.hpp"
+#include "ECS/QueryAccess.hpp"
 
 
 namespace ECS
@@ -28,6 +30,42 @@ void ComponentManager::removeEntity(
 
 
     signatures_.remove(entity);
+}
+
+
+auto ComponentManager::getStorageBase(
+    ComponentID id
+) -> QueryAccess*
+{
+    auto iterator =
+        storages_.find(id);
+
+
+    if (iterator == storages_.end())
+    {
+        return nullptr;
+    }
+
+
+    return iterator->second.get();
+}
+
+
+auto ComponentManager::getStorageBase(
+    ComponentID id
+) const -> const QueryAccess*
+{
+    auto iterator =
+        storages_.find(id);
+
+
+    if (iterator == storages_.end())
+    {
+        return nullptr;
+    }
+
+
+    return iterator->second.get();
 }
 
 

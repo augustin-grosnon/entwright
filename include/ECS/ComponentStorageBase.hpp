@@ -1,16 +1,19 @@
 #pragma once
 
 #include "ECS/Entity.hpp"
+#include "ECS/QueryAccess.hpp"
+
 
 namespace ECS
 {
 
 
-class ComponentStorageBase
+class ComponentStorageBase :
+    public QueryAccess
 {
 public:
 
-    virtual ~ComponentStorageBase() = default;
+    ~ComponentStorageBase() override = default;
 
 
     virtual void remove(
@@ -18,9 +21,10 @@ public:
     ) = 0;
 
 
-    virtual bool contains(
+    [[nodiscard]]
+    virtual auto contains(
         Entity entity
-    ) const = 0;
+    ) const -> bool = 0;
 };
 
 

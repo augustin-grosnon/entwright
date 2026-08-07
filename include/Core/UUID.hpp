@@ -24,7 +24,8 @@ public:
     static auto random() -> UUID;
 
 
-    [[nodiscard]] auto toString() const -> std::string;
+    [[nodiscard]]
+    auto toString() const -> std::string;
 
 
     auto operator<=>(const UUID&) const -> std::strong_ordering = default;

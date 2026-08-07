@@ -5,6 +5,7 @@
 #include "ECS/Entity.hpp"
 
 #include <cassert>
+#include <cstddef>
 #include <vector>
 
 
@@ -18,7 +19,8 @@ class ComponentStorage final :
 {
 public:
 
-    [[nodiscard]] auto contains(
+    [[nodiscard]]
+    auto contains(
         Entity entity
     ) const -> bool override
     {
@@ -140,9 +142,19 @@ public:
     }
 
 
-    [[nodiscard]] auto entities() const -> const std::vector<Entity>&
+    [[nodiscard]]
+    auto entities() const
+        -> const std::vector<Entity>& override
     {
         return denseEntities_;
+    }
+
+
+    [[nodiscard]]
+    auto size() const
+        -> std::size_t override
+    {
+        return denseEntities_.size();
     }
 
 
