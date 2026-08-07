@@ -29,7 +29,10 @@ target_sources(
 
         src/ECS/Component/ComponentManager.cpp
 
+        src/ECS/Storage/StorageRegistry.cpp
+
         src/ECS/Query/QueryCache.cpp
+        src/ECS/Query/QueryExecutor.cpp
 )
 
 target_include_directories(

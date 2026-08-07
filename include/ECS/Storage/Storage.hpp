@@ -154,6 +154,16 @@ public:
 
 
     [[nodiscard]]
+    auto getRaw(
+        Entity entity
+    )
+        -> void* override
+    {
+        return &get(entity);
+    }
+
+
+    [[nodiscard]]
     auto entities() const
         -> const std::vector<Entity>& override
     {

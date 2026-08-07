@@ -5,7 +5,6 @@
 #include "ECS/Component/ComponentStorage.hpp"
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Storage/IStorage.hpp"
 
 #include <cassert>
@@ -101,12 +100,12 @@ public:
     [[nodiscard]]
     auto getStorageBase(
         ComponentID id
-    ) -> QueryAccess*;
+    ) -> IStorage*;
 
     [[nodiscard]]
     auto getStorageBase(
         ComponentID id
-    ) const -> const QueryAccess*;
+    ) const -> const IStorage*;
 
 
     template<Component T>

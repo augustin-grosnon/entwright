@@ -2,7 +2,7 @@
 #include "Core/Types.hpp"
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/Query/QueryAccess.hpp"
+#include "ECS/Storage/IStorage.hpp"
 
 
 namespace ECS
@@ -35,7 +35,7 @@ void ComponentManager::removeEntity(
 
 auto ComponentManager::getStorageBase(
     ComponentID id
-) -> QueryAccess*
+) -> IStorage*
 {
     auto iterator =
         storages_.find(id);
@@ -53,7 +53,7 @@ auto ComponentManager::getStorageBase(
 
 auto ComponentManager::getStorageBase(
     ComponentID id
-) const -> const QueryAccess*
+) const -> const IStorage*
 {
     auto iterator =
         storages_.find(id);
