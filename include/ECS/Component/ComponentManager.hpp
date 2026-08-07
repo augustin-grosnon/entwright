@@ -1,11 +1,11 @@
 #pragma once
 
 #include "Core/Types.hpp"
-#include "ECS/Component.hpp"
-#include "ECS/ComponentStorage.hpp"
-#include "ECS/ComponentStorageBase.hpp"
+#include "ECS/Component/Component.hpp"
+#include "ECS/Component/ComponentStorage.hpp"
+#include "ECS/Component/ComponentStorageBase.hpp"
+#include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/EntitySignatures.hpp"
 #include "ECS/QueryAccess.hpp"
 
 #include <cassert>
@@ -41,7 +41,7 @@ public:
             std::move(component)
         );
 
-        signatures_.addComponent(
+        signatures_.add(
             entity,
             ComponentTraits<T>::id()
         );
@@ -56,7 +56,7 @@ public:
         getStorage<T>()
             .remove(entity);
 
-        signatures_.removeComponent(
+        signatures_.remove(
             entity,
             ComponentTraits<T>::id()
         );

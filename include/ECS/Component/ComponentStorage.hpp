@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Types.hpp"
-#include "ECS/ComponentStorageBase.hpp"
+#include "ECS/Component/ComponentStorageBase.hpp"
 #include "ECS/Entity.hpp"
 
 #include <cassert>

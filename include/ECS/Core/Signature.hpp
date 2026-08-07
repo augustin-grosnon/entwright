@@ -5,6 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 
 
 namespace ECS
@@ -14,7 +15,7 @@ namespace ECS
 constexpr std::size_t MaxTypes = 256;
 
 
-class ComponentMask
+class ComponentMask // ? should we rename this file to `ComponentMask.hpp`?
 {
 public:
 
@@ -54,9 +55,11 @@ public:
             id.value();
 
 
-        return (words_[index / 64]
+        return (
+            words_[index / 64]
             &
-            (1ULL << (index % 64))) != 0u;
+            (1ULL << (index % 64))
+        ) != 0;
     }
 
 
@@ -65,12 +68,14 @@ public:
         const ComponentMask& other
     ) const -> bool
     {
-        for (std::size_t i = 0;
-             i < words_.size();
-             ++i)
+        for (std::size_t index = 0;
+             index < words_.size();
+             ++index)
         {
-            if ((words_[i] & other.words_[i])
-                != other.words_[i])
+            if (
+                (words_[index] & other.words_[index])
+                != other.words_[index]
+            )
             {
                 return false;
             }
@@ -86,11 +91,14 @@ public:
         const ComponentMask& other
     ) const -> bool
     {
-        for (std::size_t i = 0;
-             i < words_.size();
-             ++i)
+        for (std::size_t index = 0;
+             index < words_.size();
+             ++index)
         {
-            if ((words_[i] & other.words_[i]) != 0)
+            if (
+                (words_[index] & other.words_[index])
+                != 0
+            )
             {
                 return true;
             }
@@ -101,12 +109,61 @@ public:
     }
 
 
+    [[nodiscard]]
+    constexpr auto operator==(
+        const ComponentMask& other
+    ) const -> bool
+    {
+        return words_ == other.words_;
+    }
+
+
+    [[nodiscard]]
+    constexpr auto words() const
+        -> const auto&
+    {
+        return words_;
+    }
+
+
 private:
 
     std::array<
         std::uint64_t,
         MaxTypes / 64
     > words_{};
+};
+
+
+}
+
+
+namespace std
+{
+
+
+template<>
+struct hash<ECS::ComponentMask>
+{
+    auto operator()(
+        const ECS::ComponentMask& mask
+    ) const noexcept
+        -> std::size_t
+    {
+        std::size_t result = 0;
+
+
+        for (const auto word : mask.words())
+        {
+            result ^= std::hash<std::uint64_t>{}(word)
+                + 0x9e3779b9
+                + (result << 6)
+                + (result >> 2);
+        }
+
+
+        return result;
+    }
 };
 
 

@@ -20,13 +20,16 @@ target_sources(
     PRIVATE
         src/Core/UUID.cpp
 
-        src/ECS/ComponentManager.cpp
+
+        src/ECS/World.cpp
         src/ECS/EntityManager.cpp
         src/ECS/EntitySignatures.cpp
-        src/ECS/QueryCache.cpp
-        src/ECS/World.cpp
 
         src/ECS/Core/TypeRegistry.cpp
+
+        src/ECS/Component/ComponentManager.cpp
+
+        src/ECS/Query/QueryCache.cpp
 )
 
 target_include_directories(

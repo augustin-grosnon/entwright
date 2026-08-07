@@ -1,7 +1,7 @@
 #include "ECS/ComponentManager.hpp"
 #include "Core/Types.hpp"
+#include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/EntitySignatures.hpp"
 #include "ECS/QueryAccess.hpp"
 
 

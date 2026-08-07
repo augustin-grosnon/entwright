@@ -3,6 +3,8 @@
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/EntityManager.hpp"
+#include "ECS/Query/QueryBuilder.hpp"
+#include "ECS/Query/QueryCache.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
 
 #include <utility>
@@ -71,6 +73,17 @@ public:
     }
 
 
+    template<typename... Components>
+    [[nodiscard]]
+    auto query()
+        -> QueryBuilder<Components...>
+    {
+        return QueryBuilder<Components...>(
+            queries_
+        );
+    }
+
+
 private:
 
     EntityManager entities_;
@@ -78,6 +91,8 @@ private:
     EntitySignatures signatures_;
 
     StorageRegistry storages_;
+
+    QueryCache queries_;
 };
 
 
