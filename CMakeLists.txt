@@ -19,7 +19,10 @@ target_sources(
     ECSGameEngine
     PRIVATE
         src/Core/UUID.cpp
+
         src/ECS/ComponentManager.cpp
+        src/ECS/EntityManager.cpp
+        src/ECS/World.cpp
 )
 
 target_include_directories(
