@@ -2,7 +2,7 @@
 #include "Core/Types.hpp"
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/QueryAccess.hpp"
+#include "ECS/Query/QueryAccess.hpp"
 
 
 namespace ECS

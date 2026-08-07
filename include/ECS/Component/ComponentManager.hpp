@@ -3,10 +3,10 @@
 #include "Core/Types.hpp"
 #include "ECS/Component/Component.hpp"
 #include "ECS/Component/ComponentStorage.hpp"
-#include "ECS/Component/ComponentStorageBase.hpp"
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/QueryAccess.hpp"
+#include "ECS/Query/QueryAccess.hpp"
+#include "ECS/Storage/IStorage.hpp"
 
 #include <cassert>
 #include <cstddef>
@@ -197,7 +197,7 @@ private:
 
 
     struct StorageWrapperBase :
-        ComponentStorageBase // * this is simply a rename, we might want to check if we want to keep it
+        IStorage // * this is simply a rename, we might want to check if we want to keep it
     {
     };
 

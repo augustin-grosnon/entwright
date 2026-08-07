@@ -29,7 +29,7 @@ public:
 
 
     [[nodiscard]]
-    virtual auto contains(
+    virtual auto has(
         Entity entity
     ) const -> bool = 0;
 

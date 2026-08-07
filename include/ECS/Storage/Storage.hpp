@@ -26,7 +26,7 @@ public:
         T component
     ) -> void
     {
-        if (contains(entity))
+        if (has(entity))
         {
             return;
         }
@@ -60,7 +60,7 @@ public:
         Entity entity
     ) -> void override
     {
-        if (!contains(entity))
+        if (!has(entity))
         {
             return;
         }
@@ -103,7 +103,7 @@ public:
 
 
     [[nodiscard]]
-    auto contains(
+    auto has(
         Entity entity
     ) const -> bool override
     {
@@ -132,7 +132,7 @@ public:
         Entity entity
     ) -> T&
     {
-        assert(contains(entity));
+        assert(has(entity));
 
         return components_[
             sparse_[entity.id]
@@ -145,7 +145,7 @@ public:
         Entity entity
     ) const -> const T&
     {
-        assert(contains(entity));
+        assert(has(entity));
 
         return components_[
             sparse_[entity.id]
