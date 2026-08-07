@@ -1,4 +1,5 @@
 #include "ECS/Query/QueryExecutor.hpp"
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryPlan.hpp"
 #include "ECS/Storage/IStorage.hpp"
@@ -17,6 +18,8 @@ auto QueryExecutor::execute(
 
 
     const IStorage* selected = nullptr;
+
+    TypeID selectedType{};
 
 
     for (const auto& [type, storage] :
@@ -37,13 +40,16 @@ auto QueryExecutor::execute(
         )
         {
             selected = storage.get();
+
+            selectedType = type;
         }
     }
 
 
     return QueryContext{
         .plan = &plan,
-        .storage = selected
+        .storage = selected,
+        .storageType = selectedType
     };
 }
 
