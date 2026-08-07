@@ -1,7 +1,6 @@
 #pragma once
 
-#include "Core/Types.hpp"
-#include "ECS/Entity.hpp"
+#include "ECS/ComponentStorageBase.hpp"
 
 #include <cassert>
 #include <vector>
@@ -12,23 +11,30 @@ namespace ECS
 
 
 template<typename T>
-class ComponentStorage
+class ComponentStorage final :
+    public ComponentStorageBase
 {
 public:
 
-    bool contains(Entity entity) const
+    bool contains(
+        Entity entity
+    ) const override
     {
         if (entity.id >= sparse_.size())
         {
             return false;
         }
 
-        const auto index = sparse_[entity.id];
+
+        const auto index =
+            sparse_[entity.id];
+
 
         if (index == invalidIndex)
         {
             return false;
         }
+
 
         return denseEntities_[index] == entity;
     }
@@ -62,7 +68,9 @@ public:
     }
 
 
-    void remove(Entity entity)
+    void remove(
+        Entity entity
+    ) override
     {
         if (!contains(entity))
         {
@@ -106,7 +114,9 @@ public:
     }
 
 
-    T& get(Entity entity)
+    T& get(
+        Entity entity
+    )
     {
         assert(contains(entity));
 
@@ -116,19 +126,15 @@ public:
     }
 
 
-    const T& get(Entity entity) const
+    const T& get(
+        Entity entity
+    ) const
     {
         assert(contains(entity));
 
         return denseComponents_[
             sparse_[entity.id]
         ];
-    }
-
-
-    std::size_t size() const
-    {
-        return denseEntities_.size();
     }
 
 
@@ -138,15 +144,11 @@ public:
     }
 
 
-    std::vector<T>& components()
-    {
-        return denseComponents_;
-    }
-
-
 private:
 
-    void ensureSparseSize(Entity entity)
+    void ensureSparseSize(
+        Entity entity
+    )
     {
         if (entity.id >= sparse_.size())
         {

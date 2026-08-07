@@ -21,16 +21,21 @@ public:
         T component
     )
     {
-        getStorage<T>()
-            .add(
-                entity,
-                std::move(component)
-            );
+        auto& storage =
+            getStorage<T>();
+
+
+        storage.add(
+            entity,
+            std::move(component)
+        );
     }
 
 
     template<Component T>
-    void remove(Entity entity)
+    void remove(
+        Entity entity
+    )
     {
         getStorage<T>()
             .remove(entity);
@@ -38,7 +43,9 @@ public:
 
 
     template<Component T>
-    bool has(Entity entity) const
+    bool has(
+        Entity entity
+    ) const
     {
         return getStorage<T>()
             .contains(entity);
@@ -46,7 +53,9 @@ public:
 
 
     template<Component T>
-    T& get(Entity entity)
+    T& get(
+        Entity entity
+    )
     {
         return getStorage<T>()
             .get(entity);
@@ -54,11 +63,18 @@ public:
 
 
     template<Component T>
-    const T& get(Entity entity) const
+    const T& get(
+        Entity entity
+    ) const
     {
         return getStorage<T>()
             .get(entity);
     }
+
+
+    void removeEntity(
+        Entity entity
+    );
 
 
 private:
@@ -82,7 +98,7 @@ private:
                 >();
 
 
-            auto* pointer =
+            auto* result =
                 storage.get();
 
 
@@ -92,7 +108,7 @@ private:
             );
 
 
-            return pointer->storage;
+            return result->storage;
         }
 
 
@@ -128,23 +144,35 @@ private:
     }
 
 
-    struct StorageBase
+    struct StorageWrapperBase
     {
-        virtual ~StorageBase() = default;
+        virtual ~StorageWrapperBase() = default;
+
+        virtual void remove(
+            Entity entity
+        ) = 0;
     };
 
 
     template<Component T>
     struct StorageWrapper final :
-        StorageBase
+        StorageWrapperBase
     {
         ComponentStorage<T> storage;
+
+
+        void remove(
+            Entity entity
+        ) override
+        {
+            storage.remove(entity);
+        }
     };
 
 
     std::unordered_map<
         ComponentID,
-        std::unique_ptr<StorageBase>
+        std::unique_ptr<StorageWrapperBase>
     > storages_;
 };
 

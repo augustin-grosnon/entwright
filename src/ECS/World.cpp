@@ -21,7 +21,7 @@ void World::destroyEntity(
     }
 
 
-    components_.remove(entity); // TODO: update after type-erased storage implementation
+    components_.removeEntity(entity);
 
 
     entities_.destroy(entity);
