@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Core/Types.hpp"
+#include "ECS/Core/TypeID.hpp"
+#include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/Storage/IStorage.hpp"
 
@@ -44,6 +46,13 @@ public:
         components_.push_back(
             std::move(component)
         );
+    }
+
+
+    [[nodiscard]]
+    auto type() const -> TypeID override
+    {
+        return TypeRegistry::id<T>();
     }
 
 

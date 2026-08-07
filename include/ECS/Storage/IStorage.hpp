@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity.hpp"
 
 #include <cstddef>
@@ -15,6 +16,11 @@ class IStorage
 public:
 
     virtual ~IStorage() = default;
+
+
+    [[nodiscard]]
+    virtual auto type()
+        const -> TypeID = 0;
 
 
     virtual auto remove(
