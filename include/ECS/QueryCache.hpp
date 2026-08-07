@@ -1,7 +1,7 @@
 #pragma once
 
-#include "ECS/Signature.hpp"
 
+#include "ECS/Core/Signature.hpp"
 #include <cstddef>
 #include <unordered_map>
 
@@ -17,7 +17,7 @@ struct QueryKey
     ComponentMask excluded;
 
 
-    auto operator==(const QueryKey&) const -> bool = default;
+    auto operator==(const QueryKey&) const -> bool = delete;
 };
 
 

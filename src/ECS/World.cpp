@@ -1,5 +1,4 @@
 #include "ECS/World.hpp"
-#include "ECS/ComponentManager.hpp"
 #include "ECS/Entity.hpp"
 
 
@@ -9,51 +8,27 @@ namespace ECS
 
 World::World()
     :
-    components_(signatures_)
+    storages_(signatures_)
 {
 }
 
 
-auto World::createEntity() -> Entity
+auto World::create()
+    -> Entity
 {
     return entities_.create();
 }
 
 
-void World::destroyEntity(
+auto World::destroy(
     Entity entity
-)
+) -> void
 {
-    if (!entities_.isValid(entity))
-    {
-        return;
-    }
+    storages_.removeEntity(entity);
 
-
-    components_.removeEntity(entity);
-
+    signatures_.remove(entity);
 
     entities_.destroy(entity);
-}
-
-
-auto World::isValid(
-    Entity entity
-) const -> bool
-{
-    return entities_.isValid(entity);
-}
-
-
-auto World::components() -> ComponentManager&
-{
-    return components_;
-}
-
-
-auto World::components() const -> const ComponentManager&
-{
-    return components_;
 }
 
 

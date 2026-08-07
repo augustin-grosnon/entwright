@@ -23,6 +23,4 @@ using AssetID = std::uint64_t;
 
 using EventID = std::uint32_t;
 
-using TypeID = std::uint32_t;
-
 }

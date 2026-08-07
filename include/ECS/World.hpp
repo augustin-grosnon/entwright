@@ -1,9 +1,11 @@
 #pragma once
 
-#include "ECS/ComponentManager.hpp"
+#include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/EntityManager.hpp"
-#include "ECS/EntitySignatures.hpp"
+#include "ECS/Storage/StorageRegistry.hpp"
+
+#include <utility>
 
 
 namespace ECS
@@ -16,23 +18,57 @@ public:
 
     World();
 
-    auto createEntity() -> Entity;
+
+    [[nodiscard]]
+    auto create()
+        -> Entity;
 
 
-    void destroyEntity(
+    auto destroy(
         Entity entity
-    );
+    ) -> void;
 
 
-    auto isValid(
+    template<typename T>
+    auto add(
+        Entity entity,
+        T component
+    ) -> void
+    {
+        storages_.add(
+            entity,
+            std::move(component)
+        );
+    }
+
+
+    template<typename T>
+    auto remove(
         Entity entity
-    ) const -> bool;
+    ) -> void
+    {
+        storages_.remove<T>(entity);
+    }
 
 
-    auto components() -> ComponentManager&;
+    template<typename T>
+    [[nodiscard]]
+    auto has(
+        Entity entity
+    ) const -> bool
+    {
+        return storages_.has<T>(entity);
+    }
 
 
-    auto components() const -> const ComponentManager&;
+    template<typename T>
+    [[nodiscard]]
+    auto get(
+        Entity entity
+    ) -> T&
+    {
+        return storages_.get<T>(entity);
+    }
 
 
 private:
@@ -41,7 +77,7 @@ private:
 
     EntitySignatures signatures_;
 
-    ComponentManager components_;
+    StorageRegistry storages_;
 };
 
 

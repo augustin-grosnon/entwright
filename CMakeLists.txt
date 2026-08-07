@@ -25,6 +25,8 @@ target_sources(
         src/ECS/EntitySignatures.cpp
         src/ECS/QueryCache.cpp
         src/ECS/World.cpp
+
+        src/ECS/Core/TypeRegistry.cpp
 )
 
 target_include_directories(

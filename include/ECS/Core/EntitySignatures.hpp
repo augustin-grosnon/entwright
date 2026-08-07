@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Core/Types.hpp"
+#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/Signature.hpp"
 
 #include <vector>
 
@@ -15,16 +15,23 @@ class EntitySignatures
 {
 public:
 
-    void addComponent(
+    auto add(
         Entity entity,
-        ComponentID component
-    );
+        TypeID type
+    ) -> void;
 
 
-    void removeComponent(
+    auto remove(
         Entity entity,
-        ComponentID component
-    );
+        TypeID type
+    ) -> void;
+
+
+    [[nodiscard]]
+    auto has(
+        Entity entity,
+        TypeID type
+    ) const -> bool;
 
 
     [[nodiscard]]
@@ -33,16 +40,16 @@ public:
     ) const -> const ComponentMask&;
 
 
-    void remove(
+    auto remove(
         Entity entity
-    );
+    ) -> void;
 
 
 private:
 
-    void ensureSize(
+    auto ensureSize(
         Entity entity
-    );
+    ) -> void;
 
 
     std::vector<ComponentMask> signatures_;

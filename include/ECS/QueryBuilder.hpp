@@ -1,7 +1,7 @@
 #pragma once
 
+#include "ECS/Core/Signature.hpp"
 #include "ECS/QueryCache.hpp"
-#include "ECS/Signature.hpp"
 
 
 namespace ECS

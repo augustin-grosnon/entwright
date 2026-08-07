@@ -1,81 +1,59 @@
-#include "ECS/EntitySignatures.hpp"
-#include "Core/Types.hpp"
+#pragma once
+
+#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity.hpp"
-#include "ECS/Signature.hpp"
+
+#include <vector>
 
 
 namespace ECS
 {
 
 
-void EntitySignatures::addComponent(
-    Entity entity,
-    ComponentID component
-)
+class EntitySignatures
 {
-    ensureSize(entity);
+public:
+
+    auto add(
+        Entity entity,
+        TypeID type
+    ) -> void;
 
 
-    signatures_[entity.id]
-        .set(component);
-}
+    auto remove(
+        Entity entity,
+        TypeID type
+    ) -> void;
 
 
-void EntitySignatures::removeComponent(
-    Entity entity,
-    ComponentID component
-)
-{
-    if (entity.id >= signatures_.size())
-    {
-        return;
-    }
+    [[nodiscard]]
+    auto has(
+        Entity entity,
+        TypeID type
+    ) const -> bool;
 
 
-    signatures_[entity.id]
-        .reset(component);
-}
+    [[nodiscard]]
+    auto get(
+        Entity entity
+    ) const -> const ComponentMask&;
 
 
-auto EntitySignatures::get(
-    Entity entity
-) const -> const ComponentMask&
-{
-    static const ComponentMask empty;
+    auto remove(
+        Entity entity
+    ) -> void;
 
 
-    if (entity.id >= signatures_.size())
-    {
-        return empty;
-    }
+private:
+
+    auto ensureSize(
+        Entity entity
+    ) -> void;
 
 
-    return signatures_[entity.id];
-}
-
-
-void EntitySignatures::remove(
-    Entity entity
-)
-{
-    if (entity.id < signatures_.size())
-    {
-        signatures_[entity.id].reset();
-    }
-}
-
-
-void EntitySignatures::ensureSize(
-    Entity entity
-)
-{
-    if (entity.id >= signatures_.size())
-    {
-        signatures_.resize(
-            entity.id + 1
-        );
-    }
-}
+    std::vector<ComponentMask> signatures_;
+};
 
 
 }
