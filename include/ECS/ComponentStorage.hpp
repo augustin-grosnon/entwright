@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Core/Types.hpp"
 #include "ECS/ComponentStorageBase.hpp"
+#include "ECS/Entity.hpp"
 
 #include <cassert>
 #include <vector>
@@ -16,9 +18,9 @@ class ComponentStorage final :
 {
 public:
 
-    bool contains(
+    [[nodiscard]] auto contains(
         Entity entity
-    ) const override
+    ) const -> bool override
     {
         if (entity.id >= sparse_.size())
         {
@@ -114,9 +116,9 @@ public:
     }
 
 
-    T& get(
+    auto get(
         Entity entity
-    )
+    ) -> T&
     {
         assert(contains(entity));
 
@@ -126,9 +128,9 @@ public:
     }
 
 
-    const T& get(
+    auto get(
         Entity entity
-    ) const
+    ) const -> const T&
     {
         assert(contains(entity));
 
@@ -138,7 +140,7 @@ public:
     }
 
 
-    const std::vector<Entity>& entities() const
+    [[nodiscard]] auto entities() const -> const std::vector<Entity>&
     {
         return denseEntities_;
     }

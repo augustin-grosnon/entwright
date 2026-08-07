@@ -19,7 +19,7 @@ public:
     constexpr Flags() = default;
 
 
-    constexpr Flags(Enum value)
+    constexpr explicit Flags(Enum value)
         :
         value_(static_cast<Underlying>(value))
     {

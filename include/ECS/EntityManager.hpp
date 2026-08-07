@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Types.hpp"
 #include "ECS/Entity.hpp"
 
 #include <queue>
@@ -14,7 +15,7 @@ class EntityManager
 {
 public:
 
-    Entity create();
+    auto create() -> Entity;
 
 
     void destroy(
@@ -22,9 +23,9 @@ public:
     );
 
 
-    bool isValid(
+    [[nodiscard]] auto isValid(
         Entity entity
-    ) const;
+    ) const -> bool;
 
 
 private:

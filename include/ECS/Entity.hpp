@@ -16,13 +16,13 @@ struct Entity
     Generation generation = 0;
 
 
-    constexpr bool isNull() const
+    [[nodiscard]] constexpr auto isNull() const -> bool
     {
         return id == 0;
     }
 
 
-    static constexpr Entity null()
+    static constexpr auto null() -> Entity
     {
         return {};
     }

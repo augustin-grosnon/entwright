@@ -1,8 +1,19 @@
 #include "ECS/ComponentManager.hpp"
+#include "ECS/Entity.hpp"
+#include "ECS/EntitySignatures.hpp"
 
 
 namespace ECS
 {
+
+
+ComponentManager::ComponentManager(
+    EntitySignatures& signatures
+)
+    :
+    signatures_(signatures)
+{
+}
 
 
 void ComponentManager::removeEntity(
@@ -14,6 +25,9 @@ void ComponentManager::removeEntity(
     {
         storage->remove(entity);
     }
+
+
+    signatures_.remove(entity);
 }
 
 

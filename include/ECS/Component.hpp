@@ -13,7 +13,7 @@ class ComponentRegistry
 {
 public:
 
-    static ComponentID nextID()
+    static auto nextID() -> ComponentID
     {
         return nextID_.fetch_add(1);
     }
@@ -37,7 +37,7 @@ struct ComponentTraits
     }
 
 
-    static const char* name()
+    static auto name() -> const char*
     {
         return typeid(T).name();
     }

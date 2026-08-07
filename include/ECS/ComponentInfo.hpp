@@ -24,7 +24,7 @@ struct ComponentInfo
 
 
 template<typename T>
-ComponentInfo makeComponentInfo()
+auto makeComponentInfo() -> ComponentInfo
 {
     return
     {

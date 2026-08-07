@@ -1,8 +1,13 @@
 #include "Core/UUID.hpp"
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <iomanip>
+#include <ios>
 #include <random>
 #include <sstream>
+#include <string>
 
 
 namespace ECS
@@ -25,7 +30,7 @@ UUID::UUID(
 }
 
 
-UUID UUID::random()
+auto UUID::random() -> UUID
 {
     std::random_device device;
 
@@ -43,7 +48,7 @@ UUID UUID::random()
 }
 
 
-std::string UUID::toString() const
+auto UUID::toString() const -> std::string
 {
     std::stringstream stream;
 

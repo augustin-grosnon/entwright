@@ -21,10 +21,10 @@ public:
     );
 
 
-    static UUID random();
+    static auto random() -> UUID;
 
 
-    std::string toString() const;
+    [[nodiscard]] auto toString() const -> std::string;
 
 
     auto operator<=>(const UUID&) const -> std::strong_ordering = default;

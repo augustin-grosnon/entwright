@@ -1,11 +1,20 @@
 #include "ECS/World.hpp"
+#include "ECS/ComponentManager.hpp"
+#include "ECS/Entity.hpp"
 
 
 namespace ECS
 {
 
 
-Entity World::createEntity()
+World::World()
+    :
+    components_(signatures_)
+{
+}
+
+
+auto World::createEntity() -> Entity
 {
     return entities_.create();
 }
@@ -28,21 +37,21 @@ void World::destroyEntity(
 }
 
 
-bool World::isValid(
+auto World::isValid(
     Entity entity
-) const
+) const -> bool
 {
     return entities_.isValid(entity);
 }
 
 
-ComponentManager& World::components()
+auto World::components() -> ComponentManager&
 {
     return components_;
 }
 
 
-const ComponentManager& World::components() const
+auto World::components() const -> const ComponentManager&
 {
     return components_;
 }

@@ -1,13 +1,15 @@
 #include "ECS/EntityManager.hpp"
+#include "Core/Types.hpp"
+#include "ECS/Entity.hpp"
 
 
 namespace ECS
 {
 
 
-Entity EntityManager::create()
+auto EntityManager::create() -> Entity
 {
-    EntityID id;
+    EntityID id = 0;
 
 
     if (!freeIDs_.empty())
@@ -69,9 +71,9 @@ void EntityManager::destroy(
 }
 
 
-bool EntityManager::isValid(
+auto EntityManager::isValid(
     Entity entity
-) const
+) const -> bool
 {
     if (entity.id >= entities_.size())
     {

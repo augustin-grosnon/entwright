@@ -1,8 +1,12 @@
 #pragma once
 
+#include "Core/Types.hpp"
 #include "ECS/Component.hpp"
 #include "ECS/ComponentStorage.hpp"
+#include "ECS/Entity.hpp"
+#include "ECS/EntitySignatures.hpp"
 
+#include <cassert>
 #include <memory>
 #include <unordered_map>
 
@@ -14,6 +18,10 @@ namespace ECS
 class ComponentManager
 {
 public:
+
+    explicit ComponentManager(
+        EntitySignatures& signatures
+    );
 
     template<Component T>
     void add(
@@ -29,6 +37,11 @@ public:
             entity,
             std::move(component)
         );
+
+        signatures_.addComponent(
+            entity,
+            ComponentTraits<T>::id()
+        );
     }
 
 
@@ -39,13 +52,18 @@ public:
     {
         getStorage<T>()
             .remove(entity);
+
+        signatures_.removeComponent(
+            entity,
+            ComponentTraits<T>::id()
+        );
     }
 
 
     template<Component T>
-    bool has(
+    auto has(
         Entity entity
-    ) const
+    ) const -> bool
     {
         return getStorage<T>()
             .contains(entity);
@@ -53,9 +71,9 @@ public:
 
 
     template<Component T>
-    T& get(
+    auto get(
         Entity entity
-    )
+    ) -> T&
     {
         return getStorage<T>()
             .get(entity);
@@ -63,9 +81,9 @@ public:
 
 
     template<Component T>
-    const T& get(
+    auto get(
         Entity entity
-    ) const
+    ) const -> const T&
     {
         return getStorage<T>()
             .get(entity);
@@ -80,7 +98,7 @@ public:
 private:
 
     template<Component T>
-    ComponentStorage<T>& getStorage()
+    auto getStorage() -> ComponentStorage<T>&
     {
         const auto id =
             ComponentTraits<T>::id();
@@ -121,7 +139,7 @@ private:
 
 
     template<Component T>
-    const ComponentStorage<T>& getStorage() const
+    auto getStorage() const -> const ComponentStorage<T>&
     {
         const auto id =
             ComponentTraits<T>::id();
@@ -168,6 +186,9 @@ private:
             storage.remove(entity);
         }
     };
+
+
+    EntitySignatures& signatures_;
 
 
     std::unordered_map<

@@ -1,7 +1,9 @@
 #pragma once
 
 #include "ECS/ComponentManager.hpp"
+#include "ECS/Entity.hpp"
 #include "ECS/EntityManager.hpp"
+#include "ECS/EntitySignatures.hpp"
 
 
 namespace ECS
@@ -12,7 +14,9 @@ class World
 {
 public:
 
-    Entity createEntity();
+    World();
+
+    auto createEntity() -> Entity;
 
 
     void destroyEntity(
@@ -20,20 +24,22 @@ public:
     );
 
 
-    bool isValid(
+    auto isValid(
         Entity entity
-    ) const;
+    ) const -> bool;
 
 
-    ComponentManager& components();
+    auto components() -> ComponentManager&;
 
 
-    const ComponentManager& components() const;
+    auto components() const -> const ComponentManager&;
 
 
 private:
 
     EntityManager entities_;
+
+    EntitySignatures signatures_;
 
     ComponentManager components_;
 };
