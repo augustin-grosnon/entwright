@@ -8,7 +8,11 @@ namespace ECS
 
 World::World()
     :
-    storages_(signatures_)
+    storages_(signatures_),
+    queryExecutor_(
+        storages_,
+        signatures_
+    )
 {
 }
 

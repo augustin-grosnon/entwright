@@ -5,6 +5,7 @@
 #include "ECS/EntityManager.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
+#include "ECS/Query/QueryExecutor.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
 
 #include <utility>
@@ -79,7 +80,9 @@ public:
         -> QueryBuilder<Components...>
     {
         return QueryBuilder<Components...>(
-            queries_
+            *this,
+            queries_,
+            queryExecutor_
         );
     }
 
@@ -93,6 +96,8 @@ private:
     StorageRegistry storages_;
 
     QueryCache queries_;
+
+    QueryExecutor queryExecutor_;
 };
 
 

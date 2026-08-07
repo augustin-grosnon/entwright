@@ -1,4 +1,4 @@
-#include "ECS/ComponentManager.hpp"
+#include "ECS/Component/ComponentManager.hpp"
 #include "Core/Types.hpp"
 #include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Entity.hpp"

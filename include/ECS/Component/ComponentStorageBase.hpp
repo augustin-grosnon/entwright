@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ECS/Entity.hpp"
-#include "ECS/QueryAccess.hpp"
+#include "ECS/Query/QueryAccess.hpp"
 
 
 namespace ECS

@@ -2,13 +2,17 @@
 
 #include "ECS/Core/Signature.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
+#include "ECS/Query/Query.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryDefinition.hpp"
-#include "ECS/Query/QueryPlan.hpp"
+#include "ECS/Query/QueryExecutor.hpp"
 
 
 namespace ECS
 {
+
+
+class World;
 
 
 template<typename... Components>
@@ -16,11 +20,15 @@ class QueryBuilder
 {
 public:
 
-    explicit QueryBuilder(
-        QueryCache& cache
+    QueryBuilder(
+        World& world,
+        QueryCache& cache,
+        QueryExecutor& executor
     )
         :
-        cache_(cache)
+        world_(world),
+        cache_(cache),
+        executor_(executor)
     {
         (
             required_.set(
@@ -48,21 +56,32 @@ public:
 
 
     [[nodiscard]]
-    auto build() // TODO: the final API should not show QueryPlan to the user
-        -> QueryPlan&
+    auto build()
+        -> Query<Components...>
     {
-        return cache_.get(
-            QueryDefinition{
-                .required = required_,
-                .excluded = excluded_
-            }
+        const auto& plan =
+            cache_.get(
+                QueryDefinition{
+                    .required = required_,
+                    .excluded = excluded_
+                }
+            );
+
+
+        return Query<Components...>(
+            world_,
+            executor_.execute(plan)
         );
     }
 
 
 private:
 
+    World& world_;
+
     QueryCache& cache_;
+
+    QueryExecutor& executor_;
 
 
     ComponentMask required_;

@@ -1,6 +1,7 @@
 #pragma once
 
-#include "ECS/Query/QueryPlan.hpp"
+#include "ECS/Query/QueryContext.hpp"
+#include "ECS/Query/QueryIterator.hpp"
 
 
 namespace ECS
@@ -17,29 +18,57 @@ public:
 
     Query(
         World& world,
-        QueryPlan& plan
+        QueryContext context
     )
         :
         world_(world),
-        plan_(plan)
+        context_(context)
     {
     }
 
 
     [[nodiscard]]
-    auto begin();
+    auto begin()
+        -> class QueryIterator<Components...>;
 
 
     [[nodiscard]]
-    auto end();
+    auto end()
+        -> class QueryIterator<Components...>;
 
 
 private:
 
     World& world_;
 
-    QueryPlan& plan_;
+    QueryContext context_;
 };
+
+
+template<typename... Components>
+auto Query<Components...>::begin()
+    -> QueryIterator<Components...>
+{
+    return QueryIterator<Components...>(
+        world_,
+        context_,
+        0
+    );
+}
+
+
+template<typename... Components>
+auto Query<Components...>::end()
+    -> QueryIterator<Components...>
+{
+    return QueryIterator<Components...>(
+        world_,
+        context_,
+        (context_.storage != nullptr)
+            ? context_.storage->size()
+            : 0
+    );
+}
 
 
 }
