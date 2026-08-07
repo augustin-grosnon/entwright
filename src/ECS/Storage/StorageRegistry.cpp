@@ -17,4 +17,11 @@ auto StorageRegistry::removeEntity(
 }
 
 
+auto StorageRegistry::storages() const
+    -> const StorageMap&
+{
+    return storages_;
+}
+
+
 }

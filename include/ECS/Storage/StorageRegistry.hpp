@@ -18,6 +18,15 @@ namespace ECS
 
 class StorageRegistry
 {
+private:
+
+    using StorageMap =
+        std::unordered_map<
+            TypeID,
+            std::unique_ptr<IStorage>
+        >;
+
+
 public:
 
     explicit StorageRegistry(
@@ -119,6 +128,12 @@ public:
     auto removeEntity(
         Entity entity
     ) -> void;
+
+
+    [[nodiscard]]
+    auto storages() const
+        -> const StorageMap&;
+
 
 
 private:
