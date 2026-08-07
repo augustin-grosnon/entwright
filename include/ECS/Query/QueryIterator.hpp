@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryContext.hpp"
 
 #include <cstddef>
@@ -8,9 +9,6 @@
 
 namespace ECS
 {
-
-
-class World;
 
 
 template<typename... Components>
@@ -25,12 +23,12 @@ public:
 
 
     QueryIterator(
-        World& world,
+        QueryAccess& access,
         const QueryContext& context,
         std::size_t index
     )
         :
-        world_(world),
+        access_(access),
         context_(context),
         index_(index)
     {
@@ -51,7 +49,16 @@ public:
 
     [[nodiscard]]
     auto operator*()
-        -> Value;
+        -> Value
+    {
+        const auto entity =
+            context_.storage->entities()[index_];
+
+
+        return {
+            access_.get<Components>(entity)...
+        };
+    }
 
 
     [[nodiscard]]
@@ -59,17 +66,50 @@ public:
         const QueryIterator& other
     ) const -> bool
     {
-        return index_ == other.index_;
+        return
+            index_ == other.index_
+            &&
+            context_.storage == other.context_.storage;
     }
 
 
 private:
 
     auto skipInvalid()
-        -> void;
+        -> void
+    {
+        if (context_.storage == nullptr)
+        {
+            return;
+        }
 
 
-    World& world_;
+        const auto& entities =
+            context_.storage->entities();
+
+
+        while (index_ < entities.size())
+        {
+            const auto entity =
+                entities[index_];
+
+
+            if (
+                context_.plan->matches(
+                    access_.signature(entity)
+                )
+            )
+            {
+                return;
+            }
+
+
+            ++index_;
+        }
+    }
+
+
+    QueryAccess& access_;
 
     const QueryContext& context_;
 

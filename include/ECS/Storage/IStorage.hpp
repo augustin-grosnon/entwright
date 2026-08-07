@@ -42,6 +42,13 @@ public:
     [[nodiscard]]
     virtual auto size() const
         -> std::size_t = 0;
+
+
+    [[nodiscard]]
+    virtual auto getRaw(
+        Entity entity
+    )
+        -> void* = 0;
 };
 
 

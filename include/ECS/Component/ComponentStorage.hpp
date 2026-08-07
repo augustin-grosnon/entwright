@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Core/Types.hpp"
-#include "ECS/Component/ComponentStorageBase.hpp"
 #include "ECS/Entity.hpp"
+#include "ECS/Storage/IStorage.hpp"
 
 #include <cassert>
 #include <cstddef>
@@ -15,7 +15,7 @@ namespace ECS
 
 template<typename T>
 class ComponentStorage final :
-    public ComponentStorageBase
+    public IStorage
 {
 public:
 
@@ -155,6 +155,16 @@ public:
         -> std::size_t override
     {
         return denseEntities_.size();
+    }
+
+
+    [[nodiscard]]
+    auto getRaw(
+        Entity entity
+    )
+        -> void* override
+    {
+        return &get(entity);
     }
 
 

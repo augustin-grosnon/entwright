@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryIterator.hpp"
 
@@ -17,11 +18,11 @@ class Query
 public:
 
     Query(
-        World& world,
+        QueryAccess& access,
         QueryContext context
     )
         :
-        world_(world),
+        access_(access),
         context_(context)
     {
     }
@@ -39,7 +40,7 @@ public:
 
 private:
 
-    World& world_;
+    QueryAccess& access_;
 
     QueryContext context_;
 };
@@ -50,7 +51,7 @@ auto Query<Components...>::begin()
     -> QueryIterator<Components...>
 {
     return QueryIterator<Components...>(
-        world_,
+        access_,
         context_,
         0
     );
@@ -62,7 +63,7 @@ auto Query<Components...>::end()
     -> QueryIterator<Components...>
 {
     return QueryIterator<Components...>(
-        world_,
+        access_,
         context_,
         (context_.storage != nullptr)
             ? context_.storage->size()

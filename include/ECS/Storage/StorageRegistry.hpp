@@ -135,6 +135,14 @@ public:
         -> const StorageMap&;
 
 
+    [[nodiscard]]
+    auto getRaw(
+        TypeID type,
+        Entity entity
+    )
+        -> void*;
+
+
 
 private:
 

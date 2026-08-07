@@ -1,8 +1,11 @@
 #pragma once
 
 #include "ECS/Core/EntitySignatures.hpp"
+#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity.hpp"
 #include "ECS/EntityManager.hpp"
+#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
@@ -15,7 +18,7 @@ namespace ECS
 {
 
 
-class World
+class World final : public QueryAccess
 {
 public:
 
@@ -32,10 +35,10 @@ public:
     ) -> void;
 
 
-    template<typename T>
+    template<typename Component>
     auto add(
         Entity entity,
-        T component
+        Component component
     ) -> void
     {
         storages_.add(
@@ -45,32 +48,32 @@ public:
     }
 
 
-    template<typename T>
+    template<typename Component>
     auto remove(
         Entity entity
     ) -> void
     {
-        storages_.remove<T>(entity);
+        storages_.remove<Component>(entity);
     }
 
 
-    template<typename T>
+    template<typename Component>
     [[nodiscard]]
     auto has(
         Entity entity
     ) const -> bool
     {
-        return storages_.has<T>(entity);
+        return storages_.has<Component>(entity);
     }
 
 
-    template<typename T>
+    template<typename Component>
     [[nodiscard]]
     auto get(
         Entity entity
-    ) -> T&
+    ) -> Component&
     {
-        return storages_.get<T>(entity);
+        return storages_.get<Component>(entity);
     }
 
 
@@ -85,6 +88,19 @@ public:
             queryExecutor_
         );
     }
+
+
+    [[nodiscard]]
+    auto signature(
+        Entity entity
+    ) const -> const ComponentMask& override;
+
+
+
+    auto getComponent(
+        Entity entity,
+        TypeID type
+    ) -> void* override;
 
 
 private:
