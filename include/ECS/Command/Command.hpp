@@ -1,8 +1,7 @@
 #pragma once
 
-#include "ECS/Command/CommandContext.hpp"
+#include "ECS/Entity/Entity.hpp"
 
-#include <functional>
 #include <utility>
 
 
@@ -10,30 +9,100 @@ namespace ECS
 {
 
 
+class World;
+
+
 class Command
 {
 public:
 
-    explicit Command(
-        std::function<void(CommandContext&)> function
+    virtual ~Command() = default;
+
+
+    virtual auto execute(
+        World& world
+    ) -> void = 0;
+};
+
+
+template<typename Component>
+class AddCommand final :
+    public Command
+{
+public:
+
+    AddCommand(
+        Entity entity,
+        Component component
     )
         :
-        function_(std::move(function))
+        entity_(entity),
+        component_(std::move(component))
     {
     }
 
 
     auto execute(
-        CommandContext& context
-    ) -> void
-    {
-        function_(context);
-    }
+        World& world
+    ) -> void override;
 
 
 private:
 
-    std::function<void(CommandContext&)> function_;
+    Entity entity_;
+
+    Component component_;
+};
+
+
+template<typename Component>
+class RemoveCommand final :
+    public Command
+{
+public:
+
+    explicit RemoveCommand(
+        Entity entity
+    )
+        :
+        entity_(entity)
+    {
+    }
+
+
+    auto execute(
+        World& world
+    ) -> void override;
+
+
+private:
+
+    Entity entity_;
+};
+
+
+class DestroyCommand final :
+    public Command
+{
+public:
+
+    explicit DestroyCommand(
+        Entity entity
+    )
+        :
+        entity_(entity)
+    {
+    }
+
+
+    auto execute(
+        World& world
+    ) -> void override;
+
+
+private:
+
+    Entity entity_;
 };
 
 

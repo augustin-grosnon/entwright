@@ -4,6 +4,8 @@
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
 
+#include <memory>
+
 
 namespace ECS
 {
@@ -11,19 +13,35 @@ namespace ECS
 
 World::World()
     :
-    storages_(signatures_),
+    signatures_(),
+    storages_(
+        signatures_
+    ),
+    queries_(),
     queryExecutor_(
         storages_,
         signatures_
+    ),
+    commands_(
+        std::make_unique<
+            CommandBuffer
+        >()
     )
 {
 }
 
 
+World::~World() = default;
+
+
 auto World::create()
     -> Entity
 {
-    return entities_.create();
+    const auto entity =
+        entities_.create();
+
+
+    return entity;
 }
 
 
@@ -31,45 +49,47 @@ auto World::destroy(
     Entity entity
 ) -> void
 {
-    storages_.removeEntity(entity);
-
-    signatures_.remove(entity);
-
-    entities_.destroy(entity);
-}
+    if (!entities_.isValid(entity))
+    {
+        return;
+    }
 
 
-auto World::addRaw(
-    Entity entity,
-    TypeID type,
-    void* component
-) -> void
-{
-    storages_.addRaw(
-        entity,
-        type,
-        component
+    storages_.removeEntity(
+        entity
+    );
+
+
+    signatures_.remove(
+        entity
+    );
+
+
+    entities_.destroy(
+        entity
     );
 }
 
 
-auto World::remove(
-    Entity entity,
-    TypeID type
-) -> void
+[[nodiscard]]
+auto World::isValid(
+    Entity entity
+) const -> bool
 {
-    storages_.remove(
-        entity,
-        type
+    return entities_.isValid(
+        entity
     );
 }
 
 
+[[nodiscard]]
 auto World::signature(
     Entity entity
 ) const -> const ComponentMask&
 {
-    return signatures_.get(entity);
+    return signatures_.get(
+        entity
+    );
 }
 
 
@@ -85,17 +105,20 @@ auto World::getComponent(
 }
 
 
+[[nodiscard]]
 auto World::commands()
     -> CommandBuffer&
 {
-    return commands_;
+    return *commands_;
 }
 
 
 auto World::commit()
     -> void
 {
-    commands_.execute(*this);
+    commands_->execute(
+        *this
+    );
 }
 
 

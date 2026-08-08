@@ -23,12 +23,6 @@ public:
         -> TypeID = 0;
 
 
-    virtual auto addRaw(
-        Entity entity,
-        void* component
-    ) -> void = 0;
-
-
     virtual auto remove(
         Entity entity
     ) -> void = 0;

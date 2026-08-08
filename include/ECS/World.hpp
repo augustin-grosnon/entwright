@@ -1,7 +1,5 @@
 #pragma once
 
-#include "ECS/Command/CommandBuffer.hpp"
-#include "ECS/Command/CommandContext.hpp"
 #include "ECS/Core/Signature.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -13,6 +11,7 @@
 #include "ECS/Query/QueryExecutor.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
 
+#include <memory>
 #include <utility>
 
 
@@ -20,13 +19,18 @@ namespace ECS
 {
 
 
+class CommandBuffer;
+
+
 class World final :
-    public QueryAccess,
-    public CommandContext
+    public QueryAccess
 {
 public:
 
     World();
+
+
+    ~World() override;
 
 
     [[nodiscard]]
@@ -34,9 +38,15 @@ public:
         -> Entity;
 
 
+    [[nodiscard]]
+    auto isValid(
+        Entity entity
+    ) const -> bool;
+
+
     auto destroy(
         Entity entity
-    ) -> void override;
+    ) -> void;
 
 
     template<typename Component>
@@ -52,13 +62,6 @@ public:
     }
 
 
-    auto addRaw(
-        Entity entity,
-        TypeID type,
-        void* component
-    ) -> void override;
-
-
     template<typename Component>
     auto remove(
         Entity entity
@@ -66,12 +69,6 @@ public:
     {
         storages_.remove<Component>(entity);
     }
-
-
-    auto remove(
-        Entity entity,
-        TypeID type
-    ) -> void override;
 
 
     template<typename Component>
@@ -141,7 +138,7 @@ private:
 
     QueryExecutor queryExecutor_;
 
-    CommandBuffer commands_;
+    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory?
 };
 
 

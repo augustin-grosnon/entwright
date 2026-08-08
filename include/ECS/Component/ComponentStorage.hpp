@@ -20,7 +20,7 @@ class ComponentStorage final :
 public:
 
     [[nodiscard]]
-    auto has(
+    auto contains(
         Entity entity
     ) const -> bool override
     {
@@ -49,7 +49,7 @@ public:
         T component
     )
     {
-        if (has(entity))
+        if (contains(entity))
         {
             return;
         }
@@ -76,7 +76,7 @@ public:
         Entity entity
     ) override
     {
-        if (!has(entity))
+        if (!contains(entity))
         {
             return;
         }
@@ -122,7 +122,7 @@ public:
         Entity entity
     ) -> T&
     {
-        assert(has(entity));
+        assert(contains(entity));
 
         return denseComponents_[
             sparse_[entity.id]
@@ -134,7 +134,7 @@ public:
         Entity entity
     ) const -> const T&
     {
-        assert(has(entity));
+        assert(contains(entity));
 
         return denseComponents_[
             sparse_[entity.id]

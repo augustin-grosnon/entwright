@@ -50,20 +50,6 @@ public:
     }
 
 
-    auto addRaw(
-        Entity entity,
-        void* component
-    ) -> void override
-    {
-        add(
-            entity,
-            std::move(
-                *static_cast<T*>(component)
-            )
-        );
-    }
-
-
     [[nodiscard]]
     auto type() const
         -> TypeID override

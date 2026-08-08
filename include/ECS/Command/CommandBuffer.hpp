@@ -1,10 +1,10 @@
 #pragma once
 
 #include "ECS/Command/Command.hpp"
-#include "ECS/Command/CommandContext.hpp"
-#include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/World.hpp"
 
+#include <cstddef>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -18,82 +18,126 @@ class CommandBuffer
 {
 public:
 
-    auto clear()
-        -> void;
+    CommandBuffer() = default;
 
+    CommandBuffer(
+        const CommandBuffer&
+    ) = delete;
 
-    auto execute(
-        CommandContext& context
-    ) -> void;
+    CommandBuffer(
+        CommandBuffer&&
+    ) noexcept = default;
 
+    auto operator=(
+        const CommandBuffer&
+    ) -> CommandBuffer& = delete;
 
-    auto destroy(
-        Entity entity
-    ) -> void;
+    auto operator=(
+        CommandBuffer&&
+    ) noexcept -> CommandBuffer& = default;
+
+    ~CommandBuffer() = default;
 
 
     template<typename Component>
     auto add(
         Entity entity,
         Component component
-    ) -> void;
+    ) -> void
+    {
+        commands_.push_back(
+            std::make_unique<
+                AddCommand<Component>
+            >(
+                entity,
+                std::move(component)
+            )
+        );
+    }
 
 
     template<typename Component>
     auto remove(
         Entity entity
+    ) -> void
+    {
+        commands_.push_back(
+            std::make_unique<
+                RemoveCommand<Component>
+            >(
+                entity
+            )
+        );
+    }
+
+
+    auto destroy(
+        Entity entity
+    ) -> void
+    {
+        commands_.push_back(
+            std::make_unique<
+                DestroyCommand
+            >(
+                entity
+            )
+        );
+    }
+
+
+    auto execute(
+        World& world
     ) -> void;
+
+
+    auto clear() -> void;
+
+
+    [[nodiscard]]
+    auto empty() const -> bool;
+
+
+    [[nodiscard]]
+    auto size() const -> std::size_t;
 
 
 private:
 
-    std::vector<Command> commands_;
+    std::vector<
+        std::unique_ptr<Command>
+    > commands_;
 };
 
 
 template<typename Component>
-auto CommandBuffer::add(
-    Entity entity,
-    Component component
+auto AddCommand<Component>::execute(
+    World& world
 ) -> void
 {
-    auto value =
-        std::make_shared<Component>(
-            std::move(component)
-        );
-
-
-    commands_.emplace_back(
-        [
-            entity,
-            value = std::move(value)
-        ](CommandContext& context)
-        {
-            context.addRaw(
-                entity,
-                TypeRegistry::id<Component>(),
-                value.get()
-            );
-        }
+    world.add<Component>(
+        entity_,
+        std::move(component_)
     );
 }
 
 
 template<typename Component>
-auto CommandBuffer::remove(
-    Entity entity
+auto RemoveCommand<Component>::execute(
+    World& world
 ) -> void
 {
-    commands_.emplace_back(
-        [
-            entity
-        ](CommandContext& context)
-        {
-            context.remove(
-                entity,
-                TypeRegistry::id<Component>()
-            );
-        }
+    world.remove<Component>(
+        entity_
+    );
+}
+
+
+inline auto DestroyCommand::execute(
+    World& world
+) -> void
+{
+    world.destroy(
+        entity_
     );
 }
 
