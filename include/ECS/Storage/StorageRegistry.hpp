@@ -10,6 +10,7 @@
 #include <cassert>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 
 
 namespace ECS
@@ -61,6 +62,13 @@ public:
     }
 
 
+    auto addRaw(
+        Entity entity,
+        TypeID type,
+        void* component
+    ) -> void;
+
+
     template<typename T>
     auto remove(
         Entity entity
@@ -84,6 +92,12 @@ public:
             TypeRegistry::id<T>()
         );
     }
+
+
+    auto remove(
+        Entity entity,
+        TypeID type
+    ) -> void;
 
 
     template<typename T>
@@ -141,7 +155,6 @@ public:
         Entity entity
     )
         -> void*;
-
 
 
 private:

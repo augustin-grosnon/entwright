@@ -30,6 +30,8 @@ target_sources(
 
         src/ECS/Component/ComponentManager.cpp
 
+        src/ECS/Command/CommandBuffer.cpp
+
         src/ECS/Storage/StorageRegistry.cpp
 
         src/ECS/Query/QueryCache.cpp

@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <cstddef>
+#include <utility>
 #include <vector>
 
 
@@ -26,7 +27,7 @@ public:
         T component
     ) -> void
     {
-        if (has(entity))
+        if (contains(entity))
         {
             return;
         }
@@ -49,8 +50,23 @@ public:
     }
 
 
+    auto addRaw(
+        Entity entity,
+        void* component
+    ) -> void override
+    {
+        add(
+            entity,
+            std::move(
+                *static_cast<T*>(component)
+            )
+        );
+    }
+
+
     [[nodiscard]]
-    auto type() const -> TypeID override
+    auto type() const
+        -> TypeID override
     {
         return TypeRegistry::id<T>();
     }
@@ -60,7 +76,7 @@ public:
         Entity entity
     ) -> void override
     {
-        if (!has(entity))
+        if (!contains(entity))
         {
             return;
         }
@@ -103,9 +119,10 @@ public:
 
 
     [[nodiscard]]
-    auto has(
+    auto contains(
         Entity entity
-    ) const -> bool override
+    ) const
+        -> bool override
     {
         if (entity.id >= sparse_.size())
         {
@@ -132,7 +149,7 @@ public:
         Entity entity
     ) -> T&
     {
-        assert(has(entity));
+        assert(contains(entity));
 
         return components_[
             sparse_[entity.id]
@@ -145,7 +162,7 @@ public:
         Entity entity
     ) const -> const T&
     {
-        assert(has(entity));
+        assert(contains(entity));
 
         return components_[
             sparse_[entity.id]
@@ -156,8 +173,16 @@ public:
     [[nodiscard]]
     auto getRaw(
         Entity entity
-    )
-        -> void* override
+    ) -> void* override
+    {
+        return &get(entity);
+    }
+
+
+    [[nodiscard]]
+    auto getRaw(
+        Entity entity
+    ) const -> const void* override
     {
         return &get(entity);
     }

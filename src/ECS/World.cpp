@@ -1,4 +1,5 @@
 #include "ECS/World.hpp"
+#include "ECS/Command/CommandBuffer.hpp"
 #include "ECS/Core/Signature.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -38,6 +39,32 @@ auto World::destroy(
 }
 
 
+auto World::addRaw(
+    Entity entity,
+    TypeID type,
+    void* component
+) -> void
+{
+    storages_.addRaw(
+        entity,
+        type,
+        component
+    );
+}
+
+
+auto World::remove(
+    Entity entity,
+    TypeID type
+) -> void
+{
+    storages_.remove(
+        entity,
+        type
+    );
+}
+
+
 auto World::signature(
     Entity entity
 ) const -> const ComponentMask&
@@ -55,6 +82,20 @@ auto World::getComponent(
         type,
         entity
     );
+}
+
+
+auto World::commands()
+    -> CommandBuffer&
+{
+    return commands_;
+}
+
+
+auto World::commit()
+    -> void
+{
+    commands_.execute(*this);
 }
 
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ECS/Command/CommandBuffer.hpp"
+#include "ECS/Command/CommandContext.hpp"
 #include "ECS/Core/Signature.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -18,7 +20,9 @@ namespace ECS
 {
 
 
-class World final : public QueryAccess
+class World final :
+    public QueryAccess,
+    public CommandContext
 {
 public:
 
@@ -32,7 +36,7 @@ public:
 
     auto destroy(
         Entity entity
-    ) -> void;
+    ) -> void override;
 
 
     template<typename Component>
@@ -48,6 +52,13 @@ public:
     }
 
 
+    auto addRaw(
+        Entity entity,
+        TypeID type,
+        void* component
+    ) -> void override;
+
+
     template<typename Component>
     auto remove(
         Entity entity
@@ -55,6 +66,12 @@ public:
     {
         storages_.remove<Component>(entity);
     }
+
+
+    auto remove(
+        Entity entity,
+        TypeID type
+    ) -> void override;
 
 
     template<typename Component>
@@ -103,6 +120,15 @@ public:
     ) -> void* override;
 
 
+    [[nodiscard]]
+    auto commands()
+        -> CommandBuffer&;
+
+
+    auto commit()
+        -> void;
+
+
 private:
 
     EntityManager entities_;
@@ -114,6 +140,8 @@ private:
     QueryCache queries_;
 
     QueryExecutor queryExecutor_;
+
+    CommandBuffer commands_;
 };
 
 

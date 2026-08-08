@@ -19,8 +19,14 @@ public:
 
 
     [[nodiscard]]
-    virtual auto type()
-        const -> TypeID = 0;
+    virtual auto type() const
+        -> TypeID = 0;
+
+
+    virtual auto addRaw(
+        Entity entity,
+        void* component
+    ) -> void = 0;
 
 
     virtual auto remove(
@@ -29,9 +35,21 @@ public:
 
 
     [[nodiscard]]
-    virtual auto has(
+    virtual auto contains(
         Entity entity
     ) const -> bool = 0;
+
+
+    [[nodiscard]]
+    virtual auto getRaw(
+        Entity entity
+    ) -> void* = 0;
+
+
+    [[nodiscard]]
+    virtual auto getRaw(
+        Entity entity
+    ) const -> const void* = 0;
 
 
     [[nodiscard]]
@@ -42,13 +60,6 @@ public:
     [[nodiscard]]
     virtual auto size() const
         -> std::size_t = 0;
-
-
-    [[nodiscard]]
-    virtual auto getRaw(
-        Entity entity
-    )
-        -> void* = 0;
 };
 
 
