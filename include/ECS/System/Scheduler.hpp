@@ -29,6 +29,14 @@ private:
     struct SystemEntry;
 
 
+    struct Dependency
+    {
+        SystemID from;
+
+        SystemID to;
+    };
+
+
 public:
 
     class Registration
@@ -37,12 +45,40 @@ public:
 
         Registration(
             Scheduler& scheduler,
-            SystemEntry& entry
+            SystemEntry& system
         )
             :
             scheduler_(scheduler),
-            entry_(entry)
+            system_(system)
         {
+        }
+
+
+        template<System T>
+        auto after()
+            -> Registration&
+        {
+            scheduler_.addDependency(
+                SystemID(typeid(T)),
+                system_.id
+            );
+
+
+            return *this;
+        }
+
+
+        template<System T>
+        auto before()
+            -> Registration&
+        {
+            scheduler_.addDependency(
+                system_.id,
+                SystemID(typeid(T))
+            );
+
+
+            return *this;
         }
 
 
@@ -51,39 +87,36 @@ public:
         ) -> Registration&;
 
 
-        template<System T>
-        auto after() -> Registration&;
-
-
-        template<System T>
-        auto before() -> Registration&;
-
-
     private:
 
         Scheduler& scheduler_;
 
-        SystemEntry& entry_;
+        SystemEntry& system_;
     };
 
 
     Scheduler() = default;
 
+
     Scheduler(
         const Scheduler&
     ) = delete;
+
 
     Scheduler(
         Scheduler&&
     ) noexcept = default;
 
+
     auto operator=(
         const Scheduler&
     ) -> Scheduler& = delete;
 
+
     auto operator=(
         Scheduler&&
     ) noexcept -> Scheduler& = default;
+
 
     ~Scheduler() = default;
 
@@ -93,11 +126,22 @@ public:
         -> Registration;
 
 
-    template<System T, typename... Arguments>
+    template<System T>
     auto add(
-        Arguments&&... arguments
-    )
-        -> Registration;
+        T system
+    ) -> Registration;
+
+
+    template<System T>
+    [[nodiscard]]
+    auto get()
+        -> T*;
+
+
+    template<System T>
+    [[nodiscard]]
+    auto get() const
+        -> const T*;
 
 
     template<System T>
@@ -133,6 +177,15 @@ private:
         ) -> void = 0;
 
 
+        virtual auto instance()
+            -> void* = 0;
+
+
+        [[nodiscard]]
+        virtual auto instance() const
+            -> const void* = 0;
+
+
         SystemID id =
             SystemID(typeid(void));
 
@@ -145,25 +198,19 @@ private:
 
 
         bool enabled = true;
-
-
-        std::vector<SystemID> dependencies;
     };
 
 
-    template<typename T>
+    template<System T>
     struct TypedSystemEntry final :
         SystemEntry
     {
-        template<typename... Arguments>
         explicit TypedSystemEntry(
-            Arguments&&... arguments
+            T system
         )
             :
             system_(
-                std::forward<Arguments>(
-                    arguments
-                )...
+                std::move(system)
             )
         {
         }
@@ -174,6 +221,21 @@ private:
         ) -> void override
         {
             system_(context);
+        }
+
+
+        auto instance()
+            -> void* override
+        {
+            return &system_;
+        }
+
+
+        [[nodiscard]]
+        auto instance() const
+            -> const void* override
+        {
+            return &system_;
         }
 
 
@@ -205,18 +267,15 @@ private:
     ) const -> const SystemEntry*;
 
 
-    auto markDirty()
-        -> void;
-
-
-    auto rebuildSchedule()
-        -> void;
-
-
-    auto buildPhaseSchedule(
-        SystemPhase phase,
-        std::vector<SystemEntry*>& result
+    auto addDependency(
+        SystemID from,
+        SystemID to
     ) -> void;
+
+
+    auto sortPhase(
+        SystemPhase phase
+    ) -> std::vector<SystemEntry*>;
 
 
     std::vector<
@@ -230,143 +289,13 @@ private:
     > lookup_;
 
 
-    std::vector<SystemEntry*> executionOrder_;
-
-
-    bool scheduleDirty_ = true;
+    std::vector<Dependency> dependencies_;
 };
-
-
-inline auto Scheduler::Registration::at(
-    SystemPhase phase
-) -> Registration&
-{
-    entry_.phase = phase;
-
-    scheduler_.markDirty();
-
-    return *this;
-}
-
-
-template<System T>
-auto Scheduler::Registration::after()
-    -> Registration&
-{
-    const auto dependencyID =
-        SystemID(typeid(T));
-
-
-    auto* dependency =
-        scheduler_.find(
-            dependencyID
-        );
-
-
-    assert(
-        dependency != nullptr &&
-        "Scheduler dependency system is not registered"
-    );
-
-
-    if (dependency == nullptr)
-    {
-        return *this;
-    }
-
-
-    assert(
-        dependency->phase == entry_.phase &&
-        "Scheduler dependencies must use the same phase"
-    );
-
-
-    if (
-        std::ranges::find(
-            entry_.dependencies,
-            dependencyID
-        )
-        ==
-        entry_.dependencies.end()
-    )
-    {
-        entry_.dependencies.push_back(
-            dependencyID
-        );
-    }
-
-
-    scheduler_.markDirty();
-
-    return *this;
-}
-
-
-template<System T>
-auto Scheduler::Registration::before()
-    -> Registration&
-{
-    const auto dependencyID =
-        SystemID(typeid(T));
-
-
-    auto* dependency =
-        scheduler_.find(
-            dependencyID
-        );
-
-
-    assert(
-        dependency != nullptr &&
-        "Scheduler dependency system is not registered"
-    );
-
-
-    if (dependency == nullptr)
-    {
-        return *this;
-    }
-
-
-    assert(
-        dependency->phase == entry_.phase &&
-        "Scheduler dependencies must use the same phase"
-    );
-
-
-    if (
-        std::ranges::find(
-            dependency->dependencies,
-            entry_.id
-        )
-        ==
-        dependency->dependencies.end()
-    )
-    {
-        dependency->dependencies.push_back(
-            entry_.id
-        );
-    }
-
-
-    scheduler_.markDirty();
-
-    return *this;
-}
 
 
 template<System T>
 auto Scheduler::add()
     -> Registration
-{
-    return add<T>(/* no arguments */);
-}
-
-
-template<System T, typename... Arguments>
-auto Scheduler::add(
-    Arguments&&... arguments
-) -> Registration
 {
     const auto id =
         SystemID(typeid(T));
@@ -385,9 +314,7 @@ auto Scheduler::add(
         std::make_unique<
             TypedSystemEntry<T>
         >(
-            std::forward<Arguments>(
-                arguments
-            )...
+            T{}
         );
 
 
@@ -414,12 +341,99 @@ auto Scheduler::add(
     );
 
 
-    markDirty();
+    return Registration(
+        *this,
+        *entry
+    );
+}
+
+
+template<System T>
+auto Scheduler::add(
+    T system
+) -> Registration
+{
+    const auto id =
+        SystemID(typeid(T));
+
+
+    if (auto* existing = find<T>())
+    {
+        return Registration(
+            *this,
+            *existing
+        );
+    }
+
+
+    auto entry =
+        std::make_unique<
+            TypedSystemEntry<T>
+        >(
+            std::move(system)
+        );
+
+
+    auto* result =
+        entry.get();
+
+
+    result->id =
+        id;
+
+
+    result->registrationIndex =
+        systems_.size();
+
+
+    systems_.push_back(
+        std::move(entry)
+    );
+
+
+    lookup_.emplace(
+        id,
+        result
+    );
 
 
     return Registration(
         *this,
-        *entry
+        *result
+    );
+}
+
+
+template<System T>
+auto Scheduler::get()
+    -> T*
+{
+    auto* entry = find<T>();
+
+    if (entry == nullptr)
+    {
+        return nullptr;
+    }
+
+    return static_cast<T*>(
+        entry->instance()
+    );
+}
+
+
+template<System T>
+auto Scheduler::get() const
+    -> const T*
+{
+    const auto* entry = find<T>();
+
+    if (entry == nullptr)
+    {
+        return nullptr;
+    }
+
+    return static_cast<const T*>(
+        entry->instance()
     );
 }
 

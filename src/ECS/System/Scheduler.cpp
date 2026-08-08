@@ -13,31 +13,55 @@ namespace ECS
 {
 
 
+namespace
+{
+
+
+[[nodiscard]]
+auto phaseIndex(
+    SystemPhase phase
+) -> int
+{
+    return static_cast<int>(
+        phase
+    );
+}
+
+
+}
+
+
+auto Scheduler::Registration::at(
+    SystemPhase phase
+) -> Registration&
+{
+    system_.phase =
+        phase;
+
+
+    return *this;
+}
+
+
 auto Scheduler::run(
     SystemContext& context,
     SystemPhase phase
 ) -> void
 {
-    if (scheduleDirty_)
-    {
-        rebuildSchedule();
-    }
-
-
     context.setPhase(
         phase
     );
 
 
-    for (auto* system : executionOrder_)
+    const auto systems =
+        sortPhase(
+            phase
+        );
+
+
+    for (auto* system : systems)
     {
         if (!system->enabled)
-        {
-            continue;
-        }
-
-
-        if (system->phase != phase)
         {
             continue;
         }
@@ -57,57 +81,59 @@ auto Scheduler::size() const
 }
 
 
-auto Scheduler::markDirty()
-    -> void
-{
-    scheduleDirty_ = true;
-}
-
-
-auto Scheduler::rebuildSchedule()
-    -> void
-{
-    executionOrder_.clear();
-
-
-    buildPhaseSchedule(
-        SystemPhase::Input,
-        executionOrder_
-    );
-
-
-    buildPhaseSchedule(
-        SystemPhase::Simulation,
-        executionOrder_
-    );
-
-
-    buildPhaseSchedule(
-        SystemPhase::Gameplay,
-        executionOrder_
-    );
-
-
-    buildPhaseSchedule(
-        SystemPhase::Presentation,
-        executionOrder_
-    );
-
-
-    buildPhaseSchedule(
-        SystemPhase::Cleanup,
-        executionOrder_
-    );
-
-
-    scheduleDirty_ = false;
-}
-
-
-auto Scheduler::buildPhaseSchedule(
-    SystemPhase phase,
-    std::vector<SystemEntry*>& result
+auto Scheduler::addDependency(
+    SystemID from,
+    SystemID to
 ) -> void
+{
+    if (from == to)
+    {
+        assert(
+            false
+            &&
+            "Scheduler system cannot depend on itself"
+        );
+
+
+        return;
+    }
+
+
+    const auto duplicate =
+        std::ranges::find_if(
+            dependencies_,
+            [from, to](
+                const auto& dependency
+            )
+            -> auto {
+                return
+                    dependency.from == from
+                    &&
+                    dependency.to == to;
+            }
+        );
+
+
+    if (
+        duplicate != dependencies_.end()
+    )
+    {
+        return;
+    }
+
+
+    dependencies_.push_back(
+        Dependency{
+            .from = from,
+            .to = to
+        }
+    );
+}
+
+
+auto Scheduler::sortPhase(
+    SystemPhase phase
+) -> std::vector<SystemEntry*>
 {
     std::vector<SystemEntry*> phaseSystems;
 
@@ -125,7 +151,7 @@ auto Scheduler::buildPhaseSchedule(
 
     if (phaseSystems.empty())
     {
-        return;
+        return {};
     }
 
 
@@ -150,52 +176,82 @@ auto Scheduler::buildPhaseSchedule(
     }
 
 
-    for (auto* system : phaseSystems)
+    for (const auto& dependency :
+         dependencies_)
     {
-        for (const auto dependency :
-             system->dependencies)
+        auto* from =
+            find(
+                dependency.from
+            );
+
+
+        auto* to =
+            find(
+                dependency.to
+            );
+
+
+        assert(
+            from != nullptr
+            &&
+            "Scheduler dependency source is not registered"
+        );
+
+
+        assert(
+            to != nullptr
+            &&
+            "Scheduler dependency target is not registered"
+        );
+
+
+        if (
+            from == nullptr
+            ||
+            to == nullptr
+        )
         {
-            auto* dependencySystem =
-                find(
-                    dependency
-                );
-
-
-            assert(
-                dependencySystem != nullptr &&
-                "Scheduler dependency system is not registered"
-            );
-
-
-            if (dependencySystem == nullptr)
-            {
-                continue;
-            }
-
-
-            assert(
-                dependencySystem->phase == phase &&
-                "Scheduler dependencies must use the same phase"
-            );
-
-
-            if (dependencySystem->phase != phase)
-            {
-                continue;
-            }
-
-
-            ++indegree[
-                system->id
-            ];
-
-
-            outgoing[
-                dependency
-            ].push_back(
-                system->id
-            );
+            continue;
         }
+
+
+        if (
+            phaseIndex(from->phase)
+            >
+            phaseIndex(to->phase)
+        )
+        {
+            assert(
+                false
+                &&
+                "Scheduler dependency violates phase ordering"
+            );
+
+
+            continue;
+        }
+
+
+        if (
+            from->phase != phase
+            ||
+            to->phase != phase
+        )
+        {
+            continue;
+        }
+
+
+        ++indegree[
+            to->id
+        ];
+
+
+        outgoing[
+            from->id
+        ].push_back(
+            to->id
+        );
     }
 
 
@@ -213,6 +269,13 @@ auto Scheduler::buildPhaseSchedule(
             );
         }
     }
+
+
+    std::vector<SystemEntry*> result;
+
+    result.reserve(
+        phaseSystems.size()
+    );
 
 
     while (!available.empty())
@@ -268,7 +331,9 @@ auto Scheduler::buildPhaseSchedule(
         )
         {
             auto& count =
-                indegree[dependent];
+                indegree[
+                    dependent
+                ];
 
 
             --count;
@@ -284,6 +349,8 @@ auto Scheduler::buildPhaseSchedule(
 
                 assert(
                     system != nullptr
+                    &&
+                    "Scheduler dependency system disappeared"
                 );
 
 
@@ -299,36 +366,13 @@ auto Scheduler::buildPhaseSchedule(
 
 
     assert(
-        std::ranges::count_if(
-            phaseSystems,
-            [](
-                const auto* system
-            )
-            -> auto {
-                return system != nullptr;
-            }
-        )
-        ==
-        phaseSystems.size()
-    );
-
-
-    const auto produced =
-        std::ranges::count_if(
-            result,
-            [phase](
-                const auto* system
-            )
-            -> auto {
-                return system->phase == phase;
-            }
-        );
-
-
-    assert(
-        produced == phaseSystems.size() &&
+        result.size() == phaseSystems.size()
+        &&
         "Scheduler dependency cycle detected"
     );
+
+
+    return result;
 }
 
 
@@ -354,7 +398,8 @@ auto Scheduler::find(
 
 auto Scheduler::find(
     SystemID id
-) const -> const SystemEntry*
+) const
+    -> const SystemEntry*
 {
     const auto iterator =
         lookup_.find(

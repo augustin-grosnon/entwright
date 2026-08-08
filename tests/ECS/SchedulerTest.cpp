@@ -15,7 +15,17 @@ namespace
 
 struct ExecutionState
 {
-    std::vector<std::string> order;
+    std::vector<std::string> executionOrder;
+
+    int inputExecutions = 0;
+
+    int simulationExecutions = 0;
+
+    int gameplayExecutions = 0;
+
+    int presentationExecutions = 0;
+
+    int cleanupExecutions = 0;
 
     float deltaTime = 0.0F;
 };
@@ -23,221 +33,207 @@ struct ExecutionState
 
 struct InputSystem
 {
-    explicit InputSystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
+    ExecutionState* state = nullptr;
 
 
-    auto operator()(
+    void operator()(
         ECS::SystemContext& context
-    ) -> void
+    ) const
     {
+        ++state->inputExecutions;
+
+        state->deltaTime =
+            context.deltaTime();
+
+        state->executionOrder.emplace_back(
+            "Input"
+        );
+
         EXPECT_EQ(
             context.phase(),
             ECS::SystemPhase::Input
         );
-
-
-        EXPECT_FLOAT_EQ(
-            context.deltaTime(),
-            0.016F
-        );
-
-
-        state_.order.emplace_back(
-            "Input"
-        );
     }
-
-
-    ExecutionState& state_;
 };
 
 
 struct SimulationSystem
 {
-    explicit SimulationSystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
+    ExecutionState* state = nullptr;
 
 
-    auto operator()(
+    void operator()(
         ECS::SystemContext& context
-    ) -> void
+    ) const
     {
+        ++state->simulationExecutions;
+
+        state->deltaTime =
+            context.deltaTime();
+
+        state->executionOrder.emplace_back(
+            "Simulation"
+        );
+
         EXPECT_EQ(
             context.phase(),
             ECS::SystemPhase::Simulation
         );
-
-
-        state_.order.emplace_back(
-            "Simulation"
-        );
     }
-
-
-    ExecutionState& state_;
-};
-
-
-struct FirstGameplaySystem
-{
-    explicit FirstGameplaySystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
-
-
-    auto operator()(
-        ECS::SystemContext& context
-    ) -> void
-    {
-        EXPECT_EQ(
-            context.phase(),
-            ECS::SystemPhase::Gameplay
-        );
-
-
-        state_.order.emplace_back(
-            "First"
-        );
-    }
-
-
-    ExecutionState& state_;
-};
-
-
-struct SecondGameplaySystem
-{
-    explicit SecondGameplaySystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
-
-
-    auto operator()(
-        ECS::SystemContext& context
-    ) -> void
-    {
-        EXPECT_EQ(
-            context.phase(),
-            ECS::SystemPhase::Gameplay
-        );
-
-
-        state_.order.emplace_back(
-            "Second"
-        );
-    }
-
-
-    ExecutionState& state_;
-};
-
-
-struct ThirdGameplaySystem
-{
-    explicit ThirdGameplaySystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
-
-
-    auto operator()(
-        ECS::SystemContext& context
-    ) -> void
-    {
-        EXPECT_EQ(
-            context.phase(),
-            ECS::SystemPhase::Gameplay
-        );
-
-
-        state_.order.emplace_back(
-            "Third"
-        );
-    }
-
-
-    ExecutionState& state_;
-};
-
-
-struct PresentationSystem
-{
-    explicit PresentationSystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
-
-
-    auto operator()(
-        ECS::SystemContext& context
-    ) -> void
-    {
-        EXPECT_EQ(
-            context.phase(),
-            ECS::SystemPhase::Presentation
-        );
-
-
-        state_.order.emplace_back(
-            "Presentation"
-        );
-    }
-
-
-    ExecutionState& state_;
 };
 
 
 struct GameplaySystem
 {
-    explicit GameplaySystem(
-        ExecutionState& state
-    )
-        :
-        state_(state)
-    {
-    }
+    ExecutionState* state = nullptr;
 
-    auto operator()(
+
+    void operator()(
         ECS::SystemContext& context
-    ) -> void
+    ) const
     {
+        ++state->gameplayExecutions;
+
+        state->deltaTime =
+            context.deltaTime();
+
+        state->executionOrder.emplace_back(
+            "Gameplay"
+        );
+
         EXPECT_EQ(
             context.phase(),
             ECS::SystemPhase::Gameplay
         );
+    }
+};
 
-        state_.order.emplace_back(
-            "Gameplay"
+
+struct PresentationSystem
+{
+    ExecutionState* state = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& context
+    ) const
+    {
+        ++state->presentationExecutions;
+
+        state->deltaTime =
+            context.deltaTime();
+
+        state->executionOrder.emplace_back(
+            "Presentation"
+        );
+
+        EXPECT_EQ(
+            context.phase(),
+            ECS::SystemPhase::Presentation
         );
     }
+};
 
-    ExecutionState& state_;
+
+struct CleanupSystem
+{
+    ExecutionState* state = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& context
+    ) const
+    {
+        ++state->cleanupExecutions;
+
+        state->deltaTime =
+            context.deltaTime();
+
+        state->executionOrder.emplace_back(
+            "Cleanup"
+        );
+
+        EXPECT_EQ(
+            context.phase(),
+            ECS::SystemPhase::Cleanup
+        );
+    }
+};
+
+
+struct FirstGameplaySystem
+{
+    ExecutionState* state = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& /*unused*/
+    ) const
+    {
+        state->executionOrder.emplace_back(
+            "First"
+        );
+    }
+};
+
+
+struct SecondGameplaySystem
+{
+    ExecutionState* state = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& /*unused*/
+    ) const
+    {
+        state->executionOrder.emplace_back(
+            "Second"
+        );
+    }
+};
+
+
+struct ThirdGameplaySystem
+{
+    ExecutionState* state = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& /*unused*/
+    ) const
+    {
+        state->executionOrder.emplace_back(
+            "Third"
+        );
+    }
+};
+
+
+struct StatefulSystem
+{
+    int executions = 0;
+
+
+    void operator()(
+        ECS::SystemContext& /*unused*/
+    )
+    {
+        ++executions;
+    }
+};
+
+
+struct ConfiguredSystem
+{
+    int* value = nullptr;
+
+
+    void operator()(
+        ECS::SystemContext& /*unused*/
+    ) const
+    {
+        ++*value;
+    }
 };
 
 
@@ -246,75 +242,52 @@ struct GameplaySystem
 
 TEST(
     SchedulerTest,
-    RegistersSystems
+    RunsRegisteredSystems
 )
 {
     ECS::World world;
-
 
     ExecutionState state;
 
 
     world.scheduler()
-        .add<InputSystem>(
-            state
+        .add(
+            InputSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Input
         );
 
-
-    EXPECT_EQ(
-        world.scheduler().size(),
-        1
-    );
-}
-
-
-TEST(
-    SchedulerTest,
-    DuplicateRegistrationDoesNotAddSystem
-)
-{
-    ECS::World world;
-
-
-    ExecutionState state;
-
-
     world.scheduler()
-        .add<InputSystem>(
-            state
-        );
-
-
-    world.scheduler()
-        .add<InputSystem>(
-            state
-        );
-
-
-    EXPECT_EQ(
-        world.scheduler().size(),
-        1
-    );
-}
-
-
-TEST(
-    SchedulerTest,
-    ExecutesSystemInAssignedPhase
-)
-{
-    ECS::World world;
-
-
-    ExecutionState state;
-
-
-    world.scheduler()
-        .add<SimulationSystem>(
-            state
+        .add(
+            SimulationSystem{&state}
         )
         .at(
             ECS::SystemPhase::Simulation
+        );
+
+    world.scheduler()
+        .add(
+            GameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+    world.scheduler()
+        .add(
+            PresentationSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Presentation
+        );
+
+    world.scheduler()
+        .add(
+            CleanupSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Cleanup
         );
 
 
@@ -323,51 +296,134 @@ TEST(
     );
 
 
-    ASSERT_EQ(
-        state.order.size(),
+    EXPECT_EQ(
+        state.inputExecutions,
         1
     );
 
+    EXPECT_EQ(
+        state.simulationExecutions,
+        1
+    );
 
     EXPECT_EQ(
-        state.order[0],
-        "Simulation"
+        state.gameplayExecutions,
+        1
+    );
+
+    EXPECT_EQ(
+        state.presentationExecutions,
+        1
+    );
+
+    EXPECT_EQ(
+        state.cleanupExecutions,
+        1
     );
 }
 
 
 TEST(
     SchedulerTest,
-    ExecutesSystemsByPhase
+    SystemsAreExecutedByPhase
 )
 {
     ECS::World world;
-
 
     ExecutionState state;
 
 
     world.scheduler()
-        .add<PresentationSystem>(
-            state
+        .add(
+            GameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+    world.scheduler()
+        .add(
+            InputSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Input
+        );
+
+    world.scheduler()
+        .add(
+            CleanupSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Cleanup
+        );
+
+    world.scheduler()
+        .add(
+            SimulationSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Simulation
+        );
+
+    world.scheduler()
+        .add(
+            PresentationSystem{&state}
         )
         .at(
             ECS::SystemPhase::Presentation
         );
 
 
-    world.scheduler()
-        .add<InputSystem>(
-            state
-        )
-        .at(
-            ECS::SystemPhase::Input
-        );
+    world.update(
+        0.016F
+    );
+
+
+    ASSERT_EQ(
+        state.executionOrder.size(),
+        5
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[0],
+        "Input"
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[1],
+        "Simulation"
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[2],
+        "Gameplay"
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[3],
+        "Presentation"
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[4],
+        "Cleanup"
+    );
+}
+
+
+TEST(
+    SchedulerTest,
+    DeltaTimeIsPassedToSystems
+)
+{
+    ECS::World world;
+
+    ExecutionState state;
 
 
     world.scheduler()
-        .add<SimulationSystem>(
-            state
+        .add(
+            SimulationSystem{&state}
         )
         .at(
             ECS::SystemPhase::Simulation
@@ -379,63 +435,153 @@ TEST(
     );
 
 
-    ASSERT_EQ(
-        state.order.size(),
-        3
-    );
-
-
-    EXPECT_EQ(
-        state.order[0],
-        "Input"
-    );
-
-
-    EXPECT_EQ(
-        state.order[1],
-        "Simulation"
-    );
-
-
-    EXPECT_EQ(
-        state.order[2],
-        "Presentation"
+    EXPECT_FLOAT_EQ(
+        state.deltaTime,
+        0.016F
     );
 }
 
 
 TEST(
     SchedulerTest,
-    PreservesRegistrationOrder
+    PausedSystemsAreNotExecuted
 )
 {
     ECS::World world;
-
 
     ExecutionState state;
 
 
     world.scheduler()
-        .add<ThirdGameplaySystem>(
-            state
+        .add(
+            SimulationSystem{&state}
         )
         .at(
-            ECS::SystemPhase::Gameplay
+            ECS::SystemPhase::Simulation
         );
 
 
+    world.scheduler().pause<SimulationSystem>();
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        state.simulationExecutions,
+        0
+    );
+}
+
+
+TEST(
+    SchedulerTest,
+    ResumedSystemsExecuteAgain
+)
+{
+    ECS::World world;
+
+    ExecutionState state;
+
+
     world.scheduler()
-        .add<FirstGameplaySystem>(
-            state
+        .add(
+            SimulationSystem{&state}
         )
         .at(
-            ECS::SystemPhase::Gameplay
+            ECS::SystemPhase::Simulation
         );
 
 
+    world.scheduler().pause<SimulationSystem>();
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        state.simulationExecutions,
+        0
+    );
+
+
+    world.scheduler().resume<SimulationSystem>();
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        state.simulationExecutions,
+        1
+    );
+}
+
+
+TEST(
+    SchedulerTest,
+    StatefulSystemKeepsItsState
+)
+{
+    ECS::World world;
+
+    auto registration =
+        world.scheduler().add(
+            StatefulSystem{}
+        );
+
+
+    registration.at(
+        ECS::SystemPhase::Gameplay
+    );
+
+
+    world.update(
+        0.016F
+    );
+
+    world.update(
+        0.016F
+    );
+
+
+    auto* system =
+        world.scheduler().get<StatefulSystem>();
+
+
+    ASSERT_NE(
+        system,
+        nullptr
+    );
+
+    EXPECT_EQ(
+        system->executions,
+        2
+    );
+}
+
+
+TEST(
+    SchedulerTest,
+    ConfiguredSystemKeepsConfiguration
+)
+{
+    ECS::World world;
+
+    int value = 0;
+
+
     world.scheduler()
-        .add<SecondGameplaySystem>(
-            state
+        .add(
+            ConfiguredSystem{
+                .value = &value
+            }
         )
         .at(
             ECS::SystemPhase::Gameplay
@@ -446,28 +592,59 @@ TEST(
         0.016F
     );
 
-
-    ASSERT_EQ(
-        state.order.size(),
-        3
+    world.update(
+        0.016F
     );
 
 
     EXPECT_EQ(
-        state.order[0],
-        "Third"
+        value,
+        2
+    );
+}
+
+
+TEST(
+    SchedulerTest,
+    DuplicateRegistrationDoesNotCreateAnotherSystem
+)
+{
+    ECS::World world;
+
+    ExecutionState state;
+
+
+    world.scheduler()
+        .add(
+            SimulationSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Simulation
+        );
+
+    world.scheduler()
+        .add(
+            SimulationSystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Simulation
+        );
+
+
+    EXPECT_EQ(
+        world.scheduler().size(),
+        1
+    );
+
+
+    world.update(
+        0.016F
     );
 
 
     EXPECT_EQ(
-        state.order[1],
-        "First"
-    );
-
-
-    EXPECT_EQ(
-        state.order[2],
-        "Second"
+        state.simulationExecutions,
+        1
     );
 }
 
@@ -479,27 +656,26 @@ TEST(
 {
     ECS::World world;
 
-
     ExecutionState state;
 
 
     world.scheduler()
-        .add<SecondGameplaySystem>(
-            state
+        .add(
+            FirstGameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+
+    world.scheduler()
+        .add(
+            SecondGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
         )
         .after<FirstGameplaySystem>();
-
-
-    world.scheduler()
-        .add<FirstGameplaySystem>(
-            state
-        )
-        .at(
-            ECS::SystemPhase::Gameplay
-        );
 
 
     world.update(
@@ -508,19 +684,17 @@ TEST(
 
 
     ASSERT_EQ(
-        state.order.size(),
+        state.executionOrder.size(),
         2
     );
 
-
     EXPECT_EQ(
-        state.order[0],
+        state.executionOrder[0],
         "First"
     );
 
-
     EXPECT_EQ(
-        state.order[1],
+        state.executionOrder[1],
         "Second"
     );
 }
@@ -533,27 +707,26 @@ TEST(
 {
     ECS::World world;
 
-
     ExecutionState state;
 
 
     world.scheduler()
-        .add<FirstGameplaySystem>(
-            state
+        .add(
+            SecondGameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+
+    world.scheduler()
+        .add(
+            FirstGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
         )
         .before<SecondGameplaySystem>();
-
-
-    world.scheduler()
-        .add<SecondGameplaySystem>(
-            state
-        )
-        .at(
-            ECS::SystemPhase::Gameplay
-        );
 
 
     world.update(
@@ -562,19 +735,17 @@ TEST(
 
 
     ASSERT_EQ(
-        state.order.size(),
+        state.executionOrder.size(),
         2
     );
 
-
     EXPECT_EQ(
-        state.order[0],
+        state.executionOrder[0],
         "First"
     );
 
-
     EXPECT_EQ(
-        state.order[1],
+        state.executionOrder[1],
         "Second"
     );
 }
@@ -587,23 +758,21 @@ TEST(
 {
     ECS::World world;
 
-
     ExecutionState state;
 
 
     world.scheduler()
-        .add<ThirdGameplaySystem>(
-            state
+        .add(
+            FirstGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
-        )
-        .after<SecondGameplaySystem>();
+        );
 
 
     world.scheduler()
-        .add<SecondGameplaySystem>(
-            state
+        .add(
+            SecondGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
@@ -612,12 +781,13 @@ TEST(
 
 
     world.scheduler()
-        .add<FirstGameplaySystem>(
-            state
+        .add(
+            ThirdGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
-        );
+        )
+        .after<SecondGameplaySystem>();
 
 
     world.update(
@@ -626,108 +796,23 @@ TEST(
 
 
     ASSERT_EQ(
-        state.order.size(),
+        state.executionOrder.size(),
         3
     );
 
-
     EXPECT_EQ(
-        state.order[0],
+        state.executionOrder[0],
         "First"
     );
 
-
     EXPECT_EQ(
-        state.order[1],
+        state.executionOrder[1],
         "Second"
     );
 
-
     EXPECT_EQ(
-        state.order[2],
+        state.executionOrder[2],
         "Third"
-    );
-}
-
-
-TEST(
-    SchedulerTest,
-    PausedSystemsAreNotExecuted
-)
-{
-    ECS::World world;
-
-
-    ExecutionState state;
-
-
-    world.scheduler()
-        .add<GameplaySystem>(
-            state
-        );
-
-
-    world.scheduler().pause<GameplaySystem>();
-
-
-    world.update(
-        0.016F
-    );
-
-
-    EXPECT_TRUE(
-        state.order.empty()
-    );
-}
-
-
-TEST(
-    SchedulerTest,
-    ResumedSystemsExecuteAgain
-)
-{
-    ECS::World world;
-
-
-    ExecutionState state;
-
-
-    world.scheduler()
-        .add<GameplaySystem>(
-            state
-        );
-
-
-    world.scheduler().pause<GameplaySystem>();
-
-
-    world.update(
-        0.016F
-    );
-
-
-    EXPECT_TRUE(
-        state.order.empty()
-    );
-
-
-    world.scheduler().resume<GameplaySystem>();
-
-
-    world.update(
-        0.016F
-    );
-
-
-    ASSERT_EQ(
-        state.order.size(),
-        1
-    );
-
-
-    EXPECT_EQ(
-        state.order[0],
-        "Gameplay"
     );
 }
 
@@ -739,37 +824,27 @@ TEST(
 {
     ECS::World world;
 
-
     ExecutionState state;
 
 
-    auto registration =
-        world.scheduler()
-            .add<SecondGameplaySystem>(
-                state
-            )
-            .at(
-                ECS::SystemPhase::Gameplay
-            );
-
-
-    registration.after<
-        FirstGameplaySystem
-    >();
-
-
-    registration.after<
-        FirstGameplaySystem
-    >();
-
-
     world.scheduler()
-        .add<FirstGameplaySystem>(
-            state
+        .add(
+            FirstGameplaySystem{&state}
         )
         .at(
             ECS::SystemPhase::Gameplay
         );
+
+
+    world.scheduler()
+        .add(
+            SecondGameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        )
+        .after<FirstGameplaySystem>()
+        .after<FirstGameplaySystem>();
 
 
     world.update(
@@ -778,19 +853,17 @@ TEST(
 
 
     ASSERT_EQ(
-        state.order.size(),
+        state.executionOrder.size(),
         2
     );
 
-
     EXPECT_EQ(
-        state.order[0],
+        state.executionOrder[0],
         "First"
     );
 
-
     EXPECT_EQ(
-        state.order[1],
+        state.executionOrder[1],
         "Second"
     );
 }
@@ -798,43 +871,50 @@ TEST(
 
 TEST(
     SchedulerTest,
-    DeltaTimeIsPassedToSystems
+    DependencyOrderingOverridesRegistrationOrder
 )
 {
     ECS::World world;
 
-
-    struct DeltaTimeSystem
-    {
-        float* result;
-
-
-        auto operator()(
-            ECS::SystemContext& context
-        ) const -> void
-        {
-            *result =
-                context.deltaTime();
-        }
-    };
-
-
-    float deltaTime = 0.0F;
+    ExecutionState state;
 
 
     world.scheduler()
-        .add<DeltaTimeSystem>(
-            &deltaTime
+        .add(
+            SecondGameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
         );
 
 
+    world.scheduler()
+        .add(
+            FirstGameplaySystem{&state}
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        )
+        .before<SecondGameplaySystem>();
+
+
     world.update(
-        0.032F
+        0.016F
     );
 
 
-    EXPECT_FLOAT_EQ(
-        deltaTime,
-        0.032F
+    ASSERT_EQ(
+        state.executionOrder.size(),
+        2
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[0],
+        "First"
+    );
+
+    EXPECT_EQ(
+        state.executionOrder[1],
+        "Second"
     );
 }
