@@ -1,10 +1,10 @@
 #pragma once
 
-#include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Core/Signature.hpp"
 #include "ECS/Core/TypeID.hpp"
-#include "ECS/Entity.hpp"
-#include "ECS/EntityManager.hpp"
+#include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntityManager.hpp"
+#include "ECS/Entity/EntitySignatures.hpp"
 #include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"

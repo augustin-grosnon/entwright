@@ -22,10 +22,11 @@ target_sources(
 
 
         src/ECS/World.cpp
-        src/ECS/EntityManager.cpp
-        src/ECS/EntitySignatures.cpp
 
         src/ECS/Core/TypeRegistry.cpp
+
+        src/ECS/Entity/EntityManager.cpp
+        src/ECS/Entity/EntitySignatures.cpp
 
         src/ECS/Component/ComponentManager.cpp
 

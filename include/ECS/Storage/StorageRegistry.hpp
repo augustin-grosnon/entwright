@@ -1,9 +1,9 @@
 #pragma once
 
-#include "ECS/Core/EntitySignatures.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
-#include "ECS/Entity.hpp"
+#include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntitySignatures.hpp"
 #include "ECS/Storage/IStorage.hpp"
 #include "ECS/Storage/Storage.hpp"
 

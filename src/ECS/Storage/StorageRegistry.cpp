@@ -1,6 +1,6 @@
 #include "ECS/Storage/StorageRegistry.hpp"
 #include "ECS/Core/TypeID.hpp"
-#include "ECS/Entity.hpp"
+#include "ECS/Entity/Entity.hpp"
 
 
 namespace ECS

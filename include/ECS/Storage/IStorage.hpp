@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ECS/Core/TypeID.hpp"
-#include "ECS/Entity.hpp"
+#include "ECS/Entity/Entity.hpp"
 
 #include <cstddef>
 #include <vector>

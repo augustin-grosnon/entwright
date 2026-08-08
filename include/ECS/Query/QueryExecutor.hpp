@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ECS/Core/EntitySignatures.hpp"
+#include "ECS/Entity/EntitySignatures.hpp"
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryPlan.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
