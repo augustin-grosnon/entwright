@@ -28,6 +28,39 @@ private:
 
 public:
 
+    class Registration
+    {
+    public:
+
+        Registration(
+            Scheduler& scheduler,
+            SystemID id
+        )
+            :
+            scheduler_(scheduler),
+            id_(id)
+        {
+        }
+
+
+        auto at(
+            SystemPhase phase
+        ) -> Registration&;
+
+
+        template<System T>
+        auto after()
+            -> Registration&;
+
+
+    private:
+
+        Scheduler& scheduler_;
+
+        SystemID id_;
+    };
+
+
     Scheduler() = default;
 
     Scheduler(
@@ -50,9 +83,14 @@ public:
 
 
     template<System T>
+    auto add()
+        -> Registration;
+
+
+    template<ConfiguredSystem T>
     auto add(
-        SystemPhase phase
-    ) -> Scheduler&;
+        typename T::Config config
+    ) -> Registration;
 
 
     template<System T>
@@ -100,11 +138,17 @@ private:
     struct TypedSystemEntry final :
         SystemEntry
     {
+        TypedSystemEntry() = default;
+
+
         explicit TypedSystemEntry(
-            SystemPhase systemPhase
+            typename T::Config config
         )
+            :
+            system_(
+                std::move(config)
+            )
         {
-            this->phase = systemPhase;
         }
 
 
@@ -132,6 +176,12 @@ private:
         -> const SystemEntry*;
 
 
+    [[nodiscard]]
+    auto find(
+        SystemID id
+    ) -> SystemEntry*;
+
+
     std::vector<
         std::unique_ptr<SystemEntry>
     > systems_;
@@ -145,9 +195,8 @@ private:
 
 
 template<System T>
-auto Scheduler::add(
-    SystemPhase phase
-) -> Scheduler&
+auto Scheduler::add()
+    -> Registration
 {
     const auto id =
         SystemID(typeid(T));
@@ -155,7 +204,56 @@ auto Scheduler::add(
 
     if (lookup_.contains(id))
     {
-        return *this;
+        return {
+            *this,
+            id
+        };
+    }
+
+
+    auto system =
+        std::make_unique<
+            TypedSystemEntry<T>
+        >();
+
+
+    auto* entry =
+        system.get();
+
+
+    systems_.push_back(
+        std::move(system)
+    );
+
+
+    lookup_.emplace(
+        id,
+        entry
+    );
+
+
+    return {
+        *this,
+        id
+    };
+}
+
+
+template<ConfiguredSystem T>
+auto Scheduler::add(
+    typename T::Config config
+) -> Registration
+{
+    const auto id =
+        SystemID(typeid(T));
+
+
+    if (lookup_.contains(id))
+    {
+        return {
+            *this,
+            id
+        };
     }
 
 
@@ -163,7 +261,7 @@ auto Scheduler::add(
         std::make_unique<
             TypedSystemEntry<T>
         >(
-            phase
+            std::move(config)
         );
 
 
@@ -182,7 +280,10 @@ auto Scheduler::add(
     );
 
 
-    return *this;
+    return {
+        *this,
+        id
+    };
 }
 
 
@@ -203,6 +304,31 @@ auto Scheduler::resume() -> void
     {
         system->enabled = true;
     }
+}
+
+
+template<System T>
+auto Scheduler::Registration::after()
+    -> Registration&
+{
+    auto* system =
+        scheduler_.find(
+            id_
+        );
+
+
+    if (system == nullptr)
+    {
+        return *this;
+    }
+
+
+    system->dependencies.push_back(
+        SystemID(typeid(T))
+    );
+
+
+    return *this;
 }
 
 

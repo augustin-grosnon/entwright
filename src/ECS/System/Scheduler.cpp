@@ -10,6 +10,28 @@ namespace ECS
 {
 
 
+auto Scheduler::Registration::at(
+    SystemPhase phase
+) -> Registration&
+{
+    auto* system =
+        scheduler_.find(
+            id_
+        );
+
+
+    if (system == nullptr)
+    {
+        return *this;
+    }
+
+
+    system->phase = phase;
+
+    return *this;
+}
+
+
 auto Scheduler::run(
     SystemContext& context,
     SystemPhase phase
@@ -57,6 +79,24 @@ auto Scheduler::run(
             context
         );
     }
+}
+
+
+auto Scheduler::find(
+    SystemID id
+) -> SystemEntry*
+{
+    const auto iterator =
+        lookup_.find(id);
+
+
+    if (iterator == lookup_.end())
+    {
+        return nullptr;
+    }
+
+
+    return iterator->second;
 }
 
 
