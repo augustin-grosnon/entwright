@@ -96,7 +96,7 @@ ecs_add_test(
     ECS/QueryTest.cpp
 )
 
-# ecs_add_test(
-#     ECSCommandTest
-#     ECS/CommandTest.cpp
-# )
+ecs_add_test(
+    ECSCommandTest
+    ECS/CommandTest.cpp
+)
