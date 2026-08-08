@@ -58,14 +58,6 @@ public:
 
 
     [[nodiscard]]
-    auto phase() const
-        -> SystemPhase
-    {
-        return phase_;
-    }
-
-
-    [[nodiscard]]
     auto deltaTime() const
         -> float
     {

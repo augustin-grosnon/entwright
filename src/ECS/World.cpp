@@ -5,6 +5,7 @@
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/System/Scheduler.hpp"
 #include "ECS/System/SystemContext.hpp"
+#include "ECS/System/SystemPhase.hpp"
 
 #include <memory>
 
@@ -138,9 +139,37 @@ auto World::update(
 
 
     scheduler_->run(
-        context
+        context,
+        SystemPhase::Input
     );
 
+    commit();
+
+    scheduler_->run(
+        context,
+        SystemPhase::Simulation
+    );
+
+    commit();
+
+    scheduler_->run(
+        context,
+        SystemPhase::Gameplay
+    );
+
+    commit();
+
+    scheduler_->run(
+        context,
+        SystemPhase::Presentation
+    );
+
+    commit();
+
+    scheduler_->run(
+        context,
+        SystemPhase::Cleanup
+    );
 
     commit();
 }

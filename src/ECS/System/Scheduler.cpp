@@ -11,7 +11,8 @@ namespace ECS
 
 
 auto Scheduler::run(
-    SystemContext& context
+    SystemContext& context,
+    SystemPhase phase
 ) -> void
 {
     std::ranges::stable_sort(
@@ -33,11 +34,9 @@ auto Scheduler::run(
     );
 
 
-    SystemPhase currentPhase =
-        SystemPhase::Input;
-
-
-    bool hasPhase = false;
+    context.setPhase(
+        phase
+    );
 
 
     for (auto& system : systems_)
@@ -48,20 +47,9 @@ auto Scheduler::run(
         }
 
 
-        if (
-            !hasPhase
-            ||
-            system->phase != currentPhase
-        )
+        if (system->phase != phase)
         {
-            currentPhase =
-                system->phase;
-
-            hasPhase = true;
-
-            context.setPhase(
-                currentPhase
-            );
+            continue;
         }
 
 

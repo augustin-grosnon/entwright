@@ -64,7 +64,8 @@ public:
 
 
     auto run(
-        SystemContext& context
+        SystemContext& context,
+        SystemPhase phase
     ) -> void;
 
 
