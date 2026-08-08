@@ -4,10 +4,13 @@
 #include "ECS/System/SystemContext.hpp"
 #include "ECS/System/SystemPhase.hpp"
 
+#include <algorithm>
+#include <cassert>
 #include <cstddef>
 #include <memory>
 #include <typeindex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 
@@ -19,11 +22,11 @@ class Scheduler
 {
 private:
 
-    struct SystemEntry;
-
-
     using SystemID =
         std::type_index;
+
+
+    struct SystemEntry;
 
 
 public:
@@ -34,11 +37,11 @@ public:
 
         Registration(
             Scheduler& scheduler,
-            SystemID id
+            SystemEntry& entry
         )
             :
             scheduler_(scheduler),
-            id_(id)
+            entry_(entry)
         {
         }
 
@@ -49,15 +52,18 @@ public:
 
 
         template<System T>
-        auto after()
-            -> Registration&;
+        auto after() -> Registration&;
+
+
+        template<System T>
+        auto before() -> Registration&;
 
 
     private:
 
         Scheduler& scheduler_;
 
-        SystemID id_;
+        SystemEntry& entry_;
     };
 
 
@@ -87,18 +93,21 @@ public:
         -> Registration;
 
 
-    template<ConfiguredSystem T>
+    template<System T, typename... Arguments>
     auto add(
-        typename T::Config config
-    ) -> Registration;
+        Arguments&&... arguments
+    )
+        -> Registration;
 
 
     template<System T>
-    auto pause() -> void;
+    auto pause()
+        -> void;
 
 
     template<System T>
-    auto resume() -> void;
+    auto resume()
+        -> void;
 
 
     auto run(
@@ -108,7 +117,8 @@ public:
 
 
     [[nodiscard]]
-    auto size() const -> std::size_t;
+    auto size() const
+        -> std::size_t;
 
 
 private:
@@ -121,6 +131,13 @@ private:
         virtual auto execute(
             SystemContext& context
         ) -> void = 0;
+
+
+        SystemID id =
+            SystemID(typeid(void));
+
+
+        std::size_t registrationIndex = 0;
 
 
         SystemPhase phase =
@@ -138,15 +155,15 @@ private:
     struct TypedSystemEntry final :
         SystemEntry
     {
-        TypedSystemEntry() = default;
-
-
+        template<typename... Arguments>
         explicit TypedSystemEntry(
-            typename T::Config config
+            Arguments&&... arguments
         )
             :
             system_(
-                std::move(config)
+                std::forward<Arguments>(
+                    arguments
+                )...
             )
         {
         }
@@ -164,13 +181,13 @@ private:
     };
 
 
-    template<typename T>
+    template<System T>
     [[nodiscard]]
     auto find()
         -> SystemEntry*;
 
 
-    template<typename T>
+    template<System T>
     [[nodiscard]]
     auto find() const
         -> const SystemEntry*;
@@ -182,6 +199,26 @@ private:
     ) -> SystemEntry*;
 
 
+    [[nodiscard]]
+    auto find(
+        SystemID id
+    ) const -> const SystemEntry*;
+
+
+    auto markDirty()
+        -> void;
+
+
+    auto rebuildSchedule()
+        -> void;
+
+
+    auto buildPhaseSchedule(
+        SystemPhase phase,
+        std::vector<SystemEntry*>& result
+    ) -> void;
+
+
     std::vector<
         std::unique_ptr<SystemEntry>
     > systems_;
@@ -191,69 +228,156 @@ private:
         SystemID,
         SystemEntry*
     > lookup_;
+
+
+    std::vector<SystemEntry*> executionOrder_;
+
+
+    bool scheduleDirty_ = true;
 };
+
+
+inline auto Scheduler::Registration::at(
+    SystemPhase phase
+) -> Registration&
+{
+    entry_.phase = phase;
+
+    scheduler_.markDirty();
+
+    return *this;
+}
+
+
+template<System T>
+auto Scheduler::Registration::after()
+    -> Registration&
+{
+    const auto dependencyID =
+        SystemID(typeid(T));
+
+
+    auto* dependency =
+        scheduler_.find(
+            dependencyID
+        );
+
+
+    assert(
+        dependency != nullptr &&
+        "Scheduler dependency system is not registered"
+    );
+
+
+    if (dependency == nullptr)
+    {
+        return *this;
+    }
+
+
+    assert(
+        dependency->phase == entry_.phase &&
+        "Scheduler dependencies must use the same phase"
+    );
+
+
+    if (
+        std::ranges::find(
+            entry_.dependencies,
+            dependencyID
+        )
+        ==
+        entry_.dependencies.end()
+    )
+    {
+        entry_.dependencies.push_back(
+            dependencyID
+        );
+    }
+
+
+    scheduler_.markDirty();
+
+    return *this;
+}
+
+
+template<System T>
+auto Scheduler::Registration::before()
+    -> Registration&
+{
+    const auto dependencyID =
+        SystemID(typeid(T));
+
+
+    auto* dependency =
+        scheduler_.find(
+            dependencyID
+        );
+
+
+    assert(
+        dependency != nullptr &&
+        "Scheduler dependency system is not registered"
+    );
+
+
+    if (dependency == nullptr)
+    {
+        return *this;
+    }
+
+
+    assert(
+        dependency->phase == entry_.phase &&
+        "Scheduler dependencies must use the same phase"
+    );
+
+
+    if (
+        std::ranges::find(
+            dependency->dependencies,
+            entry_.id
+        )
+        ==
+        dependency->dependencies.end()
+    )
+    {
+        dependency->dependencies.push_back(
+            entry_.id
+        );
+    }
+
+
+    scheduler_.markDirty();
+
+    return *this;
+}
 
 
 template<System T>
 auto Scheduler::add()
     -> Registration
 {
-    const auto id =
-        SystemID(typeid(T));
-
-
-    if (lookup_.contains(id))
-    {
-        return {
-            *this,
-            id
-        };
-    }
-
-
-    auto system =
-        std::make_unique<
-            TypedSystemEntry<T>
-        >();
-
-
-    auto* entry =
-        system.get();
-
-
-    systems_.push_back(
-        std::move(system)
-    );
-
-
-    lookup_.emplace(
-        id,
-        entry
-    );
-
-
-    return {
-        *this,
-        id
-    };
+    return add<T>(/* no arguments */);
 }
 
 
-template<ConfiguredSystem T>
+template<System T, typename... Arguments>
 auto Scheduler::add(
-    typename T::Config config
+    Arguments&&... arguments
 ) -> Registration
 {
     const auto id =
         SystemID(typeid(T));
 
 
-    if (lookup_.contains(id))
+    if (auto* existing = find<T>())
     {
-        return {
+        return Registration(
             *this,
-            id
-        };
+            *existing
+        );
     }
 
 
@@ -261,12 +385,22 @@ auto Scheduler::add(
         std::make_unique<
             TypedSystemEntry<T>
         >(
-            std::move(config)
+            std::forward<Arguments>(
+                arguments
+            )...
         );
 
 
     auto* entry =
         system.get();
+
+
+    entry->id =
+        id;
+
+
+    entry->registrationIndex =
+        systems_.size();
 
 
     systems_.push_back(
@@ -280,15 +414,19 @@ auto Scheduler::add(
     );
 
 
-    return {
+    markDirty();
+
+
+    return Registration(
         *this,
-        id
-    };
+        *entry
+    );
 }
 
 
 template<System T>
-auto Scheduler::pause() -> void
+auto Scheduler::pause()
+    -> void
 {
     if (auto* system = find<T>())
     {
@@ -298,7 +436,8 @@ auto Scheduler::pause() -> void
 
 
 template<System T>
-auto Scheduler::resume() -> void
+auto Scheduler::resume()
+    -> void
 {
     if (auto* system = find<T>())
     {
@@ -308,67 +447,22 @@ auto Scheduler::resume() -> void
 
 
 template<System T>
-auto Scheduler::Registration::after()
-    -> Registration&
-{
-    auto* system =
-        scheduler_.find(
-            id_
-        );
-
-
-    if (system == nullptr)
-    {
-        return *this;
-    }
-
-
-    system->dependencies.push_back(
-        SystemID(typeid(T))
-    );
-
-
-    return *this;
-}
-
-
-template<typename T>
 auto Scheduler::find()
     -> SystemEntry*
 {
-    const auto iterator =
-        lookup_.find(
-            SystemID(typeid(T))
-        );
-
-
-    if (iterator == lookup_.end())
-    {
-        return nullptr;
-    }
-
-
-    return iterator->second;
+    return find(
+        SystemID(typeid(T))
+    );
 }
 
 
-template<typename T>
+template<System T>
 auto Scheduler::find() const
     -> const SystemEntry*
 {
-    const auto iterator =
-        lookup_.find(
-            SystemID(typeid(T))
-        );
-
-
-    if (iterator == lookup_.end())
-    {
-        return nullptr;
-    }
-
-
-    return iterator->second;
+    return find(
+        SystemID(typeid(T))
+    );
 }
 
 
