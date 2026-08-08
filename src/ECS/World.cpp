@@ -3,6 +3,8 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/System/Scheduler.hpp"
+#include "ECS/System/SystemContext.hpp"
 
 #include <memory>
 
@@ -26,6 +28,11 @@ World::World()
         std::make_unique<
             CommandBuffer
         >()
+    ),
+    scheduler_(
+        std::make_unique<
+            Scheduler
+        >()
     )
 {
 }
@@ -37,11 +44,7 @@ World::~World() = default;
 auto World::create()
     -> Entity
 {
-    const auto entity =
-        entities_.create();
-
-
-    return entity;
+    return entities_.create();
 }
 
 
@@ -110,6 +113,36 @@ auto World::commands()
     -> CommandBuffer&
 {
     return *commands_;
+}
+
+
+[[nodiscard]]
+auto World::scheduler()
+    -> Scheduler&
+{
+    return *scheduler_;
+}
+
+
+auto World::update(
+    float deltaTime
+) -> void
+{
+    SystemContext context(
+        *this,
+        queries_,
+        queryExecutor_,
+        *commands_,
+        deltaTime
+    );
+
+
+    scheduler_->run(
+        context
+    );
+
+
+    commit();
 }
 
 

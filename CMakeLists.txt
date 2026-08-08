@@ -36,6 +36,8 @@ target_sources(
 
         src/ECS/Query/QueryCache.cpp
         src/ECS/Query/QueryExecutor.cpp
+
+        src/ECS/System/Scheduler.cpp
 )
 
 target_include_directories(

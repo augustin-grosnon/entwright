@@ -3,6 +3,7 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Query/Query.hpp"
+#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryDefinition.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
@@ -12,21 +13,18 @@ namespace ECS
 {
 
 
-class World;
-
-
 template<typename... Components>
 class QueryBuilder
 {
 public:
 
     QueryBuilder(
-        World& world,
+        QueryAccess& access,
         QueryCache& cache,
         QueryExecutor& executor
     )
         :
-        world_(world),
+        access_(access),
         cache_(cache),
         executor_(executor)
     {
@@ -69,7 +67,7 @@ public:
 
 
         return Query<Components...>(
-            world_,
+            access_,
             executor_.execute(plan)
         );
     }
@@ -77,7 +75,7 @@ public:
 
 private:
 
-    World& world_;
+    QueryAccess& access_;
 
     QueryCache& cache_;
 

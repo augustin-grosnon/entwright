@@ -100,3 +100,8 @@ ecs_add_test(
     ECSCommandTest
     ECS/CommandTest.cpp
 )
+
+ecs_add_test(
+    ECSSchedulerTest
+    ECS/SchedulerTest.cpp
+)

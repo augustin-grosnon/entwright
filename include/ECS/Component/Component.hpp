@@ -26,9 +26,9 @@ private:
 
 
 template<typename T>
-struct ComponentTraits
+struct ComponentTraits // * this is probably a remnant of the old architecture that we might have to remove in a cleanup phase
 {
-    static ComponentID id()
+    static auto id() -> ComponentID
     {
         static const ComponentID value =
             ComponentRegistry::nextID();

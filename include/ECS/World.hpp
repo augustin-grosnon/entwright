@@ -21,6 +21,8 @@ namespace ECS
 
 class CommandBuffer;
 
+class Scheduler;
+
 
 class World final :
     public QueryAccess
@@ -67,7 +69,9 @@ public:
         Entity entity
     ) -> void
     {
-        storages_.remove<Component>(entity);
+        storages_.remove<Component>(
+            entity
+        );
     }
 
 
@@ -77,7 +81,9 @@ public:
         Entity entity
     ) const -> bool
     {
-        return storages_.has<Component>(entity);
+        return storages_.has<Component>(
+            entity
+        );
     }
 
 
@@ -87,7 +93,9 @@ public:
         Entity entity
     ) -> Component&
     {
-        return storages_.get<Component>(entity);
+        return storages_.get<Component>(
+            entity
+        );
     }
 
 
@@ -110,7 +118,6 @@ public:
     ) const -> const ComponentMask& override;
 
 
-
     auto getComponent(
         Entity entity,
         TypeID type
@@ -120,6 +127,16 @@ public:
     [[nodiscard]]
     auto commands()
         -> CommandBuffer&;
+
+
+    [[nodiscard]]
+    auto scheduler()
+        -> Scheduler&;
+
+
+    auto update(
+        float deltaTime
+    ) -> void;
 
 
     auto commit()
@@ -138,7 +155,9 @@ private:
 
     QueryExecutor queryExecutor_;
 
-    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory?
+    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory? same question applies to similar fields
+
+    std::unique_ptr<Scheduler> scheduler_;
 };
 
 
