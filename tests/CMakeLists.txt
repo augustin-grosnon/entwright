@@ -91,10 +91,10 @@ ecs_add_test(
     ECS/ComponentMaskTest.cpp
 )
 
-# ecs_add_test(
-#     ECSQueryTest
-#     ECS/QueryTest.cpp
-# )
+ecs_add_test(
+    ECSQueryTest
+    ECS/QueryTest.cpp
+)
 
 # ecs_add_test(
 #     ECSCommandTest
