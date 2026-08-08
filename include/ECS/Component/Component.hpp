@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Core/Types.hpp"
+#include "ECS/Core/Types.hpp"
 
 #include <atomic>
 #include <typeinfo>

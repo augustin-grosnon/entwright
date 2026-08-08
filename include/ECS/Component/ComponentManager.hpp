@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Core/Types.hpp"
+#include "ECS/Core/Types.hpp"
 #include "ECS/Component/Component.hpp"
 #include "ECS/Component/ComponentStorage.hpp"
 #include "ECS/Entity//EntitySignatures.hpp"
