@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Query/Query.hpp"
 #include "ECS/Query/QueryCache.hpp"

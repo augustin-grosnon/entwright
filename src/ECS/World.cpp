@@ -1,6 +1,6 @@
 #include "ECS/World.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
-#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
 

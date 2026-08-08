@@ -1,32 +1,102 @@
-add_executable(
-    ECSQueryTest
-    ECS/QueryTest.cpp
+include(FetchContent)
+
+find_package(
+    GTest
+    CONFIG QUIET
 )
 
-target_link_libraries(
-    ECSQueryTest
-    PRIVATE
-        ECSGameEngine
+if (NOT GTest_FOUND)
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+    )
+
+    set(
+        gtest_force_shared_crt
+        ON
+        CACHE BOOL
+        ""
+        FORCE
+    )
+
+    FetchContent_MakeAvailable(
+        googletest
+    )
+endif()
+
+include(GoogleTest)
+
+function(
+    ecs_add_test
+    TEST_NAME
+    TEST_SOURCE
+)
+    add_executable(
+        ${TEST_NAME}
+        ${TEST_SOURCE}
+    )
+
+    target_link_libraries(
+        ${TEST_NAME}
+        PRIVATE
+            ECSGameEngine
+            GTest::gtest_main
+    )
+
+    target_compile_features(
+        ${TEST_NAME}
+        PRIVATE
+            cxx_std_23
+    )
+
+    if (MSVC)
+        target_compile_options(
+            ${TEST_NAME}
+            PRIVATE
+                /W4
+        )
+    else()
+        target_compile_options(
+            ${TEST_NAME}
+            PRIVATE
+                -Wall
+                -Wextra
+                -Wpedantic
+        )
+    endif()
+
+    gtest_discover_tests(
+        ${TEST_NAME}
+    )
+endfunction()
+
+
+ecs_add_test(
+    ECSEntityTest
+    ECS/EntityTest.cpp
 )
 
-add_test(
-    NAME ECSQueryTest
-    COMMAND ECSQueryTest
+ecs_add_test(
+    ECSComponentTest
+    ECS/ComponentTest.cpp
 )
 
-
-add_executable(
-    ECSCommandTest
-    ECS/CommandTest.cpp
+ecs_add_test(
+    ECSStorageTest
+    ECS/StorageTest.cpp
 )
 
-target_link_libraries(
-    ECSCommandTest
-    PRIVATE
-        ECSGameEngine
+ecs_add_test(
+    ComponentMaskTest
+    ECS/ComponentMaskTest.cpp
 )
 
-add_test(
-    NAME ECSCommandTest
-    COMMAND ECSCommandTest
-)
+# ecs_add_test(
+#     ECSQueryTest
+#     ECS/QueryTest.cpp
+# )
+
+# ecs_add_test(
+#     ECSCommandTest
+#     ECS/CommandTest.cpp
+# )

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ECS/Core/Signature.hpp"
+#include "ECS/Core/ComponentMask.hpp"
 
 #include <cstddef>
 #include <functional>
