@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECS/Command/CommandBuffer.hpp"
+#include "ECS/Event/EventBus.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
@@ -27,6 +28,7 @@ public:
         QueryExecutor& executor,
         CommandBuffer& commands,
         ResourceRegistry& resources,
+        EventBus& events,
         float deltaTime
     )
         :
@@ -35,6 +37,7 @@ public:
         executor_(executor),
         commands_(commands),
         resources_(resources),
+        events_(events),
         deltaTime_(deltaTime)
     {
     }
@@ -113,6 +116,14 @@ public:
     }
 
 
+    [[nodiscard]]
+    auto events()
+        -> EventBus&
+    {
+        return events_;
+    }
+
+
 private:
 
     friend class Scheduler;
@@ -135,6 +146,8 @@ private:
     CommandBuffer& commands_;
 
     ResourceRegistry& resources_;
+
+    EventBus& events_;
 
     SystemPhase phase_{SystemPhase::Input};
 

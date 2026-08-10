@@ -115,3 +115,8 @@ ecs_add_test(
     ECSResourceTest
     ECS/ResourceTest.cpp
 )
+
+ecs_add_test(
+    ECSEventTest
+    ECS/EventTest.cpp
+)

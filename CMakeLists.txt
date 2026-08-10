@@ -40,6 +40,8 @@ target_sources(
         src/ECS/System/Scheduler.cpp
 
         src/ECS/Resource/ResourceRegistry.cpp
+
+        src/ECS/Event/EventBus.cpp
 )
 
 target_include_directories(

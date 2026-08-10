@@ -5,6 +5,7 @@
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Entity/EntityManager.hpp"
 #include "ECS/Entity/EntitySignatures.hpp"
+#include "ECS/Event/EventBus.hpp"
 #include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
@@ -247,6 +248,8 @@ private:
     std::unique_ptr<Scheduler> scheduler_;
 
     ResourceRegistry resources_;
+
+    EventBus events_;
 };
 
 

@@ -135,6 +135,7 @@ auto World::update(
         queryExecutor_,
         *commands_,
         resources_,
+        events_,
         deltaTime
     );
 
@@ -163,6 +164,8 @@ auto World::update(
         context,
         SystemPhase::Cleanup
     );
+
+    events_.clear();
 }
 
 
