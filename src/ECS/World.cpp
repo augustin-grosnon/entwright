@@ -138,40 +138,30 @@ auto World::update(
     );
 
 
-    scheduler_->run(
+    runPhase(
         context,
         SystemPhase::Input
     );
 
-    commit();
-
-    scheduler_->run(
+    runPhase(
         context,
         SystemPhase::Simulation
     );
 
-    commit();
-
-    scheduler_->run(
+    runPhase(
         context,
         SystemPhase::Gameplay
     );
 
-    commit();
-
-    scheduler_->run(
+    runPhase(
         context,
         SystemPhase::Presentation
     );
 
-    commit();
-
-    scheduler_->run(
+    runPhase(
         context,
         SystemPhase::Cleanup
     );
-
-    commit();
 }
 
 
@@ -181,6 +171,20 @@ auto World::commit()
     commands_->execute(
         *this
     );
+}
+
+
+auto World::runPhase(
+    SystemContext& context,
+    SystemPhase phase
+) -> void
+{
+    scheduler_->run(
+        context,
+        phase
+    );
+
+    commit();
 }
 
 

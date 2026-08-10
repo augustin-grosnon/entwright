@@ -10,6 +10,7 @@
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
+#include "ECS/System/SystemPhase.hpp"
 
 #include <memory>
 #include <utility>
@@ -22,6 +23,8 @@ namespace ECS
 class CommandBuffer;
 
 class Scheduler;
+
+class SystemContext;
 
 
 class World final :
@@ -139,11 +142,18 @@ public:
     ) -> void;
 
 
-    auto commit()
+    auto commit() // ! `commit` should be private, but we currently set it public for tests -> TODO: make the tests able to access these private methods
         -> void;
 
 
 private:
+
+
+    auto runPhase(
+        SystemContext& context,
+        SystemPhase phase
+    ) -> void;
+
 
     EntityManager entities_;
 

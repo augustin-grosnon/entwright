@@ -4,7 +4,6 @@
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
-#include "ECS/System/SystemPhase.hpp"
 #include "ECS/World.hpp"
 
 

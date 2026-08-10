@@ -105,3 +105,8 @@ ecs_add_test(
     ECSSchedulerTest
     ECS/SchedulerTest.cpp
 )
+
+ecs_add_test(
+    ECSWorldLifeCycleTest
+    ECS/WorldLifeCycleTest.cpp
+)
