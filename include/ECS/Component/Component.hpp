@@ -26,7 +26,7 @@ private:
 
 
 template<typename T>
-struct ComponentTraits // * this is probably a remnant of the old architecture that we might have to remove in a cleanup phase
+struct ComponentTraits // * this is probably a remnant of the old architecture that we might have to remove in a cleanup phase, currently replaced by the generic TypeID logic
 {
     static auto id() -> ComponentID
     {

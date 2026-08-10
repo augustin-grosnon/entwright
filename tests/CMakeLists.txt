@@ -110,3 +110,8 @@ ecs_add_test(
     ECSWorldLifeCycleTest
     ECS/WorldLifeCycleTest.cpp
 )
+
+ecs_add_test(
+    ECSResourceTest
+    ECS/ResourceTest.cpp
+)

@@ -38,6 +38,8 @@ target_sources(
         src/ECS/Query/QueryExecutor.cpp
 
         src/ECS/System/Scheduler.cpp
+
+        src/ECS/Resource/ResourceRegistry.cpp
 )
 
 target_include_directories(
