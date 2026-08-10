@@ -9,6 +9,8 @@
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
+#include "ECS/Resource/Resource.hpp"
+#include "ECS/Resource/ResourceRegistry.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
 
@@ -146,6 +148,81 @@ public:
         -> void;
 
 
+    template<Resource T, typename... Args>
+    auto addResource(
+        Args&&... args
+    ) -> T&
+    {
+        return resources_.add<T>(
+            std::forward<Args>(args)...
+        );
+    }
+
+
+    template<Resource T>
+    auto addResource(
+        T resource
+    ) -> T&
+    {
+        return resources_.add<T>(
+            std::move(resource)
+        );
+    }
+
+
+    template<Resource T>
+    auto removeResource()
+        -> void
+    {
+        resources_.remove<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto hasResource() const
+        -> bool
+    {
+        return resources_.has<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto resource()
+        -> T&
+    {
+        return resources_.get<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto resource() const
+        -> const T&
+    {
+        return resources_.get<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto tryResource()
+        -> T*
+    {
+        return resources_.tryGet<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto tryResource() const
+        -> const T*
+    {
+        return resources_.tryGet<T>();
+    }
+
+
 private:
 
 
@@ -168,6 +245,8 @@ private:
     std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory? same question applies to similar fields
 
     std::unique_ptr<Scheduler> scheduler_;
+
+    ResourceRegistry resources_;
 };
 
 

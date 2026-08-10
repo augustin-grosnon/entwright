@@ -4,6 +4,8 @@
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
+#include "ECS/Resource/Resource.hpp"
+#include "ECS/Resource/ResourceRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
 #include "ECS/World.hpp"
 
@@ -24,6 +26,7 @@ public:
         QueryCache& queries,
         QueryExecutor& executor,
         CommandBuffer& commands,
+        ResourceRegistry& resources,
         float deltaTime
     )
         :
@@ -31,6 +34,7 @@ public:
         queries_(queries),
         executor_(executor),
         commands_(commands),
+        resources_(resources),
         deltaTime_(deltaTime)
     {
     }
@@ -73,6 +77,42 @@ public:
     }
 
 
+    template<Resource T>
+    [[nodiscard]]
+    auto resource()
+        -> T&
+    {
+        return resources_.get<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto resource() const
+        -> const T&
+    {
+        return resources_.get<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto tryResource()
+        -> T*
+    {
+        return resources_.tryGet<T>();
+    }
+
+
+    template<Resource T>
+    [[nodiscard]]
+    auto tryResource() const
+        -> const T*
+    {
+        return resources_.tryGet<T>();
+    }
+
+
 private:
 
     friend class Scheduler;
@@ -93,6 +133,8 @@ private:
     QueryExecutor& executor_;
 
     CommandBuffer& commands_;
+
+    ResourceRegistry& resources_;
 
     SystemPhase phase_{SystemPhase::Input};
 

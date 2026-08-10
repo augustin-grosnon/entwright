@@ -134,6 +134,7 @@ auto World::update(
         queries_,
         queryExecutor_,
         *commands_,
+        resources_,
         deltaTime
     );
 

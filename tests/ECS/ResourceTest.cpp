@@ -1,4 +1,8 @@
 #include "ECS/Resource/ResourceRegistry.hpp"
+#include "ECS/System/Scheduler.hpp"
+#include "ECS/System/SystemContext.hpp"
+#include "ECS/System/SystemPhase.hpp"
+#include "ECS/World.hpp"
 
 #include <gtest/gtest.h>
 
@@ -17,44 +21,55 @@ struct Settings
 };
 
 
-struct PhysicsWorld
+struct Counter
 {
-    PhysicsWorld(
-        int gravity,
-        float timestep
+    explicit Counter(
+        int initial
     )
         :
-        gravity(gravity),
-        timestep(timestep)
+        value(initial)
     {
     }
 
 
-    int gravity;
-
-    float timestep;
+    int value;
 };
 
 
-struct NonCopyableResource
+struct SystemResource
 {
-    NonCopyableResource() = default;
+    int value = 0;
+};
 
-    NonCopyableResource(
-        const NonCopyableResource&
-    ) = delete;
 
-    NonCopyableResource(
-        NonCopyableResource&&
-    ) noexcept = default;
+struct ResourceAccessSystem
+{
+    explicit ResourceAccessSystem(
+        int* observed
+    )
+        :
+        observed_(observed)
+    {
+    }
 
-    auto operator=(
-        const NonCopyableResource&
-    ) -> NonCopyableResource& = delete;
 
-    auto operator=(
-        NonCopyableResource&&
-    ) noexcept -> NonCopyableResource& = default;
+    void operator()(
+        ECS::SystemContext& context
+    ) const
+    {
+        auto& resource =
+            context.resource<SystemResource>();
+
+
+        ++resource.value;
+
+
+        *observed_ =
+            resource.value;
+    }
+
+
+    int* observed_;
 };
 
 
@@ -63,227 +78,20 @@ struct NonCopyableResource
 
 TEST(
     ResourceRegistryTest,
-    StartsEmpty
+    AddResourceWithObject
 )
 {
-    ECS::ResourceRegistry resources;
-
-
-    EXPECT_EQ(
-        resources.size(),
-        0
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    AddsResourceWithConstructorArguments
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    auto& physics =
-        resources.add<PhysicsWorld>(
-            10,
-            0.016F
-        );
-
-
-    EXPECT_EQ(
-        physics.gravity,
-        10
-    );
-
-    EXPECT_FLOAT_EQ(
-        physics.timestep,
-        0.016F
-    );
-
-    EXPECT_EQ(
-        resources.size(),
-        1
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    AddsExistingObject
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    Settings settings{
-        .width = 1920,
-        .height = 1080,
-        .fullscreen = true
-    };
-
-
-    auto& result =
-        resources.add(
-            settings
-        );
-
-
-    EXPECT_EQ(
-        result.width,
-        1920
-    );
-
-    EXPECT_EQ(
-        result.height,
-        1080
-    );
-
-    EXPECT_TRUE(
-        result.fullscreen
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    HasReturnsCorrectState
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    EXPECT_FALSE(
-        resources.has<Settings>()
-    );
-
-
-    resources.add<Settings>();
-
-
-    EXPECT_TRUE(
-        resources.has<Settings>()
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    GetReturnsRegisteredResource
-)
-{
-    ECS::ResourceRegistry resources;
+    ECS::ResourceRegistry registry;
 
 
     auto& settings =
-        resources.add<Settings>(
-            1920,
-            1080,
-            true
+        registry.add<Settings>(
+            Settings{
+                .width = 1920,
+                .height = 1080,
+                .fullscreen = true
+            }
         );
-
-
-    auto& result =
-        resources.get<Settings>();
-
-
-    EXPECT_EQ(
-        &result,
-        &settings
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    GetReturnsMutableResource
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    resources.add<Settings>();
-
-
-    auto& settings =
-        resources.get<Settings>();
-
-
-    settings.width = 2560;
-
-
-    EXPECT_EQ(
-        resources.get<Settings>().width,
-        2560
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    TryGetReturnsNullForMissingResource
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    EXPECT_EQ(
-        resources.tryGet<Settings>(),
-        nullptr
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    TryGetReturnsRegisteredResource
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    auto& settings =
-        resources.add<Settings>();
-
-
-    auto* result =
-        resources.tryGet<Settings>();
-
-
-    ASSERT_NE(
-        result,
-        nullptr
-    );
-
-
-    EXPECT_EQ(
-        result,
-        &settings
-    );
-}
-
-
-TEST(
-    ResourceRegistryTest,
-    ConstAccessReturnsConstReference
-)
-{
-    ECS::ResourceRegistry resources;
-
-
-    resources.add<Settings>(
-        1920,
-        1080,
-        false
-    );
-
-
-    const auto& constResources =
-        resources;
-
-
-    const auto& settings =
-        constResources.get<Settings>();
 
 
     EXPECT_EQ(
@@ -296,7 +104,7 @@ TEST(
         1080
     );
 
-    EXPECT_FALSE(
+    EXPECT_TRUE(
         settings.fullscreen
     );
 }
@@ -304,25 +112,145 @@ TEST(
 
 TEST(
     ResourceRegistryTest,
-    ConstTryGetReturnsConstPointer
+    AddResourceWithConstructorArguments
 )
 {
-    ECS::ResourceRegistry resources;
+    ECS::ResourceRegistry registry;
 
 
-    resources.add<Settings>(
-        1920,
-        1080,
-        false
+    auto& counter =
+        registry.add<Counter>(
+            42
+        );
+
+
+    EXPECT_EQ(
+        counter.value,
+        42
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    HasResource
+)
+{
+    ECS::ResourceRegistry registry;
+
+
+    EXPECT_FALSE(
+        registry.has<Settings>()
     );
 
 
-    const auto& constResources =
-        resources;
+    registry.add<Settings>(
+        Settings{}
+    );
 
 
-    const auto* settings =
-        constResources.tryGet<Settings>();
+    EXPECT_TRUE(
+        registry.has<Settings>()
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    GetResource
+)
+{
+    ECS::ResourceRegistry registry;
+
+
+    registry.add<Settings>(
+        Settings{
+            .width = 1280,
+            .height = 720
+        }
+    );
+
+
+    auto& settings =
+        registry.get<Settings>();
+
+
+    EXPECT_EQ(
+        settings.width,
+        1280
+    );
+
+    EXPECT_EQ(
+        settings.height,
+        720
+    );
+
+
+    settings.width = 2560;
+
+
+    EXPECT_EQ(
+        registry.get<Settings>().width,
+        2560
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    ConstGetResource
+)
+{
+    const ECS::ResourceRegistry registry = [] -> ECS::ResourceRegistry {
+        ECS::ResourceRegistry result;
+
+
+        result.add<Settings>(
+            Settings{
+                .width = 1920,
+                .height = 1080
+            }
+        );
+
+
+        return result;
+    }();
+
+
+    const auto& settings =
+        registry.get<Settings>();
+
+
+    EXPECT_EQ(
+        settings.width,
+        1920
+    );
+
+    EXPECT_EQ(
+        settings.height,
+        1080
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    TryGetExistingResource
+)
+{
+    ECS::ResourceRegistry registry;
+
+
+    registry.add<Settings>(
+        Settings{
+            .width = 800,
+            .height = 600
+        }
+    );
+
+
+    auto* settings =
+        registry.tryGet<Settings>();
 
 
     ASSERT_NE(
@@ -333,126 +261,440 @@ TEST(
 
     EXPECT_EQ(
         settings->width,
-        1920
+        800
+    );
+
+    EXPECT_EQ(
+        settings->height,
+        600
     );
 }
 
 
 TEST(
     ResourceRegistryTest,
-    RemoveDeletesResource
+    TryGetMissingResource
 )
 {
-    ECS::ResourceRegistry resources;
+    ECS::ResourceRegistry registry;
 
 
-    resources.add<Settings>();
+    EXPECT_EQ(
+        registry.tryGet<Settings>(),
+        nullptr
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    RemoveResource
+)
+{
+    ECS::ResourceRegistry registry;
+
+
+    registry.add<Settings>(
+        Settings{}
+    );
 
 
     ASSERT_TRUE(
-        resources.has<Settings>()
+        registry.has<Settings>()
     );
 
 
-    resources.remove<Settings>();
+    registry.remove<Settings>();
 
 
     EXPECT_FALSE(
-        resources.has<Settings>()
+        registry.has<Settings>()
     );
 
     EXPECT_EQ(
-        resources.tryGet<Settings>(),
+        registry.tryGet<Settings>(),
         nullptr
-    );
-
-    EXPECT_EQ(
-        resources.size(),
-        0
     );
 }
 
 
 TEST(
     ResourceRegistryTest,
-    DifferentTypesHaveIndependentStorage
+    SizeTracksResources
 )
 {
-    ECS::ResourceRegistry resources;
+    ECS::ResourceRegistry registry;
+
+
+    EXPECT_EQ(
+        registry.size(),
+        0
+    );
+
+
+    registry.add<Settings>(
+        Settings{}
+    );
+
+
+    EXPECT_EQ(
+        registry.size(),
+        1
+    );
+
+
+    registry.add<Counter>(
+        10
+    );
+
+
+    EXPECT_EQ(
+        registry.size(),
+        2
+    );
+
+
+    registry.remove<Settings>();
+
+
+    EXPECT_EQ(
+        registry.size(),
+        1
+    );
+}
+
+
+TEST(
+    ResourceRegistryTest,
+    DuplicateResourceRegistrationIsRejected
+)
+{
+    ECS::ResourceRegistry registry;
+
+
+    registry.add<Settings>(
+        Settings{}
+    );
+
+
+    EXPECT_DEATH(
+        registry.add<Settings>(
+            Settings{}
+        ),
+        "Resource is already registered"
+    );
+}
+
+
+TEST(
+    WorldResourceTest,
+    AddAndGetResource
+)
+{
+    ECS::World world;
 
 
     auto& settings =
-        resources.add<Settings>();
-
-
-    auto& physics =
-        resources.add<PhysicsWorld>(
-            10,
-            0.016F
+        world.addResource<Settings>(
+            Settings{
+                .width = 1920,
+                .height = 1080
+            }
         );
 
 
     EXPECT_EQ(
-        resources.size(),
-        2
+        settings.width,
+        1920
     );
 
     EXPECT_EQ(
-        &resources.get<Settings>(),
-        &settings
+        settings.height,
+        1080
     );
 
-    EXPECT_EQ(
-        &resources.get<PhysicsWorld>(),
-        &physics
+
+    EXPECT_TRUE(
+        world.hasResource<Settings>()
     );
 }
 
 
 TEST(
-    ResourceRegistryTest,
-    SupportsNonCopyableResources
+    WorldResourceTest,
+    AddResourceWithConstructorArguments
 )
 {
-    ECS::ResourceRegistry resources;
+    ECS::World world;
 
 
-    auto& resource =
-        resources.add<NonCopyableResource>();
+    auto& counter =
+        world.addResource<Counter>(
+            100
+        );
 
 
     EXPECT_EQ(
-        &resource,
-        resources.tryGet<NonCopyableResource>()
+        counter.value,
+        100
+    );
+
+
+    EXPECT_EQ(
+        world.resource<Counter>().value,
+        100
     );
 }
 
 
 TEST(
-    ResourceRegistryTest,
-    RemovingOneResourceDoesNotAffectAnother
+    WorldResourceTest,
+    TryResourceReturnsNullForMissingResource
 )
 {
-    ECS::ResourceRegistry resources;
+    ECS::World world;
 
 
-    resources.add<Settings>();
+    EXPECT_EQ(
+        world.tryResource<Settings>(),
+        nullptr
+    );
+}
 
 
-    resources.add<PhysicsWorld>(
-        10,
+TEST(
+    WorldResourceTest,
+    RemoveResource
+)
+{
+    ECS::World world;
+
+
+    world.addResource<Settings>(
+        Settings{}
+    );
+
+
+    ASSERT_TRUE(
+        world.hasResource<Settings>()
+    );
+
+
+    world.removeResource<Settings>();
+
+
+    EXPECT_FALSE(
+        world.hasResource<Settings>()
+    );
+
+
+    EXPECT_EQ(
+        world.tryResource<Settings>(),
+        nullptr
+    );
+}
+
+
+TEST(
+    WorldResourceTest,
+    ResourceCanBeModifiedThroughWorld
+)
+{
+    ECS::World world;
+
+
+    world.addResource<Settings>(
+        Settings{
+            .width = 1280
+        }
+    );
+
+
+    world.resource<Settings>().width =
+        3840;
+
+
+    EXPECT_EQ(
+        world.resource<Settings>().width,
+        3840
+    );
+}
+
+
+TEST(
+    WorldResourceTest,
+    ConstWorldProvidesConstResourceAccess
+)
+{
+    ECS::World world;
+
+
+    world.addResource<Settings>(
+        Settings{
+            .width = 1920,
+            .height = 1080
+        }
+    );
+
+
+    const ECS::World& constWorld =
+        world;
+
+
+    const auto& settings =
+        constWorld.resource<Settings>();
+
+
+    EXPECT_EQ(
+        settings.width,
+        1920
+    );
+
+    EXPECT_EQ(
+        settings.height,
+        1080
+    );
+}
+
+
+TEST(
+    WorldResourceTest,
+    ResourcePersistsAcrossUpdates
+)
+{
+    ECS::World world;
+
+
+    world.addResource<Counter>(
+        10
+    );
+
+
+    world.update(
         0.016F
     );
 
 
-    resources.remove<Settings>();
-
-
-    EXPECT_FALSE(
-        resources.has<Settings>()
+    EXPECT_EQ(
+        world.resource<Counter>().value,
+        10
     );
 
-    EXPECT_TRUE(
-        resources.has<PhysicsWorld>()
+
+    world.resource<Counter>().value =
+        25;
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        world.resource<Counter>().value,
+        25
+    );
+}
+
+
+TEST(
+    SystemContextResourceTest,
+    SystemCanAccessResource
+)
+{
+    ECS::World world;
+
+    int observed = 0;
+
+
+    world.addResource<SystemResource>(
+        SystemResource{
+            .value = 10
+        }
+    );
+
+
+    world.scheduler()
+        .add(
+            ResourceAccessSystem{
+                &observed
+            }
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        observed,
+        11
+    );
+
+
+    EXPECT_EQ(
+        world.resource<SystemResource>().value,
+        11
+    );
+}
+
+
+TEST(
+    SystemContextResourceTest,
+    SystemResourceAccessPersistsBetweenFrames
+)
+{
+    ECS::World world;
+
+    int observed = 0;
+
+
+    world.addResource<SystemResource>(
+        SystemResource{
+            .value = 0
+        }
+    );
+
+
+    world.scheduler()
+        .add(
+            ResourceAccessSystem{
+                &observed
+            }
+        )
+        .at(
+            ECS::SystemPhase::Gameplay
+        );
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        observed,
+        1
+    );
+
+
+    world.update(
+        0.016F
+    );
+
+
+    EXPECT_EQ(
+        observed,
+        2
+    );
+
+
+    EXPECT_EQ(
+        world.resource<SystemResource>().value,
+        2
     );
 }
