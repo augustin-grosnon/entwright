@@ -797,7 +797,7 @@ TEST(
     );
 
 
-    assets.remove(handle);
+    assets.unload(handle);
 
 
     EXPECT_FALSE(

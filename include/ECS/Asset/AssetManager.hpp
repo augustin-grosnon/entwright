@@ -52,6 +52,7 @@ public:
         );
     }
 
+
     template<Asset T>
     [[nodiscard]]
     auto add(
@@ -65,7 +66,7 @@ public:
 
 
     template<Asset T>
-    auto remove(
+    auto unload(
         AssetHandle<T> handle
     ) -> void
     {
@@ -218,5 +219,3 @@ private:
 
 
 }
-
-// * later we will include loading here, making actually different from the AssetRegistry

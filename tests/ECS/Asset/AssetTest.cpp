@@ -1030,7 +1030,7 @@ TEST(
     );
 
 
-    manager.remove(handle);
+    manager.unload(handle);
 
 
     EXPECT_FALSE(
