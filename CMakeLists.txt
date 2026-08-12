@@ -42,6 +42,9 @@ target_sources(
         src/ECS/Resource/ResourceRegistry.cpp
 
         src/ECS/Event/EventBus.cpp
+
+        src/ECS/Asset/AssetRegistry.cpp
+        src/ECS/Asset/AssetManager.cpp
 )
 
 target_include_directories(

@@ -120,3 +120,8 @@ ecs_add_test(
     ECSEventTest
     ECS/EventTest.cpp
 )
+
+ecs_add_test(
+    ECSAssetTest
+    ECS/AssetTest.cpp
+)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -224,6 +225,22 @@ public:
     }
 
 
+    [[nodiscard]]
+    auto assets()
+        -> AssetManager&
+    {
+        return assets_;
+    }
+
+
+    [[nodiscard]]
+    auto assets() const
+        -> const AssetManager&
+    {
+        return assets_;
+    }
+
+
 private:
 
 
@@ -250,6 +267,8 @@ private:
     ResourceRegistry resources_;
 
     EventBus events_;
+
+    AssetManager assets_;
 };
 
 

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "ECS/Asset/Asset.hpp"
+#include "ECS/Asset/AssetHandle.hpp"
+#include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
 #include "ECS/Event/EventBus.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
@@ -29,6 +32,7 @@ public:
         CommandBuffer& commands,
         ResourceRegistry& resources,
         EventBus& events,
+        AssetManager& assets,
         float deltaTime
     )
         :
@@ -38,6 +42,7 @@ public:
         commands_(commands),
         resources_(resources),
         events_(events),
+        assets_(assets),
         deltaTime_(deltaTime)
     {
     }
@@ -124,6 +129,58 @@ public:
     }
 
 
+    template<Asset T>
+    [[nodiscard]]
+    auto asset(
+        AssetHandle<T> handle
+    )
+        -> T&
+    {
+        return assets_.get(
+            handle
+        );
+    }
+
+
+    template<Asset T>
+    [[nodiscard]]
+    auto asset(
+        AssetHandle<T> handle
+    ) const
+        -> const T&
+    {
+        return assets_.get(
+            handle
+        );
+    }
+
+
+    template<Asset T>
+    [[nodiscard]]
+    auto tryAsset(
+        AssetHandle<T> handle
+    )
+        -> T*
+    {
+        return assets_.tryGet(
+            handle
+        );
+    }
+
+
+    template<Asset T>
+    [[nodiscard]]
+    auto tryAsset(
+        AssetHandle<T> handle
+    ) const
+        -> const T*
+    {
+        return assets_.tryGet(
+            handle
+        );
+    }
+
+
 private:
 
     friend class Scheduler;
@@ -148,6 +205,8 @@ private:
     ResourceRegistry& resources_;
 
     EventBus& events_;
+
+    AssetManager& assets_;
 
     SystemPhase phase_{SystemPhase::Input};
 

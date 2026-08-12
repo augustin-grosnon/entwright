@@ -136,6 +136,7 @@ auto World::update(
         *commands_,
         resources_,
         events_,
+        assets_,
         deltaTime
     );
 
