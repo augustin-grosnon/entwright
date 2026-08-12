@@ -789,7 +789,10 @@ TEST(
     ECS::QueryPlan plan{
         ECS::QueryDefinition{
             .required = required,
-            .excluded = {}
+            .excluded = {},
+            .layer = {},
+            .scene = {},
+            .parent = {},
         }
     };
 
@@ -819,7 +822,10 @@ TEST(
     ECS::QueryPlan plan{
         ECS::QueryDefinition{
             .required = required,
-            .excluded = {}
+            .excluded = {},
+            .layer = {},
+            .scene = {},
+            .parent = {},
         }
     };
 
@@ -854,7 +860,10 @@ TEST(
     ECS::QueryPlan plan{
         ECS::QueryDefinition{
             .required = required,
-            .excluded = excluded
+            .excluded = excluded,
+            .layer = {},
+            .scene = {},
+            .parent = {},
         }
     };
 
@@ -888,7 +897,10 @@ TEST(
     ECS::QueryPlan plan{
         ECS::QueryDefinition{
             .required = required,
-            .excluded = {}
+            .excluded = {},
+            .layer = {},
+            .scene = {},
+            .parent = {},
         }
     };
 

@@ -3,11 +3,16 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Relationship/RelationshipManager.hpp"
+#include "ECS/Scene/Layer.hpp"
+#include "ECS/Scene/SceneHandle.hpp"
 #include "ECS/System/Scheduler.hpp"
 #include "ECS/System/SystemContext.hpp"
 #include "ECS/System/SystemPhase.hpp"
 
 #include <memory>
+#include <optional>
+#include <vector>
 
 
 namespace ECS
@@ -69,6 +74,11 @@ auto World::destroy(
     );
 
 
+    entityLayers_.remove(
+        entity
+    );
+
+
     storages_.removeEntity(
         entity
     );
@@ -114,6 +124,122 @@ auto World::getComponent(
 {
     return storages_.getRaw(
         type,
+        entity
+    );
+}
+
+
+[[nodiscard]]
+auto World::scene(
+    Entity entity
+) const
+    -> std::optional<SceneHandle>
+{
+    return scenes_.scene(
+        entity
+    );
+}
+
+
+auto World::setLayer(
+    Entity entity,
+    LayerID layer
+) -> void
+{
+    if (!layers_.isValid(layer))
+    {
+        return;
+    }
+
+
+    entityLayers_.set(
+        entity,
+        layer
+    );
+}
+
+
+[[nodiscard]]
+auto World::layer(
+    Entity entity
+) const
+    -> LayerID
+{
+    return entityLayers_.get(
+        entity
+    );
+}
+
+
+[[nodiscard]]
+auto World::relationships()
+    -> RelationshipManager&
+{
+    return relationships_;
+}
+
+
+[[nodiscard]]
+auto World::relationships() const
+    -> const RelationshipManager&
+{
+    return relationships_;
+}
+
+
+auto World::setParent(
+    Entity child,
+    Entity parent
+) -> void
+{
+    relationships_.setParent(
+        child,
+        parent
+    );
+}
+
+
+auto World::detach(
+    Entity child
+) -> void
+{
+    relationships_.detach(
+        child
+    );
+}
+
+
+[[nodiscard]]
+auto World::parent(
+    Entity child
+) const
+    -> std::optional<Entity>
+{
+    return relationships_.parent(
+        child
+    );
+}
+
+
+[[nodiscard]]
+auto World::children(
+    Entity parent
+) const
+    -> const std::vector<Entity>&
+{
+    return relationships_.children(
+        parent
+    );
+}
+
+
+[[nodiscard]]
+auto World::hasChildren(
+    Entity entity
+) const
+    -> bool
+{
+    return relationships_.hasChildren(
         entity
     );
 }

@@ -27,6 +27,7 @@ target_sources(
 
         src/ECS/Entity/EntityManager.cpp
         src/ECS/Entity/EntitySignatures.cpp
+        src/ECS/Entity/EntityLayers.cpp
 
         src/ECS/Component/ComponentManager.cpp
 
@@ -49,6 +50,8 @@ target_sources(
 
         src/ECS/Scene/LayerManager.cpp
         src/ECS/Scene/SceneManager.cpp
+
+        src/ECS/Relationship/RelationshipManager.cpp
 )
 
 target_include_directories(

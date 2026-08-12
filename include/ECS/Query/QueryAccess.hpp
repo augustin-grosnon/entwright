@@ -4,6 +4,10 @@
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Scene/Layer.hpp"
+#include "ECS/Scene/SceneHandle.hpp"
+
+#include <optional>
 
 
 namespace ECS
@@ -27,6 +31,30 @@ public:
         Entity entity,
         TypeID type
     ) -> void* = 0;
+
+
+    [[nodiscard]]
+    virtual auto scene(
+        Entity entity
+    ) const -> std::optional<SceneHandle> = 0;
+
+
+    [[nodiscard]]
+    virtual auto layer(
+        Entity entity
+    ) const -> LayerID = 0;
+
+
+    [[nodiscard]]
+    virtual auto parent(
+        Entity entity
+    ) const -> std::optional<Entity> = 0;
+
+
+    [[nodiscard]]
+    virtual auto hasChildren(
+        Entity entity
+    ) const -> bool = 0;
 
 
     template<typename Component>

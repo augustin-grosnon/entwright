@@ -4,6 +4,7 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntityLayers.hpp"
 #include "ECS/Entity/EntityManager.hpp"
 #include "ECS/Entity/EntitySignatures.hpp"
 #include "ECS/Event/EventBus.hpp"
@@ -250,40 +251,63 @@ public:
 
     [[nodiscard]]
     auto scenes()
-        -> SceneManager&;
+        -> SceneManager&
+    {
+        return scenes_;
+    }
 
 
     [[nodiscard]]
     auto scenes() const
-        -> const SceneManager&;
+        -> const SceneManager&
+    {
+        return scenes_;
+    }
 
 
     [[nodiscard]]
     auto layers()
-        -> LayerManager&;
+        -> LayerManager&
+    {
+        return layers_;
+    }
 
 
     [[nodiscard]]
     auto layers() const
-        -> const LayerManager&;
+        -> const LayerManager&
+    {
+        return layers_;
+    }
 
 
     auto setScene(
         Entity entity,
         SceneHandle scene
-    ) -> void;
+    ) -> void
+    {
+        scenes_.assign(
+            entity,
+            scene
+        );
+    }
 
 
     auto removeFromScene(
         Entity entity
-    ) -> void;
+    ) -> void
+    {
+        scenes_.remove(
+            entity
+        );
+    }
 
 
     [[nodiscard]]
     auto scene(
         Entity entity
     ) const
-        -> std::optional<SceneHandle>;
+        -> std::optional<SceneHandle> override;
 
 
     auto setLayer(
@@ -296,7 +320,7 @@ public:
     auto layer(
         Entity entity
     ) const
-        -> LayerID;
+        -> LayerID override;
 
 
     [[nodiscard]]
@@ -324,7 +348,7 @@ public:
     auto parent(
         Entity child
     ) const
-        -> std::optional<Entity>;
+        -> std::optional<Entity> override;
 
 
     [[nodiscard]]
@@ -332,6 +356,13 @@ public:
         Entity parent
     ) const
         -> const std::vector<Entity>&;
+
+
+    [[nodiscard]]
+    auto hasChildren(
+        Entity entity
+    ) const
+        -> bool override;
 
 
 private:
@@ -346,6 +377,8 @@ private:
     EntityManager entities_;
 
     EntitySignatures signatures_;
+
+    EntityLayers entityLayers_;
 
     StorageRegistry storages_;
 

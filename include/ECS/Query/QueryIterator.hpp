@@ -78,7 +78,11 @@ private:
     auto skipInvalid()
         -> void
     {
-        if (context_.storage == nullptr)
+        if (
+            context_.storage == nullptr
+            ||
+            context_.plan == nullptr
+        )
         {
             return;
         }
@@ -96,6 +100,8 @@ private:
 
             if (
                 context_.plan->matches(
+                    access_,
+                    entity,
                     access_.signature(entity)
                 )
             )
