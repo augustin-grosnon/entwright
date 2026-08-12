@@ -125,3 +125,8 @@ ecs_add_test(
     ECSAssetTest
     ECS/AssetTest.cpp
 )
+
+ecs_add_test(
+    ECSAssetLoaderTest
+    ECS/AssetLoaderTest.cpp
+)

@@ -45,6 +45,7 @@ target_sources(
 
         src/ECS/Asset/AssetRegistry.cpp
         src/ECS/Asset/AssetManager.cpp
+        src/ECS/Asset/AssetLoader.cpp
 )
 
 target_include_directories(
