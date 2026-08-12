@@ -59,6 +59,16 @@ auto World::destroy(
     }
 
 
+    relationships_.remove(
+        entity
+    );
+
+
+    scenes_.remove(
+        entity
+    );
+
+
     storages_.removeEntity(
         entity
     );

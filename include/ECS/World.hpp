@@ -11,13 +11,20 @@
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
+#include "ECS/Relationship/RelationshipManager.hpp"
 #include "ECS/Resource/Resource.hpp"
 #include "ECS/Resource/ResourceRegistry.hpp"
+#include "ECS/Scene/Layer.hpp"
+#include "ECS/Scene/LayerManager.hpp"
+#include "ECS/Scene/SceneHandle.hpp"
+#include "ECS/Scene/SceneManager.hpp"
 #include "ECS/Storage/StorageRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
 
 #include <memory>
+#include <optional>
 #include <utility>
+#include <vector>
 
 
 namespace ECS
@@ -241,6 +248,92 @@ public:
     }
 
 
+    [[nodiscard]]
+    auto scenes()
+        -> SceneManager&;
+
+
+    [[nodiscard]]
+    auto scenes() const
+        -> const SceneManager&;
+
+
+    [[nodiscard]]
+    auto layers()
+        -> LayerManager&;
+
+
+    [[nodiscard]]
+    auto layers() const
+        -> const LayerManager&;
+
+
+    auto setScene(
+        Entity entity,
+        SceneHandle scene
+    ) -> void;
+
+
+    auto removeFromScene(
+        Entity entity
+    ) -> void;
+
+
+    [[nodiscard]]
+    auto scene(
+        Entity entity
+    ) const
+        -> std::optional<SceneHandle>;
+
+
+    auto setLayer(
+        Entity entity,
+        LayerID layer
+    ) -> void;
+
+
+    [[nodiscard]]
+    auto layer(
+        Entity entity
+    ) const
+        -> LayerID;
+
+
+    [[nodiscard]]
+    auto relationships()
+        -> RelationshipManager&;
+
+
+    [[nodiscard]]
+    auto relationships() const
+        -> const RelationshipManager&;
+
+
+    auto setParent(
+        Entity child,
+        Entity parent
+    ) -> void;
+
+
+    auto detach(
+        Entity child
+    ) -> void;
+
+
+    [[nodiscard]]
+    auto parent(
+        Entity child
+    ) const
+        -> std::optional<Entity>;
+
+
+    [[nodiscard]]
+    auto children(
+        Entity parent
+    ) const
+        -> const std::vector<Entity>&;
+
+
 private:
 
 
@@ -269,6 +362,12 @@ private:
     EventBus events_;
 
     AssetManager assets_;
+
+    SceneManager scenes_;
+
+    LayerManager layers_;
+
+    RelationshipManager relationships_;
 };
 
 

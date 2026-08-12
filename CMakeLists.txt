@@ -46,6 +46,9 @@ target_sources(
         src/ECS/Asset/AssetRegistry.cpp
         src/ECS/Asset/AssetManager.cpp
         src/ECS/Asset/AssetLoader.cpp
+
+        src/ECS/Scene/LayerManager.cpp
+        src/ECS/Scene/SceneManager.cpp
 )
 
 target_include_directories(
