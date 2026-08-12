@@ -73,60 +73,60 @@ endfunction()
 
 ecs_add_test(
     ECSEntityTest
-    ECS/EntityTest.cpp
+    ECS/Entity/EntityTest.cpp
 )
 
 ecs_add_test(
     ECSComponentTest
-    ECS/ComponentTest.cpp
+    ECS/Component/ComponentTest.cpp
 )
 
 ecs_add_test(
     ECSStorageTest
-    ECS/StorageTest.cpp
+    ECS/Storage/StorageTest.cpp
 )
 
 ecs_add_test(
     ComponentMaskTest
-    ECS/ComponentMaskTest.cpp
+    ECS/Core/ComponentMaskTest.cpp
 )
 
 ecs_add_test(
     ECSQueryTest
-    ECS/QueryTest.cpp
+    ECS/Query/QueryTest.cpp
 )
 
 ecs_add_test(
     ECSCommandTest
-    ECS/CommandTest.cpp
+    ECS/Command/CommandTest.cpp
 )
 
 ecs_add_test(
     ECSSchedulerTest
-    ECS/SchedulerTest.cpp
+    ECS/System/SchedulerTest.cpp
 )
 
 ecs_add_test(
     ECSWorldLifeCycleTest
-    ECS/WorldLifeCycleTest.cpp
+    ECS/System/WorldLifeCycleTest.cpp
 )
 
 ecs_add_test(
     ECSResourceTest
-    ECS/ResourceTest.cpp
+    ECS/Resource/ResourceTest.cpp
 )
 
 ecs_add_test(
     ECSEventTest
-    ECS/EventTest.cpp
+    ECS/Event/EventTest.cpp
 )
 
 ecs_add_test(
     ECSAssetTest
-    ECS/AssetTest.cpp
+    ECS/Asset/AssetTest.cpp
 )
 
 ecs_add_test(
     ECSAssetLoaderTest
-    ECS/AssetLoaderTest.cpp
+    ECS/Asset/AssetLoaderTest.cpp
 )
