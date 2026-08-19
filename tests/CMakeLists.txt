@@ -130,3 +130,18 @@ ecs_add_test(
     ECSAssetLoaderTest
     ECS/Asset/AssetLoaderTest.cpp
 )
+
+ecs_add_test(
+    ECSRelationshipManagerTest
+    ECS/Relationship/RelationshipManagerTest.cpp
+)
+
+ecs_add_test(
+    ECSSceneManagerTest
+    ECS/Scene/SceneManagerTest.cpp
+)
+
+ecs_add_test(
+    ECSLayerManagerTest
+    ECS/Layer/LayerManagerTest.cpp
+)

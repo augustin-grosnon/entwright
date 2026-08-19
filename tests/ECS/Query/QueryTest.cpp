@@ -4,6 +4,8 @@
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryDefinition.hpp"
 #include "ECS/Query/QueryPlan.hpp"
+#include "ECS/Scene/Layer.hpp"
+#include "ECS/Scene/SceneHandle.hpp"
 #include "ECS/World.hpp"
 
 #include <gtest/gtest.h>
@@ -968,6 +970,100 @@ TEST(
     second.required.set(
         ECS::TypeRegistry::id<Velocity>()
     );
+
+    auto& firstPlan =
+        cache.get(first);
+
+    auto& secondPlan =
+        cache.get(second);
+
+    EXPECT_NE(
+        &firstPlan,
+        &secondPlan
+    );
+}
+
+
+TEST(
+    QueryCacheTest,
+    DifferentLayerFiltersCreateDifferentPlans
+)
+{
+    ECS::QueryCache cache;
+
+    const ECS::LayerID firstLayer = 1;
+    const ECS::LayerID secondLayer = 2;
+
+    ECS::QueryDefinition first;
+    ECS::QueryDefinition second;
+
+    first.layer = firstLayer;
+    second.layer = secondLayer;
+
+    auto& firstPlan =
+        cache.get(first);
+
+    auto& secondPlan =
+        cache.get(second);
+
+    EXPECT_NE(
+        &firstPlan,
+        &secondPlan
+    );
+}
+
+
+TEST(
+    QueryCacheTest,
+    DifferentSceneFiltersCreateDifferentPlans
+)
+{
+    ECS::QueryCache cache;
+
+    const ECS::SceneHandle first{
+        0,
+        1
+    };
+
+    const ECS::SceneHandle second{
+        1,
+        1
+    };
+
+    ECS::QueryDefinition firstDefinition;
+    ECS::QueryDefinition secondDefinition;
+
+    firstDefinition.scene = first;
+    secondDefinition.scene = second;
+
+    auto& firstPlan =
+        cache.get(firstDefinition);
+
+    auto& secondPlan =
+        cache.get(secondDefinition);
+
+    EXPECT_NE(
+        &firstPlan,
+        &secondPlan
+    );
+}
+
+
+TEST(
+    QueryCacheTest,
+    DifferentRelationshipFiltersCreateDifferentPlans
+)
+{
+    ECS::QueryCache cache;
+
+    ECS::QueryDefinition first;
+    ECS::QueryDefinition second;
+
+    first.relationship =
+        ECS::QueryRelationshipFilter::WithParent;
+
+    second.relationship =
+        ECS::QueryRelationshipFilter::WithoutParent;
 
     auto& firstPlan =
         cache.get(first);
