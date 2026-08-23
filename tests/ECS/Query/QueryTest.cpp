@@ -1,6 +1,6 @@
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 
 #include <gtest/gtest.h>
 

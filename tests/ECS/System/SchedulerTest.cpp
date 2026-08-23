@@ -1,7 +1,7 @@
 #include "ECS/System/Scheduler.hpp"
 #include "ECS/System/SystemContext.hpp"
 #include "ECS/System/SystemPhase.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 
 #include <gtest/gtest.h>
 

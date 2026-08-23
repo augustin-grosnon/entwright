@@ -17,7 +17,7 @@ target_sources(
         src/Core/UUID.cpp
 
 
-        src/ECS/World.cpp
+        src/ECS/World/World.cpp
 
         src/ECS/Core/TypeRegistry.cpp
 

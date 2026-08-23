@@ -1,4 +1,4 @@
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
 
 #include <gtest/gtest.h>

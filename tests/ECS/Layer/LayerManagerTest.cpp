@@ -1,6 +1,6 @@
 #include "ECS/Scene/Layer.hpp"
 #include "ECS/Scene/LayerManager.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 
 #include <gtest/gtest.h>
 

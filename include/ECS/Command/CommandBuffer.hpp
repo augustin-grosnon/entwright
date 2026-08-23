@@ -2,7 +2,7 @@
 
 #include "ECS/Command/Command.hpp"
 #include "ECS/Entity/Entity.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 
 #include <cstddef>
 #include <memory>

@@ -1,5 +1,5 @@
 #include "ECS/Command/CommandBuffer.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 #include <cstddef>
 
 

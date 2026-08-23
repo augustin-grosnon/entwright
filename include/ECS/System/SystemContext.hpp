@@ -11,7 +11,7 @@
 #include "ECS/Resource/Resource.hpp"
 #include "ECS/Resource/ResourceRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
-#include "ECS/World.hpp"
+#include "ECS/World/World.hpp"
 #include <tuple>
 
 
