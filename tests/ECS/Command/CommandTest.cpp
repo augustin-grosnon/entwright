@@ -369,6 +369,64 @@ TEST(
 
 TEST(
     ECSCommandTest,
+    DestroyAndAddExecuteInOrder
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        world.create();
+
+
+    world.commands().destroy(entity);
+
+    world.commands().add(
+        entity,
+        Position{
+            .x = 1.0F,
+            .y = 2.0F
+        }
+    );
+
+    world.commit();
+
+
+    EXPECT_FALSE(world.isValid(entity));
+    EXPECT_FALSE(world.has<Position>(entity));
+}
+
+
+TEST(
+    ECSCommandTest,
+    AddAndDestroyExecuteInOrder
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        world.create();
+
+
+    world.commands().add(
+        entity,
+        Position{
+            .x = 1.0F,
+            .y = 2.0F
+        }
+    );
+
+    world.commands().destroy(entity);
+
+    world.commit();
+
+
+    EXPECT_FALSE(world.isValid(entity));
+    EXPECT_FALSE(world.has<Position>(entity));
+}
+
+
+TEST(
+    ECSCommandTest,
     DestroyRemovesAllComponents
 )
 {

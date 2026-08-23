@@ -57,7 +57,7 @@ public:
     }
 
 
-    template<typename Component>
+    template<Component Component>
     auto remove(
         Entity entity
     ) -> void
@@ -122,7 +122,7 @@ auto AddCommand<Component>::execute(
 }
 
 
-template<typename Component>
+template<Component Component>
 auto RemoveCommand<Component>::execute(
     World& world
 ) -> void

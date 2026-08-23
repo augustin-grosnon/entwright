@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
@@ -67,7 +68,7 @@ public:
     }
 
 
-    template<typename Component>
+    template<Component Component>
     [[nodiscard]]
     auto optional()
         -> QueryBuilder<

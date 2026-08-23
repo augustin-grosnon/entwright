@@ -87,7 +87,7 @@ public:
     }
 
 
-    template<typename Component>
+    template<Component Component>
     auto remove(
         Entity entity
     ) -> void
@@ -104,7 +104,7 @@ public:
     }
 
 
-    template<typename Component>
+    template<Component Component>
     [[nodiscard]]
     auto has(
         Entity entity
@@ -116,7 +116,7 @@ public:
     }
 
 
-    template<typename Component>
+    template<Component Component>
     [[nodiscard]]
     auto get(
         Entity entity

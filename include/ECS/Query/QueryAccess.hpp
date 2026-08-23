@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
@@ -57,7 +58,7 @@ public:
     ) const -> bool = 0;
 
 
-    template<typename Component>
+    template<Component Component>
     [[nodiscard]]
     auto get(
         Entity entity

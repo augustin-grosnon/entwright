@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Query/QueryAccess.hpp"
@@ -88,7 +89,7 @@ public:
 
 private:
 
-    template<typename Component>
+    template<Component Component>
     [[nodiscard]]
     auto getOptional(
         Entity entity

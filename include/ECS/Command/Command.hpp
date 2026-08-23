@@ -56,7 +56,7 @@ private:
 };
 
 
-template<typename Component>
+template<Component Component>
 class RemoveCommand final :
     public Command
 {
