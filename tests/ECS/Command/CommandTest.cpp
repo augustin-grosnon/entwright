@@ -369,7 +369,7 @@ TEST(
 
 TEST(
     ECSCommandTest,
-    DestroyAndAddExecuteInOrder
+    DestroyBeforeAddExecutesInOrder
 )
 {
     ECS::World world;
@@ -398,7 +398,7 @@ TEST(
 
 TEST(
     ECSCommandTest,
-    AddAndDestroyExecuteInOrder
+    DestroyAfterAddExecutesInOrder
 )
 {
     ECS::World world;
