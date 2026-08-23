@@ -25,7 +25,7 @@ template<typename RequiredTuple, typename OptionalTuple>
 class QueryBuilder;
 
 
-template<typename... Required, typename... Optional>
+template<Component... Required, Component... Optional>
 class QueryBuilder<
     std::tuple<Required...>,
     std::tuple<Optional...>

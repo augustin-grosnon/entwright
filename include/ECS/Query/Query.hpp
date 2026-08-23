@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryIterator.hpp"
@@ -15,7 +16,7 @@ template<typename RequiredTuple, typename OptionalTuple>
 class Query;
 
 
-template<typename... Required, typename... Optional>
+template<Component... Required, Component... Optional>
 class Query<
     std::tuple<Required...>,
     std::tuple<Optional...>

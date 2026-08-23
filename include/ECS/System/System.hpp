@@ -18,14 +18,14 @@ concept System =
     };
 
 
-template<typename T>
-concept ConfiguredSystem =
-    System<T>
-    &&
-    requires(typename T::Config config)
-    {
-        T(config);
-    };
+// template<typename T>
+// concept ConfiguredSystem =
+//     System<T>
+//     &&
+//     requires(typename T::Config config)
+//     {
+//         T(config);
+//     };
 
 
 }

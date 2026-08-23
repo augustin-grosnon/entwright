@@ -48,8 +48,7 @@ auto QueryExecutor::execute(
 
     return QueryContext{
         .plan = &plan,
-        .storage = selected,
-        .storageType = selectedType
+        .storage = selected
     };
 }
 

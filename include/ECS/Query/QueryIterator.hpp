@@ -18,7 +18,7 @@ template<typename RequiredTuple, typename OptionalTuple>
 class QueryIterator;
 
 
-template<typename... Required, typename... Optional>
+template<Component... Required, Component... Optional>
 class QueryIterator<
     std::tuple<Required...>,
     std::tuple<Optional...>

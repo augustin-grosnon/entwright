@@ -128,7 +128,7 @@ public:
     }
 
 
-    template<typename... Components>
+    template<Component... Components>
     [[nodiscard]]
     auto query()
         -> QueryBuilder<

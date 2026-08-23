@@ -4,6 +4,7 @@
 #include "ECS/Asset/AssetHandle.hpp"
 #include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
+#include "ECS/Component/Component.hpp"
 #include "ECS/Event/EventBus.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
@@ -11,7 +12,7 @@
 #include "ECS/Resource/Resource.hpp"
 #include "ECS/Resource/ResourceRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
-#include "ECS/World/World.hpp"
+
 #include <tuple>
 
 
@@ -20,6 +21,8 @@ namespace ECS
 
 
 class QueryAccess;
+
+class Scheduler;
 
 
 class SystemContext
@@ -49,9 +52,9 @@ public:
     }
 
 
-    template<typename... Components>
+    template<Component... Components>
     [[nodiscard]]
-    auto query() // TODO: use world's query to avoid duplicating logic
+    auto query() // * we could replace this and the world version by a factory/helper to avoid duplication
         -> QueryBuilder<
             std::tuple<Components...>,
             std::tuple<>
