@@ -19,7 +19,7 @@ public:
 
 
     [[nodiscard]]
-    virtual auto type() const
+    virtual auto type() const // * only here for testing purpose, might remove it later if unused
         -> TypeID = 0;
 
 

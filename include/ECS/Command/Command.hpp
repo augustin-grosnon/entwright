@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Entity/Entity.hpp"
 
 #include <utility>
@@ -25,7 +26,7 @@ public:
 };
 
 
-template<typename Component>
+template<Component Component>
 class AddCommand final :
     public Command
 {

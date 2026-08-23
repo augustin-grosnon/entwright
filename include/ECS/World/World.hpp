@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECS/Asset/AssetManager.hpp"
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -67,12 +68,18 @@ public:
     ) -> void;
 
 
-    template<typename Component>
+    template<Component Component>
     auto add(
         Entity entity,
         Component component
     ) -> void
     {
+        if (!isValid(entity))
+        {
+            return;
+        }
+
+
         storages_.add(
             entity,
             std::move(component)
@@ -85,6 +92,12 @@ public:
         Entity entity
     ) -> void
     {
+        if (!isValid(entity))
+        {
+            return;
+        }
+
+
         storages_.remove<Component>(
             entity
         );

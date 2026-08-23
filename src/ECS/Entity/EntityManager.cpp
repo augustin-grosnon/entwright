@@ -6,6 +6,11 @@
 namespace ECS
 {
 
+EntityManager::EntityManager()
+{
+    entities_.resize(1);
+}
+
 
 auto EntityManager::create() -> Entity
 {

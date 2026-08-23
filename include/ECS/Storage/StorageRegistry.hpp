@@ -77,6 +77,12 @@ public:
         }
 
 
+        if (!storage->contains(entity))
+        {
+            return;
+        }
+
+
         storage->remove(entity);
 
 

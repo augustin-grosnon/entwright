@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECS/Command/Command.hpp"
+#include "ECS/Component/Component.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/World/World.hpp"
 
@@ -39,7 +40,7 @@ public:
     ~CommandBuffer() = default;
 
 
-    template<typename Component>
+    template<Component Component>
     auto add(
         Entity entity,
         Component component
@@ -109,7 +110,7 @@ private:
 };
 
 
-template<typename Component>
+template<Component Component>
 auto AddCommand<Component>::execute(
     World& world
 ) -> void

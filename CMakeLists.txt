@@ -25,8 +25,6 @@ target_sources(
         src/ECS/Entity/EntitySignatures.cpp
         src/ECS/Entity/EntityLayers.cpp
 
-        src/ECS/Component/ComponentManager.cpp
-
         src/ECS/Command/CommandBuffer.cpp
 
         src/ECS/Storage/StorageRegistry.cpp

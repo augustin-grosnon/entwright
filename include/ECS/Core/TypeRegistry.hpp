@@ -61,7 +61,7 @@ private:
     }
 
 
-    inline static std::atomic<TypeIndex> nextID_ = 1;
+    inline static std::atomic<TypeIndex> nextID_ = 1; // * atomic for future multithreading purpose, but could be removed for now
 };
 
 

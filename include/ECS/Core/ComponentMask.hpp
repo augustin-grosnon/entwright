@@ -3,6 +3,7 @@
 #include "ECS/Core/TypeID.hpp"
 
 #include <array>
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -23,6 +24,11 @@ public:
         TypeID id
     ) -> void
     {
+        assert(
+            id.value() < MaxTypes
+        );
+
+
         const auto index =
             id.value();
 
@@ -36,6 +42,11 @@ public:
         TypeID id
     ) -> void
     {
+        assert(
+            id.value() < MaxTypes
+        );
+
+
         const auto index =
             id.value();
 
@@ -51,6 +62,11 @@ public:
         TypeID id
     ) const -> bool
     {
+        assert(
+            id.value() < MaxTypes
+        );
+
+
         const auto index =
             id.value();
 

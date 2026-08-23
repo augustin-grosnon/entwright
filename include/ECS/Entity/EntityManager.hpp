@@ -15,6 +15,9 @@ class EntityManager
 {
 public:
 
+    EntityManager();
+
+
     auto create() -> Entity;
 
 
