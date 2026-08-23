@@ -1,6 +1,7 @@
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryDefinition.hpp"
 #include "ECS/Query/QueryPlan.hpp"
+#include <cassert>
 #include <memory>
 #include <utility>
 
@@ -13,6 +14,13 @@ auto QueryCache::get(
     QueryDefinition definition
 ) -> QueryPlan&
 {
+    assert(
+        definition.isValid()
+        &&
+        "Invalid query definition"
+    );
+
+
     const auto iterator =
         cache_.find(definition);
 

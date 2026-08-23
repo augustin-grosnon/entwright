@@ -3,6 +3,7 @@
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryPlan.hpp"
 #include "ECS/Storage/IStorage.hpp"
+#include <cassert>
 
 
 namespace ECS
@@ -15,6 +16,13 @@ auto QueryExecutor::execute(
 {
     const auto& definition =
         plan.definition();
+
+
+    assert(
+        !definition.required.empty()
+        &&
+        "Query requires at least one component"
+    );
 
 
     const IStorage* selected = nullptr;

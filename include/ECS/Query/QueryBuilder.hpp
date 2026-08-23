@@ -175,6 +175,17 @@ public:
             std::tuple<Optional...>
         >
     {
+        std::optional<Entity> parent;
+
+        if (
+            relationship_ ==
+            QueryRelationshipFilter::OnlyChildOf
+        )
+        {
+            parent = parent_;
+        }
+
+
         const auto& plan =
             cache_.get(
                 QueryDefinition{
@@ -184,7 +195,7 @@ public:
                     .layer = layer_,
                     .scene = scene_,
                     .relationship = relationship_,
-                    .parent = parent_
+                    .parent = parent
                 }
             );
 

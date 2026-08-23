@@ -2,6 +2,7 @@
 
 #include "ECS/Core/TypeID.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
@@ -139,6 +140,17 @@ public:
         -> const auto&
     {
         return words_;
+    }
+
+
+    [[nodiscard]]
+    constexpr auto empty() const -> bool
+    {
+        return std::ranges::all_of(words_, [](std::uint64_t word) -> bool
+            {
+                return (word == 0);
+            }
+        );
     }
 
 

@@ -48,6 +48,21 @@ struct QueryDefinition
     auto operator==(
         const QueryDefinition&
     ) const -> bool = default;
+
+
+    [[nodiscard]]
+    auto isValid() const -> bool
+    {
+        if (
+            relationship ==
+            QueryRelationshipFilter::OnlyChildOf
+        )
+        {
+            return parent.has_value();
+        }
+
+        return !parent.has_value();
+    }
 };
 
 

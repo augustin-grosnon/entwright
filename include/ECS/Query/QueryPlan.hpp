@@ -100,21 +100,20 @@ public:
 
 
             case QueryRelationshipFilter::OnlyChildOf:
+            {
                 if (!definition_.parent.has_value())
                 {
                     return false;
                 }
 
-
-                if (!access.parent(entity).has_value())
-                {
-                    return false;
-                }
-
+                const auto entityParent =
+                    access.parent(entity);
 
                 return
-                    *access.parent(entity) ==
-                    *definition_.parent;
+                    entityParent.has_value()
+                    &&
+                    *entityParent == *definition_.parent;
+            }
         }
 
 

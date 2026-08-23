@@ -128,16 +128,19 @@ public:
     }
 
 
-    template<Component... Components>
+    template<
+        Component First,
+        Component... Components
+    >
     [[nodiscard]]
     auto query()
         -> QueryBuilder<
-            std::tuple<Components...>,
+            std::tuple<First, Components...>,
             std::tuple<>
         >
     {
         return QueryBuilder<
-            std::tuple<Components...>,
+            std::tuple<First, Components...>,
             std::tuple<>
         >(
             *this,

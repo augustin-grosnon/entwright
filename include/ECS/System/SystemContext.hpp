@@ -52,16 +52,19 @@ public:
     }
 
 
-    template<Component... Components>
+    template<
+        Component First,
+        Component... Components
+    >
     [[nodiscard]]
     auto query() // * we could replace this and the world version by a factory/helper to avoid duplication
         -> QueryBuilder<
-            std::tuple<Components...>,
+            std::tuple<First, Components...>,
             std::tuple<>
         >
     {
         return QueryBuilder<
-            std::tuple<Components...>,
+            std::tuple<First, Components...>,
             std::tuple<>
         >(
             access_,
