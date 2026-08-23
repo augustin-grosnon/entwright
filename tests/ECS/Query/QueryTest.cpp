@@ -1,10 +1,4 @@
-#include "ECS/Core/ComponentMask.hpp"
-#include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
-#include "ECS/Query/QueryCache.hpp"
-#include "ECS/Query/QueryDefinition.hpp"
-#include "ECS/Query/QueryPlan.hpp"
-#include "ECS/Scene/Layer.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
 #include "ECS/World.hpp"
 
@@ -39,10 +33,16 @@ struct Health
 };
 
 
+struct Mana
+{
+    int value;
+};
+
+
 auto createPosition(
     ECS::World& world,
-    float x,
-    float y
+    float x = 0.0F,
+    float y = 0.0F
 ) -> ECS::Entity
 {
     const auto entity =
@@ -61,29 +61,17 @@ auto createPosition(
 
 
 auto createPositionVelocity(
-    ECS::World& world,
-    float x,
-    float y,
-    float vx,
-    float vy
+    ECS::World& world
 ) -> ECS::Entity
 {
     const auto entity =
-        world.create();
-
-    world.add(
-        entity,
-        Position{
-            .x = x,
-            .y = y
-        }
-    );
+        createPosition(world);
 
     world.add(
         entity,
         Velocity{
-            .x = vx,
-            .y = vy
+            .x = 3.0F,
+            .y = 4.0F
         }
     );
 
@@ -98,17 +86,11 @@ TEST(
 {
     ECS::World world;
 
-    createPosition(
-        world,
-        1.0F,
-        2.0F
-    );
+    const auto first =
+        createPosition(world, 1.0F, 2.0F);
 
-    createPosition(
-        world,
-        3.0F,
-        4.0F
-    );
+    const auto second =
+        createPosition(world, 3.0F, 4.0F);
 
     const auto unrelated =
         world.create();
@@ -121,44 +103,48 @@ TEST(
         }
     );
 
-    std::vector<float> xValues;
+    std::vector<ECS::Entity> found;
 
     for (
         const auto [position] :
         world.query<Position>().build()
     )
     {
-        xValues.push_back(
-            position.x
-        );
+        static_cast<void>(position);
+
+        const auto entity =
+            (position.x == 1.0F)
+                ? first
+                : second;
+
+        found.push_back(entity);
     }
 
     ASSERT_EQ(
-        xValues.size(),
+        found.size(),
         2
     );
 
     EXPECT_NE(
-        std::ranges::find(
-            xValues,
-            1.0F
-        ),
-        xValues.end()
+        std::ranges::find(found, first),
+        found.end()
     );
 
     EXPECT_NE(
-        std::ranges::find(
-            xValues,
-            3.0F
-        ),
-        xValues.end()
+        std::ranges::find(found, second),
+        found.end()
+    );
+
+    EXPECT_EQ(
+        std::ranges::find(found, unrelated),
+        found.end()
     );
 }
 
 
 TEST(
     QueryTest,
-    QueryProvidesComponentReferences
+    QueryProvidesMutableComponentReferences
 )
 {
     ECS::World world;
@@ -193,40 +179,25 @@ TEST(
 
 TEST(
     QueryTest,
-    MultiComponentQueryFindsEntitiesWithAllComponents
+    MultiComponentQueryRequiresEveryRequiredComponent
 )
 {
     ECS::World world;
 
     const auto matching =
-        createPositionVelocity(
-            world,
-            1.0F,
-            2.0F,
-            3.0F,
-            4.0F
-        );
+        createPositionVelocity(world);
 
-    const auto positionOnly =
-        createPosition(
-            world,
-            5.0F,
-            6.0F
-        );
+    createPosition(world);
 
     const auto velocityOnly =
         world.create();
 
     world.add(
         velocityOnly,
-        Velocity{
-            .x = 7.0F,
-            .y = 8.0F
-        }
+        Velocity{}
     );
 
     std::size_t count = 0;
-    ECS::Entity found{};
 
     for (
         const auto [position, velocity] :
@@ -240,7 +211,6 @@ TEST(
         static_cast<void>(velocity);
 
         ++count;
-        found = matching;
     }
 
     EXPECT_EQ(
@@ -248,14 +218,12 @@ TEST(
         1
     );
 
-    EXPECT_EQ(
-        found,
-        matching
+    EXPECT_TRUE(
+        world.has<Position>(matching)
     );
 
-    EXPECT_NE(
-        found,
-        positionOnly
+    EXPECT_TRUE(
+        world.has<Velocity>(matching)
     );
 }
 
@@ -268,20 +236,10 @@ TEST(
     ECS::World world;
 
     const auto matching =
-        createPosition(
-            world,
-            1.0F,
-            2.0F
-        );
+        createPosition(world);
 
     const auto excluded =
-        createPositionVelocity(
-            world,
-            3.0F,
-            4.0F,
-            5.0F,
-            6.0F
-        );
+        createPositionVelocity(world);
 
     std::size_t count = 0;
 
@@ -292,9 +250,9 @@ TEST(
             .build()
     )
     {
-        EXPECT_FLOAT_EQ(
+        EXPECT_EQ(
             position.x,
-            1.0F
+            0.0F
         );
 
         ++count;
@@ -317,6 +275,75 @@ TEST(
 
 TEST(
     QueryTest,
+    MultipleExcludedComponentsAreApplied
+)
+{
+    ECS::World world;
+
+    const auto positionOnly =
+        createPosition(world);
+
+    const auto positionVelocity =
+        createPositionVelocity(world);
+
+    const auto positionHealth =
+        createPosition(world);
+
+    world.add(
+        positionHealth,
+        Health{100}
+    );
+
+    const auto positionVelocityHealth =
+        createPositionVelocity(world);
+
+    world.add(
+        positionVelocityHealth,
+        Health{50}
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .exclude<
+                Velocity,
+                Health
+            >()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+
+    EXPECT_TRUE(
+        world.has<Position>(positionOnly)
+    );
+
+    EXPECT_TRUE(
+        world.has<Position>(positionVelocity)
+    );
+
+    EXPECT_TRUE(
+        world.has<Position>(positionHealth)
+    );
+
+    EXPECT_TRUE(
+        world.has<Position>(positionVelocityHealth)
+    );
+}
+
+
+TEST(
+    QueryTest,
     QueryReturnsEmptyForMissingRequiredStorage
 )
 {
@@ -327,10 +354,7 @@ TEST(
 
     world.add(
         entity,
-        Position{
-            .x = 1.0F,
-            .y = 2.0F
-        }
+        Position{}
     );
 
     std::size_t count = 0;
@@ -359,34 +383,14 @@ TEST(
 {
     ECS::World world;
 
-    const auto positionEntity =
-        createPosition(
-            world,
-            1.0F,
-            2.0F
-        );
+    createPosition(world);
 
     const auto velocityEntity =
         world.create();
 
     world.add(
         velocityEntity,
-        Velocity{
-            .x = 3.0F,
-            .y = 4.0F
-        }
-    );
-
-    EXPECT_TRUE(
-        world.has<Position>(
-            positionEntity
-        )
-    );
-
-    EXPECT_TRUE(
-        world.has<Velocity>(
-            velocityEntity
-        )
+        Velocity{}
     );
 
     std::size_t count = 0;
@@ -419,29 +423,9 @@ TEST(
 {
     ECS::World world;
 
-    createPositionVelocity(
-        world,
-        1.0F,
-        2.0F,
-        3.0F,
-        4.0F
-    );
-
-    createPositionVelocity(
-        world,
-        5.0F,
-        6.0F,
-        7.0F,
-        8.0F
-    );
-
-    createPositionVelocity(
-        world,
-        9.0F,
-        10.0F,
-        11.0F,
-        12.0F
-    );
+    createPositionVelocity(world);
+    createPositionVelocity(world);
+    createPositionVelocity(world);
 
     std::size_t count = 0;
 
@@ -476,39 +460,37 @@ TEST(
     const auto alive =
         createPosition(
             world,
-            1.0F,
-            2.0F
+            1.0F
         );
 
     const auto destroyed =
         createPosition(
             world,
-            3.0F,
-            4.0F
+            2.0F
         );
 
-    world.destroy(
-        destroyed
-    );
+    world.destroy(destroyed);
 
-    std::size_t count = 0;
+    std::vector<float> values;
 
     for (
         const auto [position] :
         world.query<Position>().build()
     )
     {
-        EXPECT_FLOAT_EQ(
-            position.x,
-            1.0F
+        values.push_back(
+            position.x
         );
-
-        ++count;
     }
 
-    EXPECT_EQ(
-        count,
+    ASSERT_EQ(
+        values.size(),
         1
+    );
+
+    EXPECT_FLOAT_EQ(
+        values.front(),
+        1.0F
     );
 
     EXPECT_TRUE(
@@ -531,15 +513,13 @@ TEST(
     const auto first =
         createPosition(
             world,
-            1.0F,
-            2.0F
+            1.0F
         );
 
     const auto second =
         createPosition(
             world,
-            3.0F,
-            4.0F
+            2.0F
         );
 
     world.remove<Position>(
@@ -584,15 +564,7 @@ TEST(
     ECS::World world;
 
     const auto entity =
-        world.create();
-
-    world.add(
-        entity,
-        Position{
-            .x = 1.0F,
-            .y = 2.0F
-        }
-    );
+        createPosition(world);
 
     std::size_t before = 0;
 
@@ -617,10 +589,7 @@ TEST(
 
     world.add(
         entity,
-        Velocity{
-            .x = 3.0F,
-            .y = 4.0F
-        }
+        Velocity{}
     );
 
     std::size_t after = 0;
@@ -635,12 +604,12 @@ TEST(
     {
         EXPECT_FLOAT_EQ(
             position.x,
-            1.0F
+            0.0F
         );
 
         EXPECT_FLOAT_EQ(
             velocity.x,
-            3.0F
+            0.0F
         );
 
         ++after;
@@ -655,32 +624,20 @@ TEST(
 
 TEST(
     QueryTest,
-    ExcludedComponentCanBeAddedAfterQueryConstruction
+    ExistingQueryReflectsComponentChanges
 )
 {
     ECS::World world;
 
     const auto entity =
-        createPosition(
-            world,
-            1.0F,
-            2.0F
-        );
+        createPosition(world);
 
     auto query =
         world.query<Position>()
             .exclude<Velocity>()
             .build();
 
-    world.add(
-        entity,
-        Velocity{
-            .x = 3.0F,
-            .y = 4.0F
-        }
-    );
-
-    std::size_t count = 0;
+    std::size_t before = 0;
 
     for (
         const auto [position] :
@@ -689,38 +646,69 @@ TEST(
     {
         static_cast<void>(position);
 
-        ++count;
+        ++before;
     }
 
     EXPECT_EQ(
-        count,
+        before,
+        1
+    );
+
+    world.add(
+        entity,
+        Velocity{}
+    );
+
+    std::size_t afterAdd = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++afterAdd;
+    }
+
+    EXPECT_EQ(
+        afterAdd,
         0
+    );
+
+    world.remove<Velocity>(
+        entity
+    );
+
+    std::size_t afterRemove = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++afterRemove;
+    }
+
+    EXPECT_EQ(
+        afterRemove,
+        1
     );
 }
 
 
 TEST(
     QueryTest,
-    QueryDefinitionWithDifferentExclusionsIsIndependent
+    MultipleQueriesWithDifferentDefinitionsRemainIndependent
 )
 {
     ECS::World world;
 
-    const auto positionOnly =
-        createPosition(
-            world,
-            1.0F,
-            2.0F
-        );
+    createPosition(world);
 
-    const auto positionVelocity =
-        createPositionVelocity(
-            world,
-            3.0F,
-            4.0F,
-            5.0F,
-            6.0F
-        );
+    createPositionVelocity(world);
 
     std::size_t withoutVelocity = 0;
 
@@ -731,15 +719,12 @@ TEST(
             .build()
     )
     {
-        EXPECT_FLOAT_EQ(
-            position.x,
-            1.0F
-        );
+        static_cast<void>(position);
 
         ++withoutVelocity;
     }
 
-    std::size_t withVelocity = 0;
+    std::size_t withoutHealth = 0;
 
     for (
         const auto [position] :
@@ -750,7 +735,7 @@ TEST(
     {
         static_cast<void>(position);
 
-        ++withVelocity;
+        ++withoutHealth;
     }
 
     EXPECT_EQ(
@@ -759,321 +744,1232 @@ TEST(
     );
 
     EXPECT_EQ(
-        withVelocity,
+        withoutHealth,
+        2
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OptionalComponentIsReturnedWhenPresent
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        createPosition(world);
+
+    world.add(
+        entity,
+        Health{
+            .value = 100
+        }
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position, health] :
+        world.query<Position>()
+            .optional<Health>()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+
+        ASSERT_NE(
+            health,
+            nullptr
+        );
+
+        EXPECT_EQ(
+            health->value,
+            100
+        );
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OptionalComponentIsNullWhenAbsent
+)
+{
+    ECS::World world;
+
+    createPosition(world);
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position, health] :
+        world.query<Position>()
+            .optional<Health>()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+
+        EXPECT_EQ(
+            health,
+            nullptr
+        );
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OptionalComponentDoesNotAffectMatching
+)
+{
+    ECS::World world;
+
+    const auto withoutHealth =
+        createPosition(world);
+
+    const auto withHealth =
+        createPosition(world);
+
+    world.add(
+        withHealth,
+        Health{
+            .value = 50
+        }
+    );
+
+    std::size_t count = 0;
+
+    bool foundWithoutHealth = false;
+    bool foundWithHealth = false;
+
+    for (
+        const auto [position, health] :
+        world.query<Position>()
+            .optional<Health>()
+            .build()
+    )
+    {
+        if (position.x == 0.0F && health == nullptr)
+        {
+            foundWithoutHealth = true;
+        }
+
+        if (position.x == 0.0F && health != nullptr)
+        {
+            foundWithHealth = true;
+        }
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
         2
     );
 
     EXPECT_TRUE(
-        world.has<Position>(
-            positionOnly
-        )
+        world.has<Position>(withoutHealth)
     );
 
     EXPECT_TRUE(
-        world.has<Position>(
-            positionVelocity
-        )
-    );
-}
-
-
-TEST(
-    QueryPlanTest,
-    RequiredComponentsMustBePresent
-)
-{
-    ECS::ComponentMask required;
-
-    required.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    ECS::QueryPlan plan{
-        ECS::QueryDefinition{
-            .required = required,
-            .excluded = {},
-            .layer = {},
-            .scene = {},
-            .parent = {},
-        }
-    };
-
-    ECS::ComponentMask matching;
-
-    matching.set(
-        ECS::TypeRegistry::id<Position>()
+        world.has<Position>(withHealth)
     );
 
     EXPECT_TRUE(
-        plan.matches(matching)
-    );
-}
-
-
-TEST(
-    QueryPlanTest,
-    MissingRequiredComponentDoesNotMatch
-)
-{
-    ECS::ComponentMask required;
-
-    required.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    ECS::QueryPlan plan{
-        ECS::QueryDefinition{
-            .required = required,
-            .excluded = {},
-            .layer = {},
-            .scene = {},
-            .parent = {},
-        }
-    };
-
-    ECS::ComponentMask signature;
-
-    signature.set(
-        ECS::TypeRegistry::id<Velocity>()
-    );
-
-    EXPECT_FALSE(
-        plan.matches(signature)
-    );
-}
-
-
-TEST(
-    QueryPlanTest,
-    ExcludedComponentPreventsMatch
-)
-{
-    ECS::ComponentMask required;
-    ECS::ComponentMask excluded;
-
-    required.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    excluded.set(
-        ECS::TypeRegistry::id<Velocity>()
-    );
-
-    ECS::QueryPlan plan{
-        ECS::QueryDefinition{
-            .required = required,
-            .excluded = excluded,
-            .layer = {},
-            .scene = {},
-            .parent = {},
-        }
-    };
-
-    ECS::ComponentMask signature;
-
-    signature.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    signature.set(
-        ECS::TypeRegistry::id<Velocity>()
-    );
-
-    EXPECT_FALSE(
-        plan.matches(signature)
-    );
-}
-
-
-TEST(
-    QueryPlanTest,
-    AdditionalComponentsAreAllowed
-)
-{
-    ECS::ComponentMask required;
-
-    required.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    ECS::QueryPlan plan{
-        ECS::QueryDefinition{
-            .required = required,
-            .excluded = {},
-            .layer = {},
-            .scene = {},
-            .parent = {},
-        }
-    };
-
-    ECS::ComponentMask signature;
-
-    signature.set(
-        ECS::TypeRegistry::id<Position>()
-    );
-
-    signature.set(
-        ECS::TypeRegistry::id<Velocity>()
+        foundWithoutHealth
     );
 
     EXPECT_TRUE(
-        plan.matches(signature)
+        foundWithHealth
     );
 }
 
 
 TEST(
-    QueryCacheTest,
-    EquivalentDefinitionsReusePlan
+    QueryTest,
+    MultipleOptionalComponentsAreReturnedIndependently
 )
 {
-    ECS::QueryCache cache;
+    ECS::World world;
 
-    ECS::QueryDefinition first;
-    ECS::QueryDefinition second;
+    const auto first =
+        createPosition(world);
 
-    first.required.set(
-        ECS::TypeRegistry::id<Position>()
+    world.add(
+        first,
+        Health{100}
     );
 
-    second.required.set(
-        ECS::TypeRegistry::id<Position>()
+    const auto second =
+        createPosition(world);
+
+    world.add(
+        second,
+        Mana{50}
     );
 
-    auto& firstPlan =
-        cache.get(first);
+    const auto third =
+        createPosition(world);
 
-    auto& secondPlan =
-        cache.get(second);
+    world.add(
+        third,
+        Health{75}
+    );
+
+    world.add(
+        third,
+        Mana{25}
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position, health, mana] :
+        world.query<Position>()
+            .optional<Health>()
+            .optional<Mana>()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+
+        if (health != nullptr)
+        {
+            EXPECT_TRUE(
+                health->value == 100 ||
+                health->value == 75
+            );
+        }
+
+        if (mana != nullptr)
+        {
+            EXPECT_TRUE(
+                mana->value == 50 ||
+                mana->value == 25
+            );
+        }
+    }
 
     EXPECT_EQ(
-        &firstPlan,
-        &secondPlan
+        count,
+        3
     );
 }
 
 
 TEST(
-    QueryCacheTest,
-    DifferentDefinitionsCreateDifferentPlans
+    QueryTest,
+    OptionalComponentCanBeAddedAfterQueryConstruction
 )
 {
-    ECS::QueryCache cache;
+    ECS::World world;
 
-    ECS::QueryDefinition first;
-    ECS::QueryDefinition second;
+    const auto entity =
+        createPosition(world);
 
-    first.required.set(
-        ECS::TypeRegistry::id<Position>()
+    auto query =
+        world.query<Position>()
+            .optional<Health>()
+            .build();
+
+    for (
+        const auto [position, health] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        EXPECT_EQ(
+            health,
+            nullptr
+        );
+    }
+
+    world.add(
+        entity,
+        Health{
+            .value = 100
+        }
     );
 
-    second.required.set(
-        ECS::TypeRegistry::id<Velocity>()
-    );
+    for (
+        const auto [position, health] :
+        query
+    )
+    {
+        static_cast<void>(position);
 
-    auto& firstPlan =
-        cache.get(first);
+        ASSERT_NE(
+            health,
+            nullptr
+        );
 
-    auto& secondPlan =
-        cache.get(second);
-
-    EXPECT_NE(
-        &firstPlan,
-        &secondPlan
-    );
+        EXPECT_EQ(
+            health->value,
+            100
+        );
+    }
 }
 
 
 TEST(
-    QueryCacheTest,
-    DifferentLayerFiltersCreateDifferentPlans
+    QueryTest,
+    OptionalComponentCanBeRemovedAfterQueryConstruction
 )
 {
-    ECS::QueryCache cache;
+    ECS::World world;
 
-    const ECS::LayerID firstLayer = 1;
-    const ECS::LayerID secondLayer = 2;
+    const auto entity =
+        createPosition(world);
 
-    ECS::QueryDefinition first;
-    ECS::QueryDefinition second;
-
-    first.layer = firstLayer;
-    second.layer = secondLayer;
-
-    auto& firstPlan =
-        cache.get(first);
-
-    auto& secondPlan =
-        cache.get(second);
-
-    EXPECT_NE(
-        &firstPlan,
-        &secondPlan
+    world.add(
+        entity,
+        Health{
+            .value = 100
+        }
     );
+
+    auto query =
+        world.query<Position>()
+            .optional<Health>()
+            .build();
+
+    for (
+        const auto [position, health] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ASSERT_NE(
+            health,
+            nullptr
+        );
+    }
+
+    world.remove<Health>(
+        entity
+    );
+
+    for (
+        const auto [position, health] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        EXPECT_EQ(
+            health,
+            nullptr
+        );
+    }
 }
 
 
 TEST(
-    QueryCacheTest,
-    DifferentSceneFiltersCreateDifferentPlans
+    QueryTest,
+    OnlyLayerMatchesOnlyEntitiesInRequestedLayer
 )
 {
-    ECS::QueryCache cache;
+    ECS::World world;
 
-    const ECS::SceneHandle first{
-        0,
+    const auto gameplayLayer =
+        world.layers().create(
+            "Gameplay"
+        );
+
+    const auto uiLayer =
+        world.layers().create(
+            "UI"
+        );
+
+    const auto gameplay =
+        createPosition(world);
+
+    const auto ui =
+        createPosition(world);
+
+    world.setLayer(
+        gameplay,
+        gameplayLayer
+    );
+
+    world.setLayer(
+        ui,
+        uiLayer
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .onlyLayer(gameplayLayer)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
         1
-    };
+    );
 
-    const ECS::SceneHandle second{
-        1,
-        1
-    };
+    EXPECT_TRUE(
+        world.has<Position>(gameplay)
+    );
 
-    ECS::QueryDefinition firstDefinition;
-    ECS::QueryDefinition secondDefinition;
-
-    firstDefinition.scene = first;
-    secondDefinition.scene = second;
-
-    auto& firstPlan =
-        cache.get(firstDefinition);
-
-    auto& secondPlan =
-        cache.get(secondDefinition);
-
-    EXPECT_NE(
-        &firstPlan,
-        &secondPlan
+    EXPECT_TRUE(
+        world.has<Position>(ui)
     );
 }
 
 
 TEST(
-    QueryCacheTest,
-    DifferentRelationshipFiltersCreateDifferentPlans
+    QueryTest,
+    OnlyLayerExcludesEntitiesWithoutLayerAssignment
 )
 {
-    ECS::QueryCache cache;
+    ECS::World world;
 
-    ECS::QueryDefinition first;
-    ECS::QueryDefinition second;
+    const auto layer =
+        world.layers().create(
+            "Gameplay"
+        );
 
-    first.relationship =
-        ECS::QueryRelationshipFilter::WithParent;
+    createPosition(world);
 
-    second.relationship =
-        ECS::QueryRelationshipFilter::WithoutParent;
+    const auto assigned =
+        createPosition(world);
 
-    auto& firstPlan =
-        cache.get(first);
+    world.setLayer(
+        assigned,
+        layer
+    );
 
-    auto& secondPlan =
-        cache.get(second);
+    std::size_t count = 0;
 
-    EXPECT_NE(
-        &firstPlan,
-        &secondPlan
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .onlyLayer(layer)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OnlyLayerReflectsLayerChangesAfterQueryConstruction
+)
+{
+    ECS::World world;
+
+    const auto firstLayer =
+        world.layers().create(
+            "First"
+        );
+
+    const auto secondLayer =
+        world.layers().create(
+            "Second"
+        );
+
+    const auto entity =
+        createPosition(world);
+
+    world.setLayer(
+        entity,
+        firstLayer
+    );
+
+    auto query =
+        world.query<Position>()
+            .onlyLayer(secondLayer)
+            .build();
+
+    std::size_t before = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++before;
+    }
+
+    EXPECT_EQ(
+        before,
+        0
+    );
+
+    world.setLayer(
+        entity,
+        secondLayer
+    );
+
+    std::size_t after = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++after;
+    }
+
+    EXPECT_EQ(
+        after,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OnlySceneMatchesOnlyEntitiesInRequestedScene
+)
+{
+    ECS::World world;
+
+    const auto firstScene =
+        world.scenes().create();
+
+    const auto secondScene =
+        world.scenes().create();
+
+    const auto first =
+        createPosition(world);
+
+    const auto second =
+        createPosition(world);
+
+    world.setScene(
+        first,
+        firstScene
+    );
+
+    world.setScene(
+        second,
+        secondScene
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .onlyScene(firstScene)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OnlySceneExcludesEntitiesWithoutSceneAssignment
+)
+{
+    ECS::World world;
+
+    const auto scene =
+        world.scenes().create();
+
+    createPosition(world);
+
+    const auto assigned =
+        createPosition(world);
+
+    world.setScene(
+        assigned,
+        scene
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .onlyScene(scene)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OnlySceneReflectsSceneChangesAfterQueryConstruction
+)
+{
+    ECS::World world;
+
+    const auto firstScene =
+        world.scenes().create();
+
+    const auto secondScene =
+        world.scenes().create();
+
+    const auto entity =
+        createPosition(world);
+
+    world.setScene(
+        entity,
+        firstScene
+    );
+
+    auto query =
+        world.query<Position>()
+            .onlyScene(secondScene)
+            .build();
+
+    std::size_t before = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++before;
+    }
+
+    EXPECT_EQ(
+        before,
+        0
+    );
+
+    world.setScene(
+        entity,
+        secondScene
+    );
+
+    std::size_t after = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++after;
+    }
+
+    EXPECT_EQ(
+        after,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    WithParentMatchesChildren
+)
+{
+    ECS::World world;
+
+    const auto parent =
+        createPosition(world);
+
+    const auto child =
+        createPosition(world);
+
+    const auto unrelated =
+        createPosition(world);
+
+    world.setParent(
+        child,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .withParent()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+
+    EXPECT_TRUE(
+        world.parent(child).has_value()
+    );
+
+    EXPECT_FALSE(
+        world.parent(parent).has_value()
+    );
+
+    EXPECT_FALSE(
+        world.parent(unrelated).has_value()
+    );
+}
+
+
+TEST(
+    QueryTest,
+    WithoutParentMatchesRootEntities
+)
+{
+    ECS::World world;
+
+    const auto parent =
+        createPosition(world);
+
+    const auto child =
+        createPosition(world);
+
+    const auto unrelated =
+        createPosition(world);
+
+    world.setParent(
+        child,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .withoutParent()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        2
+    );
+
+    EXPECT_TRUE(
+        world.parent(parent) == std::nullopt
+    );
+
+    EXPECT_TRUE(
+        world.parent(unrelated) == std::nullopt
+    );
+}
+
+
+TEST(
+    QueryTest,
+    WithChildrenMatchesParents
+)
+{
+    ECS::World world;
+
+    const auto parent =
+        createPosition(world);
+
+    const auto child =
+        createPosition(world);
+
+    const auto unrelated =
+        createPosition(world);
+
+    world.setParent(
+        child,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .withChildren()
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+
+    EXPECT_TRUE(
+        world.hasChildren(parent)
+    );
+
+    EXPECT_FALSE(
+        world.hasChildren(child)
+    );
+
+    EXPECT_FALSE(
+        world.hasChildren(unrelated)
+    );
+}
+
+
+TEST(
+    QueryTest,
+    OnlyChildOfMatchesOnlyChildrenOfRequestedParent
+)
+{
+    ECS::World world;
+
+    const auto firstParent =
+        createPosition(world);
+
+    const auto secondParent =
+        createPosition(world);
+
+    const auto firstChild =
+        createPosition(world);
+
+    const auto secondChild =
+        createPosition(world);
+
+    const auto unrelated =
+        createPosition(world);
+
+    world.setParent(
+        firstChild,
+        firstParent
+    );
+
+    world.setParent(
+        secondChild,
+        secondParent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .onlyChildOf(firstParent)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+
+    EXPECT_TRUE(
+        world.parent(firstChild) == firstParent
+    );
+
+    EXPECT_TRUE(
+        world.parent(secondChild) == secondParent
+    );
+
+    EXPECT_FALSE(
+        world.parent(unrelated).has_value()
+    );
+}
+
+
+TEST(
+    QueryTest,
+    RelationshipQueriesReflectRelationshipChanges
+)
+{
+    ECS::World world;
+
+    const auto parent =
+        createPosition(world);
+
+    const auto child =
+        createPosition(world);
+
+    auto query =
+        world.query<Position>()
+            .withParent()
+            .build();
+
+    std::size_t before = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++before;
+    }
+
+    EXPECT_EQ(
+        before,
+        0
+    );
+
+    world.setParent(
+        child,
+        parent
+    );
+
+    std::size_t afterAttach = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++afterAttach;
+    }
+
+    EXPECT_EQ(
+        afterAttach,
+        1
+    );
+
+    world.detach(child);
+
+    std::size_t afterDetach = 0;
+
+    for (
+        const auto [position] :
+        query
+    )
+    {
+        static_cast<void>(position);
+
+        ++afterDetach;
+    }
+
+    EXPECT_EQ(
+        afterDetach,
+        0
+    );
+}
+
+
+TEST(
+    QueryTest,
+    RelationshipFiltersCanBeCombinedWithLayerFilters
+)
+{
+    ECS::World world;
+
+    const auto gameplay =
+        world.layers().create(
+            "Gameplay"
+        );
+
+    const auto ui =
+        world.layers().create(
+            "UI"
+        );
+
+    const auto parent =
+        createPosition(world);
+
+    const auto gameplayChild =
+        createPosition(world);
+
+    const auto uiChild =
+        createPosition(world);
+
+    world.setLayer(
+        gameplayChild,
+        gameplay
+    );
+
+    world.setLayer(
+        uiChild,
+        ui
+    );
+
+    world.setParent(
+        gameplayChild,
+        parent
+    );
+
+    world.setParent(
+        uiChild,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .withParent()
+            .onlyLayer(gameplay)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    RelationshipFiltersCanBeCombinedWithSceneFilters
+)
+{
+    ECS::World world;
+
+    const auto firstScene =
+        world.scenes().create();
+
+    const auto secondScene =
+        world.scenes().create();
+
+    const auto parent =
+        createPosition(world);
+
+    const auto firstChild =
+        createPosition(world);
+
+    const auto secondChild =
+        createPosition(world);
+
+    world.setScene(
+        firstChild,
+        firstScene
+    );
+
+    world.setScene(
+        secondChild,
+        secondScene
+    );
+
+    world.setParent(
+        firstChild,
+        parent
+    );
+
+    world.setParent(
+        secondChild,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position] :
+        world.query<Position>()
+            .withParent()
+            .onlyScene(firstScene)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+}
+
+
+TEST(
+    QueryTest,
+    AllFiltersCanBeCombined
+)
+{
+    ECS::World world;
+
+    const auto gameplay =
+        world.layers().create(
+            "Gameplay"
+        );
+
+    const auto ui =
+        world.layers().create(
+            "UI"
+        );
+
+    const auto scene =
+        world.scenes().create();
+
+    const auto parent =
+        createPosition(world);
+
+    const auto matching =
+        createPosition(world);
+
+    const auto wrongLayer =
+        createPosition(world);
+
+    const auto wrongScene =
+        createPosition(world);
+
+    const auto noParent =
+        createPosition(world);
+
+    world.setLayer(
+        matching,
+        gameplay
+    );
+
+    world.setLayer(
+        wrongLayer,
+        ui
+    );
+
+    world.setLayer(
+        wrongScene,
+        gameplay
+    );
+
+    world.setLayer(
+        noParent,
+        gameplay
+    );
+
+    world.setScene(
+        matching,
+        scene
+    );
+
+    world.setScene(
+        wrongLayer,
+        scene
+    );
+
+    world.setScene(
+        wrongScene,
+        world.scenes().create()
+    );
+
+    world.setScene(
+        noParent,
+        scene
+    );
+
+    world.setParent(
+        matching,
+        parent
+    );
+
+    world.setParent(
+        wrongLayer,
+        parent
+    );
+
+    world.setParent(
+        wrongScene,
+        parent
+    );
+
+    std::size_t count = 0;
+
+    for (
+        const auto [position, health] :
+        world.query<Position>()
+            .optional<Health>()
+            .withParent()
+            .onlyLayer(gameplay)
+            .onlyScene(scene)
+            .build()
+    )
+    {
+        static_cast<void>(position);
+
+        ++count;
+
+        EXPECT_EQ(
+            health,
+            nullptr
+        );
+    }
+
+    EXPECT_EQ(
+        count,
+        1
+    );
+
+    EXPECT_FALSE(
+        world.parent(noParent).has_value()
     );
 }
 

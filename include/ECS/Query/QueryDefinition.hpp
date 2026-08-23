@@ -32,6 +32,8 @@ struct QueryDefinition
 
     ComponentMask excluded;
 
+    ComponentMask optional;
+
     std::optional<LayerID> layer;
 
     std::optional<SceneHandle> scene;
@@ -77,6 +79,12 @@ struct hash<ECS::QueryDefinition>
             );
 
 
+        const auto optional =
+            std::hash<ECS::ComponentMask>{}(
+                definition.optional
+            );
+
+
         auto result =
             required
             ^ (
@@ -85,6 +93,13 @@ struct hash<ECS::QueryDefinition>
                 + (required << 6)
                 + (required >> 2)
             );
+
+
+        result ^=
+            optional
+            + 0x9e3779b9
+            + (result << 6)
+            + (result >> 2);
 
 
         if (definition.layer.has_value())

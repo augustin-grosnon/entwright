@@ -4,18 +4,31 @@
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryIterator.hpp"
 
+#include <tuple>
+
 
 namespace ECS
 {
 
 
-class World;
+template<typename RequiredTuple, typename OptionalTuple>
+class Query;
 
 
-template<typename... Components>
-class Query
+template<typename... Required, typename... Optional>
+class Query<
+    std::tuple<Required...>,
+    std::tuple<Optional...>
+>
 {
 public:
+
+    using Iterator =
+        QueryIterator<
+            std::tuple<Required...>,
+            std::tuple<Optional...>
+        >;
+
 
     Query(
         QueryAccess& access,
@@ -30,12 +43,28 @@ public:
 
     [[nodiscard]]
     auto begin()
-        -> class QueryIterator<Components...>;
+        -> Iterator
+    {
+        return Iterator(
+            access_,
+            context_,
+            0
+        );
+    }
 
 
     [[nodiscard]]
     auto end()
-        -> class QueryIterator<Components...>;
+        -> Iterator
+    {
+        return Iterator(
+            access_,
+            context_,
+            context_.storage != nullptr
+                ? context_.storage->size()
+                : 0
+        );
+    }
 
 
 private:
@@ -44,32 +73,6 @@ private:
 
     QueryContext context_;
 };
-
-
-template<typename... Components>
-auto Query<Components...>::begin()
-    -> QueryIterator<Components...>
-{
-    return QueryIterator<Components...>(
-        access_,
-        context_,
-        0
-    );
-}
-
-
-template<typename... Components>
-auto Query<Components...>::end()
-    -> QueryIterator<Components...>
-{
-    return QueryIterator<Components...>(
-        access_,
-        context_,
-        (context_.storage != nullptr)
-            ? context_.storage->size()
-            : 0
-    );
-}
 
 
 }

@@ -11,13 +11,15 @@ if (NOT GTest_FOUND)
         URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
     )
 
-    set(
-        gtest_force_shared_crt
-        ON
-        CACHE BOOL
-        ""
-        FORCE
-    )
+    if (MSVC)
+        set(
+            gtest_force_shared_crt
+            ON
+            CACHE BOOL
+            ""
+            FORCE
+        )
+    endif()
 
     FetchContent_MakeAvailable(
         googletest
@@ -87,13 +89,23 @@ ecs_add_test(
 )
 
 ecs_add_test(
-    ComponentMaskTest
+    ECSComponentMaskTest
     ECS/Core/ComponentMaskTest.cpp
 )
 
 ecs_add_test(
     ECSQueryTest
     ECS/Query/QueryTest.cpp
+)
+
+ecs_add_test(
+    ECSQueryCacheTest
+    ECS/Query/QueryCacheTest.cpp
+)
+
+ecs_add_test(
+    ECSQueryPlanTest
+    ECS/Query/QueryPlanTest.cpp
 )
 
 ecs_add_test(

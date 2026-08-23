@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ECS/Core/ComponentMask.hpp"
+#include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Query/Query.hpp"
@@ -10,15 +11,24 @@
 #include "ECS/Query/QueryExecutor.hpp"
 #include "ECS/Scene/Layer.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
+
 #include <optional>
+#include <tuple>
 
 
 namespace ECS
 {
 
 
-template<typename... Components>
-class QueryBuilder
+template<typename RequiredTuple, typename OptionalTuple>
+class QueryBuilder;
+
+
+template<typename... Required, typename... Optional>
+class QueryBuilder<
+    std::tuple<Required...>,
+    std::tuple<Optional...>
+>
 {
 public:
 
@@ -34,7 +44,7 @@ public:
     {
         (
             required_.set(
-                TypeRegistry::id<Components>()
+                TypeRegistry::id<Required>()
             ),
             ...
         );
@@ -54,6 +64,37 @@ public:
 
 
         return *this;
+    }
+
+
+    template<typename Component>
+    [[nodiscard]]
+    auto optional()
+        -> QueryBuilder<
+            std::tuple<Required...>,
+            std::tuple<Optional..., Component>
+        >
+    {
+        using Builder =
+            QueryBuilder<
+                std::tuple<Required...>,
+                std::tuple<Optional..., Component>
+            >;
+
+
+        return Builder(
+            access_,
+            cache_,
+            executor_,
+            required_,
+            excluded_,
+            optional_,
+            layer_,
+            scene_,
+            relationship_,
+            parent_,
+            TypeRegistry::id<Component>()
+        );
     }
 
 
@@ -128,13 +169,17 @@ public:
 
     [[nodiscard]]
     auto build()
-        -> Query<Components...>
+        -> Query<
+            std::tuple<Required...>,
+            std::tuple<Optional...>
+        >
     {
         const auto& plan =
             cache_.get(
                 QueryDefinition{
                     .required = required_,
                     .excluded = excluded_,
+                    .optional = optional_,
                     .layer = layer_,
                     .scene = scene_,
                     .relationship = relationship_,
@@ -143,7 +188,10 @@ public:
             );
 
 
-        return Query<Components...>(
+        return Query<
+            std::tuple<Required...>,
+            std::tuple<Optional...>
+        >(
             access_,
             executor_.execute(plan)
         );
@@ -151,6 +199,40 @@ public:
 
 
 private:
+
+    template<typename RequiredTuple, typename OptionalTuple>
+    friend class QueryBuilder;
+
+    QueryBuilder(
+        QueryAccess& access,
+        QueryCache& cache,
+        QueryExecutor& executor,
+        ComponentMask required,
+        ComponentMask excluded,
+        ComponentMask optional,
+        std::optional<LayerID> layer,
+        std::optional<SceneHandle> scene,
+        QueryRelationshipFilter relationship,
+        std::optional<Entity> parent,
+        TypeID optionalType
+    )
+        :
+        access_(access),
+        cache_(cache),
+        executor_(executor),
+        required_(required),
+        excluded_(excluded),
+        optional_(optional),
+        layer_(layer),
+        scene_(scene),
+        relationship_(relationship),
+        parent_(parent)
+    {
+        optional_.set(
+            optionalType
+        );
+    }
+
 
     QueryAccess& access_;
 
@@ -162,6 +244,8 @@ private:
     ComponentMask required_;
 
     ComponentMask excluded_;
+
+    ComponentMask optional_;
 
     std::optional<LayerID> layer_;
 

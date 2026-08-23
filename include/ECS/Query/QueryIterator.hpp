@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ECS/Core/TypeRegistry.hpp"
+#include "ECS/Entity/Entity.hpp"
 #include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryContext.hpp"
 
@@ -11,14 +13,22 @@ namespace ECS
 {
 
 
-template<typename... Components>
-class QueryIterator
+template<typename RequiredTuple, typename OptionalTuple>
+class QueryIterator;
+
+
+template<typename... Required, typename... Optional>
+class QueryIterator<
+    std::tuple<Required...>,
+    std::tuple<Optional...>
+>
 {
 public:
 
     using Value =
         std::tuple<
-            Components&...
+            Required&...,
+            Optional*...
         >;
 
 
@@ -56,7 +66,8 @@ public:
 
 
         return {
-            access_.get<Components>(entity)...
+            access_.get<Required>(entity)...,
+            getOptional<Optional>(entity)...
         };
     }
 
@@ -69,11 +80,35 @@ public:
         return
             index_ == other.index_
             &&
-            context_.storage == other.context_.storage;
+            context_.storage == other.context_.storage
+            &&
+            context_.plan == other.context_.plan;
     }
 
 
 private:
+
+    template<typename Component>
+    [[nodiscard]]
+    auto getOptional(
+        Entity entity
+    ) -> Component*
+    {
+        if (
+            !access_.signature(entity).test(
+                TypeRegistry::id<Component>()
+            )
+        )
+        {
+            return nullptr;
+        }
+
+
+        return &access_.get<Component>(
+            entity
+        );
+    }
+
 
     auto skipInvalid()
         -> void

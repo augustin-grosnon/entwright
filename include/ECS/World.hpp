@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <optional>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -117,9 +118,15 @@ public:
     template<typename... Components>
     [[nodiscard]]
     auto query()
-        -> QueryBuilder<Components...>
+        -> QueryBuilder<
+            std::tuple<Components...>,
+            std::tuple<>
+        >
     {
-        return QueryBuilder<Components...>(
+        return QueryBuilder<
+            std::tuple<Components...>,
+            std::tuple<>
+        >(
             *this,
             queries_,
             queryExecutor_

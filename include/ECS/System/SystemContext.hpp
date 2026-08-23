@@ -12,6 +12,7 @@
 #include "ECS/Resource/ResourceRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
 #include "ECS/World.hpp"
+#include <tuple>
 
 
 namespace ECS
@@ -50,10 +51,16 @@ public:
 
     template<typename... Components>
     [[nodiscard]]
-    auto query()
-        -> QueryBuilder<Components...>
+    auto query() // TODO: use world's query to avoid duplicating logic
+        -> QueryBuilder<
+            std::tuple<Components...>,
+            std::tuple<>
+        >
     {
-        return QueryBuilder<Components...>(
+        return QueryBuilder<
+            std::tuple<Components...>,
+            std::tuple<>
+        >(
             access_,
             queries_,
             executor_
