@@ -85,3 +85,13 @@ if (ECS_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()
+
+option(
+    ECS_BUILD_SAMPLES
+    "Build samples"
+    OFF
+)
+
+if (ECS_BUILD_SAMPLES)
+    add_subdirectory(samples)
+endif()

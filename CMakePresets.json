@@ -18,6 +18,16 @@
                 "CMAKE_BUILD_TYPE": "Debug",
                 "ECS_BUILD_TESTS": "ON"
             }
+        },
+        {
+            "name": "samples",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/samples",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ECS_BUILD_TESTS": "OFF",
+                "ECS_BUILD_SAMPLES": "ON"
+            }
         }
     ],
     "buildPresets": [
@@ -28,6 +38,10 @@
         {
             "name": "testing",
             "configurePreset": "testing"
+        },
+        {
+            "name": "samples",
+            "configurePreset": "samples"
         }
     ],
     "testPresets": [
