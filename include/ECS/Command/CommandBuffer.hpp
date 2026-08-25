@@ -1,12 +1,13 @@
 #pragma once
 
-#include "ECS/Command/Command.hpp"
 #include "ECS/Component/Component.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Scene/Layer.hpp"
+#include "ECS/Scene/SceneHandle.hpp"
 #include "ECS/World/World.hpp"
 
 #include <cstddef>
-#include <memory>
+#include <functional>
 #include <utility>
 #include <vector>
 
@@ -46,13 +47,19 @@ public:
         Component component
     ) -> void
     {
-        commands_.push_back(
-            std::make_unique<
-                AddCommand<Component>
-            >(
+        commands_.emplace_back(
+            [
                 entity,
-                std::move(component)
-            )
+                component = std::move(component)
+            ](
+                World& world
+            ) mutable -> auto
+            {
+                world.add<Component>(
+                    entity,
+                    std::move(component)
+                );
+            }
         );
     }
 
@@ -63,13 +70,19 @@ public:
         Component component
     ) -> void
     {
-        commands_.push_back(
-            std::make_unique<
-                ReplaceCommand<Component>
-            >(
+        commands_.emplace_back(
+            [
                 entity,
-                std::move(component)
-            )
+                component = std::move(component)
+            ](
+                World& world
+            ) mutable -> auto
+            {
+                world.replace<Component>(
+                    entity,
+                    std::move(component)
+                );
+            }
         );
     }
 
@@ -79,12 +92,17 @@ public:
         Entity entity
     ) -> void
     {
-        commands_.push_back(
-            std::make_unique<
-                RemoveCommand<Component>
-            >(
+        commands_.emplace_back(
+            [
                 entity
-            )
+            ](
+                World& world
+            ) -> auto
+            {
+                world.remove<Component>(
+                    entity
+                );
+            }
         );
     }
 
@@ -93,12 +111,121 @@ public:
         Entity entity
     ) -> void
     {
-        commands_.push_back(
-            std::make_unique<
-                DestroyCommand
-            >(
+        commands_.emplace_back(
+            [
                 entity
-            )
+            ](
+                World& world
+            ) -> void
+            {
+                world.destroy(
+                    entity
+                );
+            }
+        );
+    }
+
+
+    auto setParent(
+        Entity child,
+        Entity parent
+    ) -> void
+    {
+        commands_.emplace_back(
+            [
+                child,
+                parent
+            ](
+                World& world
+            ) -> void
+            {
+                world.setParent(
+                    child,
+                    parent
+                );
+            }
+        );
+    }
+
+
+    auto detach(
+        Entity child
+    ) -> void
+    {
+        commands_.emplace_back(
+            [
+                child
+            ](
+                World& world
+            ) -> void
+            {
+                world.detach(
+                    child
+                );
+            }
+        );
+    }
+
+
+    auto setScene(
+        Entity entity,
+        SceneHandle scene
+    ) -> void
+    {
+        commands_.emplace_back(
+            [
+                entity,
+                scene
+            ](
+                World& world
+            ) -> void
+            {
+                world.setScene(
+                    entity,
+                    scene
+                );
+            }
+        );
+    }
+
+
+    auto removeFromScene(
+        Entity entity
+    ) -> void
+    {
+        commands_.emplace_back(
+            [
+                entity
+            ](
+                World& world
+            ) -> void
+            {
+                world.removeFromScene(
+                    entity
+                );
+            }
+        );
+    }
+
+
+    auto setLayer(
+        Entity entity,
+        LayerID layer
+    ) -> void
+    {
+        commands_.emplace_back(
+            [
+                entity,
+                layer
+            ](
+                World& world
+            ) -> void
+            {
+                world.setLayer(
+                    entity,
+                    layer
+                );
+            }
         );
     }
 
@@ -122,54 +249,11 @@ public:
 private:
 
     std::vector<
-        std::unique_ptr<Command>
+        std::move_only_function<
+            void(World&)
+        >
     > commands_;
 };
-
-
-template<Component Component>
-auto AddCommand<Component>::execute(
-    World& world
-) -> void
-{
-    world.add<Component>(
-        entity_,
-        std::move(component_)
-    );
-}
-
-
-template<Component Component>
-auto ReplaceCommand<Component>::execute(
-    World& world
-) -> void
-{
-    world.replace<Component>(
-        entity_,
-        std::move(component_)
-    );
-}
-
-
-template<Component Component>
-auto RemoveCommand<Component>::execute(
-    World& world
-) -> void
-{
-    world.remove<Component>(
-        entity_
-    );
-}
-
-
-inline auto DestroyCommand::execute(
-    World& world
-) -> void
-{
-    world.destroy(
-        entity_
-    );
-}
 
 
 }

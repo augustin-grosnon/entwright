@@ -114,6 +114,21 @@ ecs_add_test(
 )
 
 ecs_add_test(
+    ECSCommandLayerTest
+    ECS/Command/CommandLayerTest.cpp
+)
+
+ecs_add_test(
+    ECSCommandRelationshipTest
+    ECS/Command/CommandRelationshipTest.cpp
+)
+
+ecs_add_test(
+    ECSCommandSceneTest
+    ECS/Command/CommandSceneTest.cpp
+)
+
+ecs_add_test(
     ECSSchedulerTest
     ECS/System/SchedulerTest.cpp
 )

@@ -203,6 +203,170 @@ TEST(
 
 TEST(
     ECSCommandTest,
+    ReplaceIsDeferredUntilCommit
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        world.create();
+
+
+    world.add(
+        entity,
+        Position{
+            .x = 1.0F,
+            .y = 2.0F
+        }
+    );
+
+
+    world.commands().replace(
+        entity,
+        Position{
+            .x = 10.0F,
+            .y = 20.0F
+        }
+    );
+
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).x,
+        1.0F
+    );
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).y,
+        2.0F
+    );
+
+
+    world.commit();
+
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).x,
+        10.0F
+    );
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).y,
+        20.0F
+    );
+
+    EXPECT_TRUE(
+        world.commands().empty()
+    );
+}
+
+
+TEST(
+    ECSCommandTest,
+    AddReplaceExecutesInOrder
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        world.create();
+
+
+    world.commands().add(
+        entity,
+        Position{
+            .x = 1.0F,
+            .y = 2.0F
+        }
+    );
+
+    world.commands().replace(
+        entity,
+        Position{
+            .x = 10.0F,
+            .y = 20.0F
+        }
+    );
+
+
+    world.commit();
+
+
+    ASSERT_TRUE(
+        world.has<Position>(
+            entity
+        )
+    );
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).x,
+        10.0F
+    );
+
+    EXPECT_FLOAT_EQ(
+        world.get<Position>(
+            entity
+        ).y,
+        20.0F
+    );
+}
+
+
+TEST(
+    ECSCommandTest,
+    ReplaceRemoveExecutesInOrder
+)
+{
+    ECS::World world;
+
+    const auto entity =
+        world.create();
+
+
+    world.add(
+        entity,
+        Position{
+            .x = 1.0F,
+            .y = 2.0F
+        }
+    );
+
+
+    world.commands().replace(
+        entity,
+        Position{
+            .x = 10.0F,
+            .y = 20.0F
+        }
+    );
+
+    world.commands().remove<Position>(
+        entity
+    );
+
+
+    world.commit();
+
+
+    EXPECT_FALSE(
+        world.has<Position>(
+            entity
+        )
+    );
+}
+
+
+TEST(
+    ECSCommandTest,
     MultipleCommandsExecuteInOrder
 )
 {
@@ -369,7 +533,7 @@ TEST(
 
 TEST(
     ECSCommandTest,
-    DestroyBeforeAddExecutesInOrder
+    DestroyBeforeAddDoesNotAddComponent
 )
 {
     ECS::World world;
@@ -398,7 +562,7 @@ TEST(
 
 TEST(
     ECSCommandTest,
-    DestroyAfterAddExecutesInOrder
+    AddBeforeDestroyRemovesComponent
 )
 {
     ECS::World world;
