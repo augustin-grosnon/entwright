@@ -5,6 +5,8 @@
 #include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
 #include "ECS/Component/Component.hpp"
+#include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntityAccess.hpp"
 #include "ECS/Event/EventBus.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
@@ -30,7 +32,8 @@ class SystemContext
 public:
 
     SystemContext(
-        QueryAccess& access,
+        QueryAccess& queryAccess,
+        EntityAccess& entityAccess,
         QueryCache& queries,
         QueryExecutor& executor,
         CommandBuffer& commands,
@@ -40,7 +43,8 @@ public:
         float deltaTime
     )
         :
-        access_(access),
+        queryAccess_(queryAccess),
+        entityAccess_(entityAccess),
         queries_(queries),
         executor_(executor),
         commands_(commands),
@@ -49,6 +53,14 @@ public:
         assets_(assets),
         deltaTime_(deltaTime)
     {
+    }
+
+
+    [[nodiscard]]
+    auto createEntity()
+        -> Entity
+    {
+        return entityAccess_.create();
     }
 
 
@@ -67,7 +79,7 @@ public:
             std::tuple<First, Components...>,
             std::tuple<>
         >(
-            access_,
+            queryAccess_,
             queries_,
             executor_
         );
@@ -207,7 +219,9 @@ private:
     }
 
 
-    QueryAccess& access_;
+    QueryAccess& queryAccess_;
+
+    EntityAccess& entityAccess_;
 
     QueryCache& queries_;
 

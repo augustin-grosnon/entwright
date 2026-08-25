@@ -320,6 +320,7 @@ auto World::update(
 {
     SystemContext context(
         *this,
+        *this,
         queries_,
         queryExecutor_,
         *commands_,

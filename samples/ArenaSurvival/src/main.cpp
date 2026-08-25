@@ -1,12 +1,14 @@
-#include "ECS/System/SystemPhase.hpp"
 #include "ECS/System/Scheduler.hpp"
+#include "ECS/System/SystemPhase.hpp"
 #include "ECS/World/World.hpp"
 
 #include "Components/Player.hpp"
 #include "Components/Position.hpp"
 #include "Components/Velocity.hpp"
-#include "Systems/InputSystem.hpp"
+#include "Systems/EnemyMovementSystem.hpp"
+#include "Systems/EnemySpawnSystem.hpp"
 #include "Systems/MovementSystem.hpp"
+#include "Systems/PlayerInputSystem.hpp"
 #include "Systems/RenderSystem.hpp"
 
 #include <raylib.h>
@@ -51,9 +53,16 @@ auto main() -> int
 
 
     world.scheduler().add<
-        ArenaSurvival::InputSystem
+        ArenaSurvival::PlayerInputSystem
     >().at(
         ECS::SystemPhase::Input
+    );
+
+
+    world.scheduler().add<
+        ArenaSurvival::EnemyMovementSystem
+    >().at(
+        ECS::SystemPhase::Simulation
     );
 
 
@@ -61,6 +70,13 @@ auto main() -> int
         ArenaSurvival::MovementSystem
     >().at(
         ECS::SystemPhase::Simulation
+    );
+
+
+    world.scheduler().add<
+        ArenaSurvival::EnemySpawnSystem
+    >().at(
+        ECS::SystemPhase::Gameplay
     );
 
 

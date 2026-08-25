@@ -11,7 +11,7 @@ namespace ArenaSurvival
 {
 
 
-struct InputSystem
+struct PlayerInputSystem
 {
     auto operator()(
         ECS::SystemContext& context

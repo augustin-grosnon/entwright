@@ -79,6 +79,11 @@ ecs_add_test(
 )
 
 ecs_add_test(
+    ECSEntityAccessTest
+    ECS/Entity/EntityAccessTest.cpp
+)
+
+ecs_add_test(
     ECSComponentTest
     ECS/Component/ComponentTest.cpp
 )

@@ -5,6 +5,7 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntityAccess.hpp"
 #include "ECS/Entity/EntityLayers.hpp"
 #include "ECS/Entity/EntityManager.hpp"
 #include "ECS/Entity/EntitySignatures.hpp"
@@ -43,7 +44,8 @@ class SystemContext;
 
 
 class World final :
-    public QueryAccess
+    public QueryAccess,
+    public EntityAccess
 {
 public:
 
@@ -55,7 +57,7 @@ public:
 
     [[nodiscard]]
     auto create()
-        -> Entity;
+        -> Entity override;
 
 
     [[nodiscard]]
