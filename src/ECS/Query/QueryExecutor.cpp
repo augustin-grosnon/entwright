@@ -27,8 +27,6 @@ auto QueryExecutor::execute(
 
     const IStorage* selected = nullptr;
 
-    TypeID selectedType{};
-
 
     for (const auto& [type, storage] :
          storages_.storages())
@@ -48,8 +46,6 @@ auto QueryExecutor::execute(
         )
         {
             selected = storage.get();
-
-            selectedType = type;
         }
     }
 
