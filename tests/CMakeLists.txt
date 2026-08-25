@@ -129,6 +129,11 @@ ecs_add_test(
 )
 
 ecs_add_test(
+    ECSCommandWorldTest
+    ECS/Command/CommandWorldTest.cpp
+)
+
+ecs_add_test(
     ECSSchedulerTest
     ECS/System/SchedulerTest.cpp
 )
