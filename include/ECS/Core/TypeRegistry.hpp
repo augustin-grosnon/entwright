@@ -1,9 +1,10 @@
 #pragma once
 
+#include "ECS/Core/ComponentLimits.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeInfo.hpp"
 
-#include <atomic>
+#include <stdexcept>
 #include <typeinfo>
 
 
@@ -55,6 +56,14 @@ private:
     static auto create()
         -> TypeID
     {
+        if (nextID_ >= MaxTypes)
+        {
+            throw std::runtime_error(
+                "ECS component type limit exceeded"
+            );
+        }
+
+
         return TypeID{
             nextID_++
         };

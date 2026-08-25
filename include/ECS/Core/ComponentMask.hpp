@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Core/ComponentLimits.hpp"
 #include "ECS/Core/TypeID.hpp"
 
 #include <algorithm>
@@ -13,11 +14,7 @@
 namespace ECS
 {
 
-
-constexpr std::size_t MaxTypes = 256;
-
-
-class ComponentMask // ? should we rename this file to `ComponentMask.hpp`?
+class ComponentMask
 {
 public:
 

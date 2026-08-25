@@ -7,9 +7,11 @@
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Storage/IStorage.hpp"
 
+#include <array>
 #include <cassert>
 #include <cstddef>
 #include <limits>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -22,6 +24,21 @@ template<Component Component>
 class Storage final :
     public IStorage
 {
+private:
+
+    static constexpr std::size_t PageSize = 4096;
+
+    static constexpr std::size_t InvalidIndex =
+        std::numeric_limits<std::size_t>::max();
+
+
+    using SparsePage =
+        std::array<
+            std::size_t,
+            PageSize
+        >;
+
+
 public:
 
     auto add(
@@ -36,18 +53,16 @@ public:
         );
 
 
-        ensureSparseSize(entity);
-
-
-        sparse_[entity.id] =
-            static_cast<EntityID>(
-                entities_.size()
-            );
+        setSparse(
+            entity.id,
+            entities_.size()
+        );
 
 
         entities_.push_back(
             entity
         );
+
 
         components_.push_back(
             std::move(component)
@@ -65,9 +80,7 @@ public:
         );
 
 
-        components_[
-            sparse_[entity.id]
-        ] =
+        components_[indexOf(entity)] =
             std::move(component);
     }
 
@@ -91,7 +104,7 @@ public:
 
 
         const auto index =
-            sparse_[entity.id];
+            indexOf(entity);
 
 
         const auto last =
@@ -100,19 +113,24 @@ public:
 
         if (index != last)
         {
+            const auto movedEntity =
+                entities_.back();
+
+
             entities_[index] =
-                entities_[last];
+                movedEntity;
 
 
             components_[index] =
                 std::move(
-                    components_[last]
+                    components_.back()
                 );
 
 
-            sparse_[
-                entities_[index].id
-            ] = index;
+            setSparse(
+                movedEntity.id,
+                index
+            );
         }
 
 
@@ -121,8 +139,10 @@ public:
         components_.pop_back();
 
 
-        sparse_[entity.id] =
-            invalidIndex;
+        setSparse(
+            entity.id,
+            InvalidIndex
+        );
     }
 
 
@@ -132,23 +152,20 @@ public:
     ) const
         -> bool override
     {
-        if (entity.id >= sparse_.size())
-        {
-            return false;
-        }
-
-
         const auto index =
-            sparse_[entity.id];
+            sparseIndex(entity.id);
 
 
-        if (index == invalidIndex)
+        if (index == InvalidIndex)
         {
             return false;
         }
 
 
-        return entities_[index] == entity;
+        return
+            index < entities_.size()
+            &&
+            entities_[index] == entity;
     }
 
 
@@ -163,7 +180,7 @@ public:
 
 
         return components_[
-            sparse_[entity.id]
+            indexOf(entity)
         ];
     }
 
@@ -179,7 +196,7 @@ public:
 
 
         return components_[
-            sparse_[entity.id]
+            indexOf(entity)
         ];
     }
 
@@ -194,6 +211,7 @@ public:
             return nullptr;
         }
 
+
         return &get(entity);
     }
 
@@ -207,6 +225,7 @@ public:
         {
             return nullptr;
         }
+
 
         return &get(entity);
     }
@@ -230,25 +249,112 @@ public:
 
 private:
 
-    auto ensureSparseSize(
-        Entity entity
-    ) -> void
+    [[nodiscard]]
+    auto pageIndex(
+        EntityID id
+    ) const
+        -> std::size_t
     {
-        if (entity.id >= sparse_.size())
-        {
-            sparse_.resize(
-                entity.id + 1,
-                invalidIndex
-            );
-        }
+        return id / PageSize;
     }
 
 
-    static constexpr std::size_t invalidIndex =
-        std::numeric_limits<std::size_t>::max();
+    [[nodiscard]]
+    auto offset(
+        EntityID id
+    ) const
+        -> std::size_t
+    {
+        return id % PageSize;
+    }
 
 
-    std::vector<std::size_t> sparse_;
+    [[nodiscard]]
+    auto sparseIndex(
+        EntityID id
+    ) const
+        -> std::size_t
+    {
+        const auto page =
+            pageIndex(id);
+
+
+        if (page >= sparse_.size())
+        {
+            return InvalidIndex;
+        }
+
+
+        if (!sparse_[page])
+        {
+            return InvalidIndex;
+        }
+
+
+        return (*sparse_[page])[offset(id)];
+    }
+
+
+    auto setSparse(
+        EntityID id,
+        std::size_t index
+    ) -> void
+    {
+        const auto page =
+            pageIndex(id);
+
+
+        if (page >= sparse_.size())
+        {
+            sparse_.resize(
+                page + 1
+            );
+        }
+
+
+        if (!sparse_[page])
+        {
+            sparse_[page] =
+                std::make_unique<SparsePage>();
+
+
+            sparse_[page]->fill(
+                InvalidIndex
+            );
+        }
+
+
+        (*sparse_[page])[offset(id)] =
+            index;
+    }
+
+
+    [[nodiscard]]
+    auto indexOf(
+        Entity entity
+    ) const
+        -> std::size_t
+    {
+        const auto index =
+            sparseIndex(entity.id);
+
+
+        assert(
+            index != InvalidIndex
+            &&
+            index < entities_.size()
+            &&
+            entities_[index] == entity
+        );
+
+
+        return index;
+    }
+
+
+    std::vector<
+        std::unique_ptr<SparsePage>
+    > sparse_;
 
     std::vector<Entity> entities_;
 
