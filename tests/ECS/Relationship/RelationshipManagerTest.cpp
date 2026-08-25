@@ -340,4 +340,140 @@ TEST(
 }
 
 
+TEST(
+    RelationshipManagerTest,
+    SettingSameParentTwiceDoesNotDuplicateChild
+)
+{
+    ECS::RelationshipManager relationships;
+
+    const ECS::Entity parent{
+        .id = 1,
+        .generation = 0
+    };
+
+    const ECS::Entity child{
+        .id = 2,
+        .generation = 0
+    };
+
+    relationships.setParent(
+        child,
+        parent
+    );
+
+    relationships.setParent(
+        child,
+        parent
+    );
+
+    EXPECT_EQ(
+        relationships.parent(child),
+        parent
+    );
+
+    EXPECT_EQ(
+        relationships.children(parent).size(),
+        1
+    );
+
+    EXPECT_EQ(
+        relationships.children(parent).front(),
+        child
+    );
+}
+
+
+TEST(
+    RelationshipManagerTest,
+    RemovingUnknownEntityIsSafe
+)
+{
+    ECS::RelationshipManager relationships;
+
+    const ECS::Entity entity{
+        .id = 42,
+        .generation = 7
+    };
+
+    EXPECT_NO_THROW(
+        relationships.remove(entity)
+    );
+}
+
+
+TEST(
+    RelationshipManagerTest,
+    DetachingUnknownEntityIsSafe
+)
+{
+    ECS::RelationshipManager relationships;
+
+    const ECS::Entity entity{
+        .id = 42,
+        .generation = 7
+    };
+
+    EXPECT_NO_THROW(
+        relationships.detach(entity)
+    );
+}
+
+
+TEST(
+    RelationshipManagerTest,
+    RemovingChildPreservesOtherChildren
+)
+{
+    ECS::RelationshipManager relationships;
+
+    const ECS::Entity parent{
+        .id = 1,
+        .generation = 0
+    };
+
+    const ECS::Entity firstChild{
+        .id = 2,
+        .generation = 0
+    };
+
+    const ECS::Entity secondChild{
+        .id = 3,
+        .generation = 0
+    };
+
+    relationships.setParent(
+        firstChild,
+        parent
+    );
+
+    relationships.setParent(
+        secondChild,
+        parent
+    );
+
+    relationships.remove(
+        firstChild
+    );
+
+    EXPECT_FALSE(
+        relationships.hasParent(firstChild)
+    );
+
+    EXPECT_TRUE(
+        relationships.hasParent(secondChild)
+    );
+
+    EXPECT_EQ(
+        relationships.children(parent).size(),
+        1
+    );
+
+    EXPECT_EQ(
+        relationships.children(parent).front(),
+        secondChild
+    );
+}
+
+
 }
