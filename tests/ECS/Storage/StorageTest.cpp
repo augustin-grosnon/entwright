@@ -150,7 +150,7 @@ TEST(
 
 TEST(
     StorageTest,
-    AddingDuplicateEntityDoesNothing
+    AddingDuplicateEntityFails
 )
 {
     ECS::Storage<Position> storage;
@@ -166,25 +166,15 @@ TEST(
         }
     );
 
-    storage.add(
-        entity,
-        Position{
-            .x = 10.0F,
-            .y = 20.0F
-        }
-    );
-
-    ASSERT_EQ(
-        storage.size(),
-        1
-    );
-
-    EXPECT_EQ(
-        storage.get(entity),
-        (Position{
-            .x = 1.0F,
-            .y = 2.0F
-        })
+    EXPECT_DEATH(
+        storage.add(
+            entity,
+            Position{
+                .x = 10.0F,
+                .y = 20.0F
+            }
+        ),
+        "Entity already has this component"
     );
 }
 

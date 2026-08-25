@@ -1,4 +1,5 @@
 #include "ECS/Storage/StorageRegistry.hpp"
+
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
 
@@ -11,10 +12,18 @@ auto StorageRegistry::removeEntity(
     Entity entity
 ) -> void
 {
-    for (auto& [type, storage] : storages_)
+    for (auto& [type, storage] :
+         storages_)
     {
-        storage->remove(entity);
+        storage->remove(
+            entity
+        );
     }
+
+
+    signatures_.remove(
+        entity
+    );
 }
 
 
@@ -32,7 +41,9 @@ auto StorageRegistry::getRaw(
     -> void*
 {
     const auto iterator =
-        storages_.find(type);
+        storages_.find(
+            type
+        );
 
 
     if (iterator == storages_.end())
@@ -41,7 +52,9 @@ auto StorageRegistry::getRaw(
     }
 
 
-    return iterator->second->getRaw(entity);
+    return iterator->second->getRaw(
+        entity
+    );
 }
 
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -39,14 +40,14 @@ public:
     }
 
 
-    template<typename T>
+    template<Component Component>
     auto add(
         Entity entity,
-        T component
+        Component component
     ) -> void
     {
         auto& storage =
-            getOrCreateStorage<T>();
+            getOrCreateStorage<Component>();
 
 
         storage.add(
@@ -57,18 +58,24 @@ public:
 
         signatures_.add(
             entity,
-            TypeRegistry::id<T>()
+            TypeRegistry::id<Component>()
         );
     }
 
 
-    template<typename T>
-    auto remove(
-        Entity entity
+    template<Component Component>
+    auto replace(
+        Entity entity,
+        Component component
     ) -> void
     {
         auto* storage =
-            findStorage<T>();
+            findStorage<Component>();
+
+
+        assert(
+            storage != nullptr
+        );
 
 
         if (storage == nullptr)
@@ -83,24 +90,54 @@ public:
         }
 
 
-        storage->remove(entity);
-
-
-        signatures_.remove(
+        storage->replace(
             entity,
-            TypeRegistry::id<T>()
+            std::move(component)
         );
     }
 
 
-    template<typename T>
+    template<Component Component>
+    auto remove(
+        Entity entity
+    ) -> void
+    {
+        auto* storage =
+            findStorage<Component>();
+
+
+        if (storage == nullptr)
+        {
+            return;
+        }
+
+
+        if (!storage->contains(entity))
+        {
+            return;
+        }
+
+
+        storage->remove(
+            entity
+        );
+
+
+        signatures_.remove(
+            entity,
+            TypeRegistry::id<Component>()
+        );
+    }
+
+
+    template<Component Component>
     [[nodiscard]]
     auto has(
         Entity entity
     ) const -> bool
     {
         const auto* storage =
-            findStorage<T>();
+            findStorage<Component>();
 
 
         if (storage == nullptr)
@@ -113,14 +150,14 @@ public:
     }
 
 
-    template<typename T>
+    template<Component Component>
     [[nodiscard]]
     auto get(
         Entity entity
-    ) -> T&
+    ) -> Component&
     {
         auto* storage =
-            findStorage<T>();
+            findStorage<Component>();
 
 
         assert(
@@ -152,14 +189,14 @@ public:
 
 private:
 
-    template<typename T>
+    template<Component Component>
     [[nodiscard]]
     auto findStorage()
-        -> Storage<T>*
+        -> Storage<Component>*
     {
         const auto iterator =
             storages_.find(
-                TypeRegistry::id<T>()
+                TypeRegistry::id<Component>()
             );
 
 
@@ -170,21 +207,21 @@ private:
 
 
         return static_cast<
-            Storage<T>*
+            Storage<Component>*
         >(
             iterator->second.get()
         );
     }
 
 
-    template<typename T>
+    template<Component Component>
     [[nodiscard]]
     auto findStorage() const
-        -> const Storage<T>*
+        -> const Storage<Component>*
     {
         const auto iterator =
             storages_.find(
-                TypeRegistry::id<T>()
+                TypeRegistry::id<Component>()
             );
 
 
@@ -195,18 +232,18 @@ private:
 
 
         return static_cast<
-            const Storage<T>*
+            const Storage<Component>*
         >(
             iterator->second.get()
         );
     }
 
 
-    template<typename T>
+    template<Component Component>
     auto getOrCreateStorage()
-        -> Storage<T>&
+        -> Storage<Component>&
     {
-        if (auto* storage = findStorage<T>())
+        if (auto* storage = findStorage<Component>())
         {
             return *storage;
         }
@@ -214,7 +251,7 @@ private:
 
         auto storage =
             std::make_unique<
-                Storage<T>
+                Storage<Component>
             >();
 
 
@@ -223,7 +260,7 @@ private:
 
 
         storages_.emplace(
-            TypeRegistry::id<T>(),
+            TypeRegistry::id<Component>(),
             std::move(storage)
         );
 
@@ -235,10 +272,7 @@ private:
     EntitySignatures& signatures_;
 
 
-    std::unordered_map<
-        TypeID,
-        std::unique_ptr<IStorage>
-    > storages_;
+    StorageMap storages_;
 };
 
 

@@ -57,6 +57,36 @@ private:
 
 
 template<Component Component>
+class ReplaceCommand final :
+    public Command
+{
+public:
+
+    ReplaceCommand(
+        Entity entity,
+        Component component
+    )
+        :
+        entity_(entity),
+        component_(std::move(component))
+    {
+    }
+
+
+    auto execute(
+        World& world
+    ) -> void override;
+
+
+private:
+
+    Entity entity_;
+
+    Component component_;
+};
+
+
+template<Component Component>
 class RemoveCommand final :
     public Command
 {

@@ -58,6 +58,23 @@ public:
 
 
     template<Component Component>
+    auto replace(
+        Entity entity,
+        Component component
+    ) -> void
+    {
+        commands_.push_back(
+            std::make_unique<
+                ReplaceCommand<Component>
+            >(
+                entity,
+                std::move(component)
+            )
+        );
+    }
+
+
+    template<Component Component>
     auto remove(
         Entity entity
     ) -> void
@@ -116,6 +133,18 @@ auto AddCommand<Component>::execute(
 ) -> void
 {
     world.add<Component>(
+        entity_,
+        std::move(component_)
+    );
+}
+
+
+template<Component Component>
+auto ReplaceCommand<Component>::execute(
+    World& world
+) -> void
+{
+    world.replace<Component>(
         entity_,
         std::move(component_)
     );

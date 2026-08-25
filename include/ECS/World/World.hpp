@@ -23,6 +23,7 @@
 #include "ECS/Storage/StorageRegistry.hpp"
 #include "ECS/System/SystemPhase.hpp"
 
+#include <cassert>
 #include <memory>
 #include <optional>
 #include <tuple>
@@ -88,6 +89,25 @@ public:
 
 
     template<Component Component>
+    auto replace(
+        Entity entity,
+        Component component
+    ) -> void
+    {
+        if (!isValid(entity))
+        {
+            return;
+        }
+
+
+        storages_.replace(
+            entity,
+            std::move(component)
+        );
+    }
+
+
+    template<Component Component>
     auto remove(
         Entity entity
     ) -> void
@@ -110,6 +130,12 @@ public:
         Entity entity
     ) const -> bool
     {
+        if (!isValid(entity))
+        {
+            return false;
+        }
+
+
         return storages_.has<Component>(
             entity
         );
@@ -122,6 +148,11 @@ public:
         Entity entity
     ) -> Component&
     {
+        assert(
+            isValid(entity)
+        );
+
+
         return storages_.get<Component>(
             entity
         );
@@ -389,7 +420,6 @@ public:
 
 
 private:
-
 
     auto runPhase(
         SystemContext& context,

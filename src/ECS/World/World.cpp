@@ -1,4 +1,5 @@
 #include "ECS/World/World.hpp"
+
 #include "ECS/Command/CommandBuffer.hpp"
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
@@ -84,11 +85,6 @@ auto World::destroy(
     );
 
 
-    signatures_.remove(
-        entity
-    );
-
-
     entities_.destroy(
         entity
     );
@@ -111,6 +107,15 @@ auto World::signature(
     Entity entity
 ) const -> const ComponentMask&
 {
+    static const ComponentMask empty{};
+
+
+    if (!isValid(entity))
+    {
+        return empty;
+    }
+
+
     return signatures_.get(
         entity
     );
@@ -122,6 +127,12 @@ auto World::getComponent(
     TypeID type
 ) -> void*
 {
+    if (!isValid(entity))
+    {
+        return nullptr;
+    }
+
+
     return storages_.getRaw(
         type,
         entity

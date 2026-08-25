@@ -1,13 +1,15 @@
 #pragma once
 
-#include "ECS/Core/Types.hpp"
+#include "ECS/Component/Component.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
+#include "ECS/Core/Types.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Storage/IStorage.hpp"
 
 #include <cassert>
 #include <cstddef>
+#include <limits>
 #include <utility>
 #include <vector>
 
@@ -16,7 +18,7 @@ namespace ECS
 {
 
 
-template<typename T>
+template<Component Component>
 class Storage final :
     public IStorage
 {
@@ -24,13 +26,14 @@ public:
 
     auto add(
         Entity entity,
-        T component
+        Component component
     ) -> void
     {
-        if (contains(entity))
-        {
-            return;
-        }
+        assert(
+            !contains(entity)
+            &&
+            "Entity already has this component"
+        );
 
 
         ensureSparseSize(entity);
@@ -42,7 +45,9 @@ public:
             );
 
 
-        entities_.push_back(entity);
+        entities_.push_back(
+            entity
+        );
 
         components_.push_back(
             std::move(component)
@@ -50,11 +55,28 @@ public:
     }
 
 
+    auto replace(
+        Entity entity,
+        Component component
+    ) -> void
+    {
+        assert(
+            contains(entity)
+        );
+
+
+        components_[
+            sparse_[entity.id]
+        ] =
+            std::move(component);
+    }
+
+
     [[nodiscard]]
     auto type() const
         -> TypeID override
     {
-        return TypeRegistry::id<T>();
+        return TypeRegistry::id<Component>();
     }
 
 
@@ -133,9 +155,12 @@ public:
     [[nodiscard]]
     auto get(
         Entity entity
-    ) -> T&
+    ) -> Component&
     {
-        assert(contains(entity));
+        assert(
+            contains(entity)
+        );
+
 
         return components_[
             sparse_[entity.id]
@@ -146,9 +171,12 @@ public:
     [[nodiscard]]
     auto get(
         Entity entity
-    ) const -> const T&
+    ) const -> const Component&
     {
-        assert(contains(entity));
+        assert(
+            contains(entity)
+        );
+
 
         return components_[
             sparse_[entity.id]
@@ -161,6 +189,11 @@ public:
         Entity entity
     ) -> void* override
     {
+        if (!contains(entity))
+        {
+            return nullptr;
+        }
+
         return &get(entity);
     }
 
@@ -170,6 +203,11 @@ public:
         Entity entity
     ) const -> const void* override
     {
+        if (!contains(entity))
+        {
+            return nullptr;
+        }
+
         return &get(entity);
     }
 
@@ -206,15 +244,15 @@ private:
     }
 
 
-    static constexpr EntityID invalidIndex =
-        static_cast<EntityID>(-1);
+    static constexpr std::size_t invalidIndex =
+        std::numeric_limits<std::size_t>::max();
 
 
-    std::vector<EntityID> sparse_;
+    std::vector<std::size_t> sparse_;
 
     std::vector<Entity> entities_;
 
-    std::vector<T> components_;
+    std::vector<Component> components_;
 };
 
 
