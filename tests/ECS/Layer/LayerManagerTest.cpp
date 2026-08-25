@@ -67,59 +67,6 @@ TEST(
 }
 
 
-// TEST(
-//     LayerManagerTest,
-//     LayerNamesMustBeUnique
-// )
-// {
-//     ECS::LayerManager layers;
-
-//     const auto first =
-//         layers.create(
-//             "Gameplay"
-//         );
-
-//     const auto second =
-//         layers.create(
-//             "Gameplay"
-//         );
-
-//     EXPECT_NE(
-//         first,
-//         ECS::InvalidLayer
-//     );
-
-//     EXPECT_EQ(
-//         second,
-//         ECS::InvalidLayer
-//     );
-
-//     EXPECT_EQ(
-//         layers.size(),
-//         2
-//     );
-// }
-
-
-// TEST(
-//     LayerManagerTest,
-//     EmptyLayerNameIsRejected
-// )
-// {
-//     ECS::LayerManager layers;
-
-//     const auto layer =
-//         layers.create(
-//             ""
-//         );
-
-//     EXPECT_EQ(
-//         layer,
-//         ECS::InvalidLayer
-//     );
-// }
-
-
 TEST(
     LayerManagerTest,
     UnknownLayerNameReturnsInvalidLayer
@@ -211,6 +158,75 @@ TEST(
     EXPECT_EQ(
         world.layer(entity),
         ECS::DefaultLayer
+    );
+}
+
+
+TEST(
+    LayerManagerTest,
+    LayerNamesMustBeUnique
+)
+{
+    ECS::LayerManager layers;
+
+    const auto _ =
+        layers.create(
+            "Gameplay"
+        );
+
+    EXPECT_DEATH(
+        const auto _ =
+            layers.create(
+                "Gameplay"
+            ),
+        "Layer name is already registered"
+    );
+}
+
+
+TEST(
+    LayerManagerTest,
+    EmptyLayerNameIsRejected
+)
+{
+    ECS::LayerManager layers;
+
+    EXPECT_DEATH(
+        const auto _ =
+            layers.create(
+                ""
+            ),
+        "Layer name cannot be empty"
+    );
+}
+
+
+TEST(
+    LayerManagerTest,
+    InvalidWorldEntityCannotChangeLayer
+)
+{
+    ECS::World world;
+
+    const auto gameplay =
+        world.layers().create(
+            "Gameplay"
+        );
+
+    const auto entity =
+        world.create();
+
+    world.destroy(
+        entity
+    );
+
+    world.setLayer(
+        entity,
+        gameplay
+    );
+
+    EXPECT_FALSE(
+        world.isValid(entity)
     );
 }
 
