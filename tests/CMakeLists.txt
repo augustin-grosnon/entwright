@@ -164,8 +164,18 @@ ecs_add_test(
 )
 
 ecs_add_test(
+    ECSWorldRelationshipTest
+    ECS/Relationship/WorldRelationshipTest.cpp
+)
+
+ecs_add_test(
     ECSSceneManagerTest
     ECS/Scene/SceneManagerTest.cpp
+)
+
+ecs_add_test(
+    ECSWorldSceneTest
+    ECS/Scene/WorldSceneTest.cpp
 )
 
 ecs_add_test(
