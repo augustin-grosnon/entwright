@@ -268,4 +268,152 @@ TEST(
 }
 
 
+TEST(
+    SceneManagerTest,
+    RemovingUnknownEntityIsSafe
+)
+{
+    ECS::SceneManager scenes;
+
+    const ECS::Entity entity{
+        .id = 42,
+        .generation = 7
+    };
+
+    EXPECT_NO_THROW(
+        scenes.remove(entity)
+    );
+
+    EXPECT_FALSE(
+        scenes.scene(entity).has_value()
+    );
+}
+
+
+TEST(
+    SceneManagerTest,
+    InvalidSceneHandleCannotBeActivatedOrPaused
+)
+{
+    ECS::SceneManager scenes;
+
+    const auto scene =
+        scenes.create();
+
+    const ECS::SceneHandle invalid{
+        scene.index(),
+        scene.generation() + 1
+    };
+
+    scenes.pause(invalid);
+    scenes.activate(invalid);
+
+    EXPECT_TRUE(
+        scenes.get(scene).isActive()
+    );
+}
+
+
+TEST(
+    SceneManagerTest,
+    MovingEntityRemovesItFromPreviousScene
+)
+{
+    ECS::SceneManager scenes;
+
+    const auto first =
+        scenes.create();
+
+    const auto second =
+        scenes.create();
+
+    const ECS::Entity firstEntity{
+        .id = 1,
+        .generation = 0
+    };
+
+    const ECS::Entity secondEntity{
+        .id = 2,
+        .generation = 0
+    };
+
+    scenes.assign(
+        firstEntity,
+        first
+    );
+
+    scenes.assign(
+        secondEntity,
+        first
+    );
+
+    scenes.assign(
+        firstEntity,
+        second
+    );
+
+    EXPECT_EQ(
+        scenes.entities(first).size(),
+        1
+    );
+
+    EXPECT_EQ(
+        scenes.entities(first).front(),
+        secondEntity
+    );
+
+    EXPECT_EQ(
+        scenes.entities(second).size(),
+        1
+    );
+
+    EXPECT_EQ(
+        scenes.entities(second).front(),
+        firstEntity
+    );
+}
+
+
+TEST(
+    SceneManagerTest,
+    AssigningInvalidScenePreservesExistingAssignment
+)
+{
+    ECS::SceneManager scenes;
+
+    const auto scene =
+        scenes.create();
+
+    const ECS::Entity entity{
+        .id = 1,
+        .generation = 0
+    };
+
+    scenes.assign(
+        entity,
+        scene
+    );
+
+    scenes.assign(
+        entity,
+        ECS::SceneHandle{}
+    );
+
+    EXPECT_EQ(
+        scenes.scene(entity),
+        scene
+    );
+
+    EXPECT_EQ(
+        scenes.entities(scene).size(),
+        1
+    );
+
+    EXPECT_EQ(
+        scenes.entities(scene).front(),
+        entity
+    );
+}
+
+
 }
