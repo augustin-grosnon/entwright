@@ -29,17 +29,21 @@ auto RelationshipManager::setParent(
     }
 
 
-    assert(
-        !wouldCreateCycle(
+    const auto createsCycle =
+        wouldCreateCycle(
             child,
             parent
-        )
+        );
+
+
+    assert(
+        !createsCycle
         &&
         "Parent relationship would create a cycle"
     );
 
 
-    if (wouldCreateCycle(child, parent))
+    if (createsCycle)
     {
         return;
     }
@@ -49,6 +53,17 @@ auto RelationshipManager::setParent(
         relationships_.find(
             child
         );
+
+
+    if (
+        childIterator != relationships_.end()
+        &&
+        childIterator->second.parent ==
+            std::optional<Entity>{parent}
+    )
+    {
+        return;
+    }
 
 
     if (

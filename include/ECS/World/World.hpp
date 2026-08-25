@@ -340,6 +340,18 @@ public:
         SceneHandle scene
     ) -> void
     {
+        if (!isValid(entity))
+        {
+            return;
+        }
+
+
+        if (!scenes_.isValid(scene))
+        {
+            return;
+        }
+
+
         scenes_.assign(
             entity,
             scene
@@ -351,6 +363,12 @@ public:
         Entity entity
     ) -> void
     {
+        if (!isValid(entity))
+        {
+            return;
+        }
+
+
         scenes_.remove(
             entity
         );

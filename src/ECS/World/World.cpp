@@ -146,6 +146,12 @@ auto World::scene(
 ) const
     -> std::optional<SceneHandle>
 {
+    if (!isValid(entity))
+    {
+        return std::nullopt;
+    }
+
+
     return scenes_.scene(
         entity
     );
@@ -157,6 +163,12 @@ auto World::setLayer(
     LayerID layer
 ) -> void
 {
+    if (!isValid(entity))
+    {
+        return;
+    }
+
+
     if (!layers_.isValid(layer))
     {
         return;
@@ -176,6 +188,12 @@ auto World::layer(
 ) const
     -> LayerID
 {
+    if (!isValid(entity))
+    {
+        return DefaultLayer;
+    }
+
+
     return entityLayers_.get(
         entity
     );
@@ -203,6 +221,24 @@ auto World::setParent(
     Entity parent
 ) -> void
 {
+    if (!isValid(child))
+    {
+        return;
+    }
+
+
+    if (!isValid(parent))
+    {
+        return;
+    }
+
+
+    if (child == parent)
+    {
+        return;
+    }
+
+
     relationships_.setParent(
         child,
         parent
@@ -214,6 +250,12 @@ auto World::detach(
     Entity child
 ) -> void
 {
+    if (!isValid(child))
+    {
+        return;
+    }
+
+
     relationships_.detach(
         child
     );
