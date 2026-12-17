@@ -2,12 +2,10 @@ include(
     FetchContent
 )
 
-
 set(
     RAYLIB_VERSION
     6.0
 )
-
 
 find_package(
     raylib
@@ -15,12 +13,12 @@ find_package(
     QUIET
 )
 
-
 if (NOT raylib_FOUND)
     FetchContent_Declare(
         raylib
         DOWNLOAD_EXTRACT_TIMESTAMP OFF
         URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
+        SYSTEM
     )
 
     FetchContent_MakeAvailable(
@@ -28,18 +26,20 @@ if (NOT raylib_FOUND)
     )
 endif()
 
-
 add_executable(
     ArenaSurvival
 )
 
-
 target_sources(
     ArenaSurvival
     PRIVATE
+        src/Drawing.cpp
+        src/Game.cpp
+        src/HudSystem.cpp
+        src/Prefabs.cpp
+        src/RenderSystem.cpp
         src/main.cpp
 )
-
 
 target_include_directories(
     ArenaSurvival
@@ -47,13 +47,11 @@ target_include_directories(
         include
 )
 
-
 target_compile_features(
     ArenaSurvival
     PRIVATE
         cxx_std_23
 )
-
 
 target_link_libraries(
     ArenaSurvival
@@ -61,7 +59,6 @@ target_link_libraries(
         ECSGameEngine
         raylib
 )
-
 
 if (MSVC)
     target_compile_options(

@@ -1,14 +1,14 @@
 #ifndef COMPONENTS_VELOCITY_HPP
 #define COMPONENTS_VELOCITY_HPP
 
+#include <raylib.h>
+
 namespace ArenaSurvival
 {
 
 struct Velocity
 {
-    float x = 0.0F;
-
-    float y = 0.0F;
+    Vector2 value{};
 };
 
 } // namespace ArenaSurvival

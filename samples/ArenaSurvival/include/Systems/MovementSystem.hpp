@@ -1,9 +1,12 @@
 #ifndef SYSTEMS_MOVEMENTSYSTEM_HPP
 #define SYSTEMS_MOVEMENTSYSTEM_HPP
 
-#include "Components/Position.hpp"
+#include "Components/Pose.hpp"
 #include "Components/Velocity.hpp"
 #include "ECS/System/SystemContext.hpp"
+
+#include <cmath>
+#include <raymath.h>
 
 namespace ArenaSurvival
 {
@@ -14,15 +17,14 @@ struct MovementSystem
         ECS::SystemContext& context
     ) -> void
     {
-        const auto deltaTime = context.deltaTime();
-
-        auto query = context.query<Position, Velocity>().build();
-
-        for (auto [position, velocity] : query)
+        for (auto [pose, velocity] : context.query<Pose, Velocity>().build())
         {
-            position.x += velocity.x * deltaTime;
+            pose.position += velocity.value * context.deltaTime();
 
-            position.y += velocity.y * deltaTime;
+            if (Vector2LengthSqr(velocity.value) > 0.0F)
+            {
+                pose.angle = std::atan2(velocity.value.y, velocity.value.x);
+            }
         }
     }
 };

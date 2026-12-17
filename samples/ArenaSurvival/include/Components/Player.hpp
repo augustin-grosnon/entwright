@@ -6,6 +6,7 @@ namespace ArenaSurvival
 
 struct Player
 {
+    float speed = 240.0F;
 };
 
 } // namespace ArenaSurvival

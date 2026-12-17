@@ -6,6 +6,7 @@ namespace ArenaSurvival
 
 struct Enemy
 {
+    int coins = 1;
 };
 
 } // namespace ArenaSurvival
