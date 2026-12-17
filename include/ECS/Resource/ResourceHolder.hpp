@@ -19,11 +19,7 @@ public:
     explicit ResourceHolder(
         Args&&... args
     )
-        : value_(
-              std::forward<Args>(
-                  args
-              )... // TODO: allow this at other places (including at least components and systems)
-          )
+        : value_(std::forward<Args>(args)...)
     {
     }
 

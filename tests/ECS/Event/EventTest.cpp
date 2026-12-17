@@ -13,7 +13,7 @@ namespace
 
 struct DamageEvent
 {
-    int entity = 0; // * we should probably later put an entity ID here instead, if possible
+    int entity = 0;
 
     int amount = 0;
 };

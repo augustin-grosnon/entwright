@@ -16,8 +16,7 @@ template <typename RequiredTuple, typename OptionalTuple, QueryFlag Flags = Quer
 class Query;
 
 /*
-    A query must never outlive the World from which it was created. // TODO: apply this comment to
-   all related element of the engine that has the same constraint
+    A query must never outlive the World from which it was created.
 */
 template <Component... Required, Component... Optional, QueryFlag Flags>
 class Query<std::tuple<Required...>, std::tuple<Optional...>, Flags>

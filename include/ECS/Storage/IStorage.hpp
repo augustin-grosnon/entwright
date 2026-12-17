@@ -27,8 +27,7 @@ public:
     virtual ~IStorage() = default;
 
     [[nodiscard]]
-    virtual auto type() const // * only here for testing purpose, might remove it later if unused
-        -> TypeID = 0;
+    virtual auto type() const -> TypeID = 0;
 
     virtual auto remove(Entity entity) -> void = 0;
 

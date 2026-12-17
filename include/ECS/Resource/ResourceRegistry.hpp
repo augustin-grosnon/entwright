@@ -56,7 +56,6 @@ public:
 
     template <Resource T>
     auto add(
-        // * we might be able to merge both adds at least partially since the approach is similar
         T resource
     ) -> T&
     {

@@ -75,6 +75,4 @@ private:
 
 } // namespace ECS
 
-// ! check how a scene handles "entity destroyed" events
-
 #endif // ECS_SCENE_SCENE_HPP

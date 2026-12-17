@@ -156,9 +156,7 @@ public:
 
     auto update(float deltaTime) -> void;
 
-    auto commit() // ! `commit` should be private, but we currently set it public for tests -> TODO:
-                  // make the tests able to access these private methods
-        -> void;
+    auto commit() -> void;
 
     template <Resource T, typename... Args>
     auto addResource(
@@ -324,8 +322,7 @@ private:
 
     QueryExecutor queryExecutor_;
 
-    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory? same
-                                              // question applies to similar fields
+    std::unique_ptr<CommandBuffer> commands_;
 
     std::unique_ptr<Scheduler> scheduler_;
 

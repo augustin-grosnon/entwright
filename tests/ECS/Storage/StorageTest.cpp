@@ -17,8 +17,7 @@ struct Position
     float x;
     float y;
 
-    auto operator==(const Position&) const
-        -> bool = default; // ? do we actually need to define operator==
+    auto operator==(const Position&) const -> bool = default;
 };
 
 struct Velocity
@@ -26,8 +25,7 @@ struct Velocity
     float x;
     float y;
 
-    auto operator==(const Velocity&) const
-        -> bool = default; // ? do we actually need to define operator==
+    auto operator==(const Velocity&) const -> bool = default;
 };
 
 auto makeEntity(
