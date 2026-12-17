@@ -6,9 +6,11 @@
 #include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Command/CommandBuffer.hpp"
 #include "ECS/Component/Component.hpp"
+#include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Entity/EntityAccess.hpp"
 #include "ECS/Event/EventBus.hpp"
+#include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryBuilder.hpp"
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
@@ -20,8 +22,6 @@
 
 namespace ECS
 {
-
-class QueryAccess;
 
 class Scheduler;
 
@@ -58,13 +58,28 @@ public:
         return entityAccess_.create();
     }
 
-    template <
-        Component First,
-        Component... Components>
     [[nodiscard]]
-    auto query() // * we could replace this and the world version by a factory/helper to avoid
-                 // duplication
-        -> QueryBuilder<std::tuple<First, Components...>, std::tuple<>>
+    auto isValid(
+        Entity entity
+    ) const -> bool
+    {
+        return entityAccess_.isValid(entity);
+    }
+
+    template <Component Component>
+    [[nodiscard]]
+    auto tryGet(
+        Entity entity
+    ) -> Component*
+    {
+        return static_cast<Component*>(
+            queryAccess_.getComponent(entity, TypeRegistry::id<Component>())
+        );
+    }
+
+    template <Component First, Component... Components>
+    [[nodiscard]]
+    auto query() -> QueryBuilder<std::tuple<First, Components...>, std::tuple<>>
     {
         return QueryBuilder<std::tuple<First, Components...>, std::tuple<>>(
             queryAccess_, queries_, executor_

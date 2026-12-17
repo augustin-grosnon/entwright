@@ -24,6 +24,9 @@ public:
 
     [[nodiscard]]
     virtual auto create() -> Entity = 0;
+
+    [[nodiscard]]
+    virtual auto isValid(Entity entity) const -> bool = 0;
 };
 
 } // namespace ECS

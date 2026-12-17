@@ -61,7 +61,7 @@ public:
     auto create() -> Entity override;
 
     [[nodiscard]]
-    auto isValid(Entity entity) const -> bool;
+    auto isValid(Entity entity) const -> bool override;
 
     auto destroy(Entity entity) -> void;
 
