@@ -1,4 +1,4 @@
-# ECS Game Engine
+# Entwright
 
 An Entity Component System library in C++23, written from scratch with no runtime dependency. It is the core of a game engine in progress. Rendering and input are left to the application.
 
@@ -82,7 +82,7 @@ GoogleTest and raylib are downloaded when they are not installed. Only the tests
 To use the library in a CMake project:
 
 ```cmake
-add_subdirectory(Cpp_Game_Engine)
+add_subdirectory(entwright)
 target_link_libraries(my_game PRIVATE ECSGameEngine)
 ```
 
