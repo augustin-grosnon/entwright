@@ -29,11 +29,17 @@ public:
         std::tuple<Entity, Required&..., Optional*...>,
         std::tuple<Required&..., Optional*...>>;
 
+    using value_type = Value;
+
+    using difference_type = std::ptrdiff_t;
+
+    QueryIterator() = default;
+
     QueryIterator(
         QueryAccess& access, const QueryContext& context, std::size_t index
     )
-        : access_(access)
-        , context_(context)
+        : access_(&access)
+        , context_(&context)
         , index_(index)
     {
         skipInvalid();
@@ -48,18 +54,25 @@ public:
         return *this;
     }
 
-    [[nodiscard]]
-    auto operator*() -> Value
+    auto operator++(
+        int
+    ) -> void
     {
-        const auto entity = context_.storage->entities()[index_];
+        ++*this;
+    }
+
+    [[nodiscard]]
+    auto operator*() const -> Value
+    {
+        const auto entity = context_->storage->entities()[index_];
 
         if constexpr (includesEntity)
         {
-            return {entity, access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
+            return {entity, access_->get<Required>(entity)..., getOptional<Optional>(entity)...};
         }
         else
         {
-            return {access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
+            return {access_->get<Required>(entity)..., getOptional<Optional>(entity)...};
         }
     }
 
@@ -68,8 +81,7 @@ public:
         const QueryIterator& other
     ) const -> bool
     {
-        return index_ == other.index_ && context_.storage == other.context_.storage &&
-               context_.plan == other.context_.plan;
+        return index_ == other.index_ && context_ == other.context_;
     }
 
 private:
@@ -78,30 +90,30 @@ private:
     [[nodiscard]]
     auto getOptional(
         Entity entity
-    ) -> Component*
+    ) const -> Component*
     {
-        if (!access_.signature(entity).test(TypeRegistry::id<Component>()))
+        if (!access_->signature(entity).test(TypeRegistry::id<Component>()))
         {
             return nullptr;
         }
 
-        return &access_.get<Component>(entity);
+        return &access_->get<Component>(entity);
     }
 
     auto skipInvalid() -> void
     {
-        if (context_.storage == nullptr || context_.plan == nullptr)
+        if (context_->storage == nullptr || context_->plan == nullptr)
         {
             return;
         }
 
-        const auto& entities = context_.storage->entities();
+        const auto& entities = context_->storage->entities();
 
         while (index_ < entities.size())
         {
             const auto entity = entities[index_];
 
-            if (context_.plan->matches(access_, entity, access_.signature(entity)))
+            if (context_->plan->matches(*access_, entity, access_->signature(entity)))
             {
                 return;
             }
@@ -110,11 +122,11 @@ private:
         }
     }
 
-    QueryAccess& access_;
+    QueryAccess* access_ = nullptr;
 
-    const QueryContext& context_;
+    const QueryContext* context_ = nullptr;
 
-    std::size_t index_;
+    std::size_t index_ = 0;
 };
 
 } // namespace ECS

@@ -39,6 +39,7 @@ Checks: >
   performance-*,
 
   portability-*,
+  -portability-template-virtual-member-function,
 
   readability-*,
   -readability-uppercase-literal-suffix,
@@ -55,6 +56,7 @@ CheckOptions:
   readability-identifier-naming.StructCase: CamelCase
   readability-identifier-naming.EnumCase: CamelCase
   readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypeAliasIgnoredRegexp: "^(value_type|difference_type)$"
   readability-identifier-naming.TemplateParameterCase: CamelCase
   readability-identifier-naming.ConceptCase: CamelCase
 

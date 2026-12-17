@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <gtest/gtest.h>
+#include <iterator>
 #include <optional>
+#include <ranges>
 #include <type_traits>
 #include <vector>
 
@@ -1218,6 +1220,8 @@ TEST(
 
     static_assert(std::is_same_v<decltype(before), decltype(after)>);
 
+    EXPECT_EQ(std::ranges::distance(after), 1);
+
     std::size_t count = 0;
 
     for (const auto [entity, position, health] : before)
@@ -1234,6 +1238,31 @@ TEST(
     }
 
     EXPECT_EQ(count, 1);
+}
+
+TEST(
+    QueryTest, WorksWithStandardRanges
+)
+{
+    ECS::World world;
+
+    createPosition(world, 1.0F, 2.0F);
+
+    createPosition(world, 3.0F, 4.0F);
+
+    createPosition(world, 5.0F, 6.0F);
+
+    auto query = world.query<Position>().build();
+
+    static_assert(std::ranges::input_range<decltype(query)>);
+
+    EXPECT_EQ(std::ranges::distance(query), 3);
+
+    const auto count = std::ranges::count_if(query, [](const auto& item) -> auto {
+        return std::get<Position&>(item).x > 2.0F;
+    });
+
+    EXPECT_EQ(count, 2);
 }
 
 } // namespace
