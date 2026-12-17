@@ -72,7 +72,6 @@ function(
     )
 endfunction()
 
-
 ecs_add_test(
     ECSEntityTest
     ECS/Entity/EntityTest.cpp

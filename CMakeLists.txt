@@ -16,7 +16,6 @@ target_sources(
     PRIVATE
         src/Core/UUID.cpp
 
-
         src/ECS/World/World.cpp
 
         src/ECS/Entity/EntityManager.cpp
@@ -74,7 +73,6 @@ else()
             -Wpedantic
     )
 endif()
-
 
 option(
     ECS_BUILD_TESTS
