@@ -28,19 +28,13 @@ auto run() -> void
     const auto player = world.create();
 
     world.add(player, ArenaSurvival::Player{});
-
     world.add(player, ArenaSurvival::Position{.x = 640.0F, .y = 360.0F});
-
     world.add(player, ArenaSurvival::Velocity{});
 
     world.scheduler().add<ArenaSurvival::PlayerInputSystem>().at(ECS::SystemPhase::Input);
-
     world.scheduler().add<ArenaSurvival::EnemyMovementSystem>().at(ECS::SystemPhase::Simulation);
-
     world.scheduler().add<ArenaSurvival::MovementSystem>().at(ECS::SystemPhase::Simulation);
-
     world.scheduler().add<ArenaSurvival::EnemySpawnSystem>().at(ECS::SystemPhase::Gameplay);
-
     world.scheduler().add<ArenaSurvival::RenderSystem>().at(ECS::SystemPhase::Presentation);
 
     while (!WindowShouldClose())
@@ -48,11 +42,8 @@ auto run() -> void
         const auto deltaTime = GetFrameTime();
 
         BeginDrawing();
-
         ClearBackground(RAYWHITE);
-
         world.update(deltaTime);
-
         EndDrawing();
     }
 

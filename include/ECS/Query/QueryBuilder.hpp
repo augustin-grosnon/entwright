@@ -3,7 +3,6 @@
 
 #include "ECS/Component/Component.hpp"
 #include "ECS/Core/ComponentMask.hpp"
-#include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Query/Query.hpp"
@@ -11,6 +10,7 @@
 #include "ECS/Query/QueryCache.hpp"
 #include "ECS/Query/QueryDefinition.hpp"
 #include "ECS/Query/QueryExecutor.hpp"
+#include "ECS/Query/QueryFlag.hpp"
 #include "ECS/Scene/Layer.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
 
@@ -20,10 +20,11 @@
 namespace ECS
 {
 
-template <typename RequiredTuple, typename OptionalTuple> class QueryBuilder;
+template <typename RequiredTuple, typename OptionalTuple, QueryFlag Flags = QueryFlag::None>
+class QueryBuilder;
 
-template <Component... Required, Component... Optional>
-class QueryBuilder<std::tuple<Required...>, std::tuple<Optional...>>
+template <Component... Required, Component... Optional, QueryFlag Flags>
+class QueryBuilder<std::tuple<Required...>, std::tuple<Optional...>, Flags>
 {
 public:
 
@@ -46,9 +47,40 @@ public:
 
     template <Component Component>
     [[nodiscard]]
-    auto optional() -> QueryBuilder<std::tuple<Required...>, std::tuple<Optional..., Component>>
+    auto optional()
+        -> QueryBuilder<std::tuple<Required...>, std::tuple<Optional..., Component>, Flags>
     {
-        using Builder = QueryBuilder<std::tuple<Required...>, std::tuple<Optional..., Component>>;
+        using Builder =
+            QueryBuilder<std::tuple<Required...>, std::tuple<Optional..., Component>, Flags>;
+
+        auto optional = optional_;
+
+        optional.set(TypeRegistry::id<Component>());
+
+        return Builder(
+            access_,
+            cache_,
+            executor_,
+            required_,
+            excluded_,
+            optional,
+            layer_,
+            scene_,
+            relationship_,
+            parent_
+        );
+    }
+
+    [[nodiscard]]
+    auto includeEntity() -> QueryBuilder<
+        std::tuple<Required...>,
+        std::tuple<Optional...>,
+        Flags | QueryFlag::IncludeEntity>
+    {
+        using Builder = QueryBuilder<
+            std::tuple<Required...>,
+            std::tuple<Optional...>,
+            Flags | QueryFlag::IncludeEntity>;
 
         return Builder(
             access_,
@@ -60,8 +92,7 @@ public:
             layer_,
             scene_,
             relationship_,
-            parent_,
-            TypeRegistry::id<Component>()
+            parent_
         );
     }
 
@@ -122,7 +153,7 @@ public:
     }
 
     [[nodiscard]]
-    auto build() -> Query<std::tuple<Required...>, std::tuple<Optional...>>
+    auto build() -> Query<std::tuple<Required...>, std::tuple<Optional...>, Flags>
     {
         std::optional<Entity> parent;
 
@@ -142,14 +173,15 @@ public:
                 .parent = parent}
         );
 
-        return Query<std::tuple<Required...>, std::tuple<Optional...>>(
+        return Query<std::tuple<Required...>, std::tuple<Optional...>, Flags>(
             access_, executor_.execute(plan)
         );
     }
 
 private:
 
-    template <typename RequiredTuple, typename OptionalTuple> friend class QueryBuilder;
+    template <typename RequiredTuple, typename OptionalTuple, QueryFlag OtherFlags>
+    friend class QueryBuilder;
 
     QueryBuilder(
         QueryAccess& access,
@@ -161,8 +193,7 @@ private:
         std::optional<LayerID> layer,
         std::optional<SceneHandle> scene,
         QueryRelationshipFilter relationship,
-        std::optional<Entity> parent,
-        TypeID optionalType
+        std::optional<Entity> parent
     )
         : access_(access)
         , cache_(cache)
@@ -175,7 +206,6 @@ private:
         , relationship_(relationship)
         , parent_(parent)
     {
-        optional_.set(optionalType);
     }
 
     QueryAccess& access_;

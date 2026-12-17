@@ -6,21 +6,28 @@
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Query/QueryAccess.hpp"
 #include "ECS/Query/QueryContext.hpp"
+#include "ECS/Query/QueryFlag.hpp"
 
 #include <cstddef>
 #include <tuple>
+#include <type_traits>
 
 namespace ECS
 {
 
-template <typename RequiredTuple, typename OptionalTuple> class QueryIterator;
+template <typename RequiredTuple, typename OptionalTuple, QueryFlag Flags> class QueryIterator;
 
-template <Component... Required, Component... Optional>
-class QueryIterator<std::tuple<Required...>, std::tuple<Optional...>>
+template <Component... Required, Component... Optional, QueryFlag Flags>
+class QueryIterator<std::tuple<Required...>, std::tuple<Optional...>, Flags>
 {
 public:
 
-    using Value = std::tuple<Required&..., Optional*...>;
+    static constexpr bool includesEntity = hasFlag(Flags, QueryFlag::IncludeEntity);
+
+    using Value = std::conditional_t<
+        includesEntity,
+        std::tuple<Entity, Required&..., Optional*...>,
+        std::tuple<Required&..., Optional*...>>;
 
     QueryIterator(
         QueryAccess& access, const QueryContext& context, std::size_t index
@@ -46,7 +53,14 @@ public:
     {
         const auto entity = context_.storage->entities()[index_];
 
-        return {access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
+        if constexpr (includesEntity)
+        {
+            return {entity, access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
+        }
+        else
+        {
+            return {access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
+        }
     }
 
     [[nodiscard]]

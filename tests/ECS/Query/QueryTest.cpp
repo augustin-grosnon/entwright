@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <optional>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -1153,6 +1154,86 @@ TEST(
     EXPECT_EQ(count, 1);
 
     EXPECT_FALSE(world.parent(noParent).has_value());
+}
+
+TEST(
+    QueryTest, IncludeEntityReturnsMatchingEntity
+)
+{
+    ECS::World world;
+
+    const auto first = createPosition(world, 1.0F, 2.0F);
+
+    const auto second = createPosition(world, 3.0F, 4.0F);
+
+    std::vector<ECS::Entity> found;
+
+    for (const auto [entity, position] : world.query<Position>().includeEntity().build())
+    {
+        EXPECT_EQ(&position, &world.get<Position>(entity));
+
+        found.push_back(entity);
+    }
+
+    EXPECT_EQ(found, (std::vector{first, second}));
+}
+
+TEST(
+    QueryTest, IncludeEntityKeepsFilters
+)
+{
+    ECS::World world;
+
+    const auto expected = createPosition(world);
+
+    createPositionVelocity(world);
+
+    std::vector<ECS::Entity> found;
+
+    auto builder = world.query<Position>();
+
+    for (const auto [entity, position] : builder.exclude<Velocity>().includeEntity().build())
+    {
+        static_cast<void>(position);
+
+        found.push_back(entity);
+    }
+
+    EXPECT_EQ(found, std::vector{expected});
+}
+
+TEST(
+    QueryTest, IncludeEntityCombinesWithOptionalInAnyOrder
+)
+{
+    ECS::World world;
+
+    const auto expected = createPosition(world);
+
+    world.add(expected, Health{.value = 100});
+
+    auto before = world.query<Position>().includeEntity().optional<Health>().build();
+
+    auto after = world.query<Position>().optional<Health>().includeEntity().build();
+
+    static_assert(std::is_same_v<decltype(before), decltype(after)>);
+
+    std::size_t count = 0;
+
+    for (const auto [entity, position, health] : before)
+    {
+        static_cast<void>(position);
+
+        ++count;
+
+        EXPECT_EQ(entity, expected);
+
+        ASSERT_NE(health, nullptr);
+
+        EXPECT_EQ(health->value, 100);
+    }
+
+    EXPECT_EQ(count, 1);
 }
 
 } // namespace
