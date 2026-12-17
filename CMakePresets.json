@@ -28,6 +28,18 @@
                 "ECS_BUILD_TESTS": "OFF",
                 "ECS_BUILD_SAMPLES": "ON"
             }
+        },
+        {
+            "name": "lint",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/lint",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "ECS_BUILD_TESTS": "ON",
+                "ECS_BUILD_SAMPLES": "ON"
+            }
         }
     ],
     "buildPresets": [
