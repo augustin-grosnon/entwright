@@ -1,16 +1,16 @@
-#pragma once
+#ifndef SYSTEMS_ENEMYMOVEMENTSYSTEM_HPP
+#define SYSTEMS_ENEMYMOVEMENTSYSTEM_HPP
 
 #include "Components/Enemy.hpp"
 #include "Components/Player.hpp"
 #include "Components/Position.hpp"
 #include "Components/Velocity.hpp"
 #include "ECS/System/SystemContext.hpp"
-#include <cmath>
 
+#include <cmath>
 
 namespace ArenaSurvival
 {
-
 
 struct EnemyMovementSystem
 {
@@ -23,9 +23,7 @@ struct EnemyMovementSystem
         float playerX = 0.0F;
         float playerY = 0.0F;
 
-        auto playerQuery =
-            context.query<Player, Position>()
-                .build();
+        auto playerQuery = context.query<Player, Position>().build();
 
         for (auto [player, position] : playerQuery)
         {
@@ -34,23 +32,15 @@ struct EnemyMovementSystem
             break;
         }
 
-        auto query =
-            context.query<Enemy, Position, Velocity>()
-                .build();
+        auto query = context.query<Enemy, Position, Velocity>().build();
 
         for (auto [enemy, position, velocity] : query)
         {
-            const auto dx =
-                playerX - position.x;
+            const auto dx = playerX - position.x;
 
-            const auto dy =
-                playerY - position.y;
+            const auto dy = playerY - position.y;
 
-            const auto length =
-                std::sqrt(
-                    (dx * dx) +
-                    (dy * dy)
-                );
+            const auto length = std::sqrt((dx * dx) + (dy * dy));
 
             if (length <= 0.0F)
             {
@@ -59,18 +49,13 @@ struct EnemyMovementSystem
                 continue;
             }
 
-            velocity.x =
-                dx /
-                length *
-                speed;
+            velocity.x = dx / length * speed;
 
-            velocity.y =
-                dy /
-                length *
-                speed;
+            velocity.y = dy / length * speed;
         }
     }
 };
 
+} // namespace ArenaSurvival
 
-}
+#endif // SYSTEMS_ENEMYMOVEMENTSYSTEM_HPP

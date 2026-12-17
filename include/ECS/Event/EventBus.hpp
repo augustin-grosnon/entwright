@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_EVENT_EVENTBUS_HPP
+#define ECS_EVENT_EVENTBUS_HPP
 
 #include "ECS/Event/Event.hpp"
 
@@ -8,10 +9,8 @@
 #include <unordered_map>
 #include <vector>
 
-
 namespace ECS
 {
-
 
 class EventBus
 {
@@ -19,59 +18,38 @@ public:
 
     EventBus() = default;
 
-    EventBus(
-        const EventBus&
-    ) = delete;
+    EventBus(const EventBus&) = delete;
 
-    EventBus(
-        EventBus&&
-    ) noexcept = default;
+    EventBus(EventBus&&) noexcept = default;
 
-    auto operator=(
-        const EventBus&
-    ) -> EventBus& = delete;
+    auto operator=(const EventBus&) -> EventBus& = delete;
 
-    auto operator=(
-        EventBus&&
-    ) noexcept -> EventBus& = default;
+    auto operator=(EventBus&&) noexcept -> EventBus& = default;
 
     ~EventBus() = default;
 
-
-    template<Event T>
+    template <Event T>
     auto emit(
         T event
     ) -> void
     {
-        auto& storage =
-            getOrCreate<T>();
+        auto& storage = getOrCreate<T>();
 
-
-        storage.events.push_back(
-            std::move(event)
-        );
+        storage.events.push_back(std::move(event));
     }
 
-
-    template<Event T>
+    template <Event T>
     [[nodiscard]]
-    auto read()
-        -> const std::vector<T>&
+    auto read() -> const std::vector<T>&
     {
         return getOrCreate<T>().events;
     }
 
-
-    template<Event T>
+    template <Event T>
     [[nodiscard]]
-    auto read() const
-        -> const std::vector<T>&
+    auto read() const -> const std::vector<T>&
     {
-        const auto iterator =
-            events_.find(
-                EventID(typeid(T))
-            );
-
+        const auto iterator = events_.find(EventID(typeid(T)));
 
         if (iterator == events_.end())
         {
@@ -80,78 +58,65 @@ public:
             return empty;
         }
 
-
-        const auto* storage =
-            static_cast<
-                const TypedEventStorage<T>*
-            >(
-                iterator->second.get()
-            );
-
+        const auto* storage = static_cast<const TypedEventStorage<T>*>(iterator->second.get());
 
         return storage->events;
     }
 
-
-    template<Event T>
+    template <Event T>
     [[nodiscard]]
     auto empty() const -> bool
     {
         return read<T>().empty();
     }
 
-
-    template<Event T>
+    template <Event T>
     [[nodiscard]]
     auto size() const -> std::size_t
     {
         return read<T>().size();
     }
 
-
     auto clear() -> void;
-
 
     [[nodiscard]]
     auto empty() const -> bool;
 
-
     [[nodiscard]]
     auto size() const -> std::size_t;
 
-
 private:
 
-    using EventID =
-        std::type_index;
-
+    using EventID = std::type_index;
 
     struct EventStorage
     {
-        virtual ~EventStorage() = default;
+        EventStorage() = default;
 
+        EventStorage(const EventStorage&) = delete;
+
+        EventStorage(EventStorage&&) = delete;
+
+        auto operator=(const EventStorage&) -> EventStorage& = delete;
+
+        auto operator=(EventStorage&&) -> EventStorage& = delete;
+
+        virtual ~EventStorage() = default;
 
         virtual auto clear() -> void = 0;
 
-
         [[nodiscard]]
-        virtual auto size() const
-            -> std::size_t = 0;
+        virtual auto size() const -> std::size_t = 0;
     };
 
-
-    template<Event T>
-    struct TypedEventStorage final :
-        EventStorage
+    template <Event T> struct TypedEventStorage final : EventStorage
     {
         std::vector<T> events;
-
 
         auto clear() -> void override
         {
             events.clear();
         }
-
 
         [[nodiscard]]
         auto size() const -> std::size_t override
@@ -160,55 +125,31 @@ private:
         }
     };
 
-
-    template<Event T>
+    template <Event T>
     [[nodiscard]]
-    auto getOrCreate()
-        -> TypedEventStorage<T>&
+    auto getOrCreate() -> TypedEventStorage<T>&
     {
-        const auto id =
-            EventID(typeid(T));
+        const auto id = EventID(typeid(T));
 
-
-        const auto iterator =
-            events_.find(id);
-
+        const auto iterator = events_.find(id);
 
         if (iterator != events_.end())
         {
-            return *static_cast<
-                TypedEventStorage<T>*
-            >(
-                iterator->second.get()
-            );
+            return *static_cast<TypedEventStorage<T>*>(iterator->second.get());
         }
 
+        auto storage = std::make_unique<TypedEventStorage<T>>();
 
-        auto storage =
-            std::make_unique<
-                TypedEventStorage<T>
-            >();
+        auto* result = storage.get();
 
-
-        auto* result =
-            storage.get();
-
-
-        events_.emplace(
-            id,
-            std::move(storage)
-        );
-
+        events_.emplace(id, std::move(storage));
 
         return *result;
     }
 
-
-    std::unordered_map<
-        EventID,
-        std::unique_ptr<EventStorage>
-    > events_;
+    std::unordered_map<EventID, std::unique_ptr<EventStorage>> events_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_EVENT_EVENTBUS_HPP

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_CORE_TYPEREGISTRY_HPP
+#define ECS_CORE_TYPEREGISTRY_HPP
 
 #include "ECS/Core/ComponentLimits.hpp"
 #include "ECS/Core/TypeID.hpp"
@@ -7,71 +8,54 @@
 #include <stdexcept>
 #include <typeinfo>
 
-
 namespace ECS
 {
-
 
 class TypeRegistry
 {
 public:
 
-    template<typename T>
+    template <typename T>
     [[nodiscard]]
-    static auto id()
-        -> TypeID
+    static auto id() -> TypeID
     {
-        static const TypeID value =
-            create();
-
+        static const TypeID value = create();
 
         return value;
     }
 
-
-    template<typename T>
+    template <typename T>
     [[nodiscard]]
-    static auto info()
-        -> const TypeInfo&
+    static auto info() -> const TypeInfo&
     {
-        static const TypeInfo value
-        {
+        static const TypeInfo value{
             .id = id<T>(),
 
             .name = typeid(T).name(),
 
             .size = sizeof(T),
 
-            .alignment = alignof(T)
-        };
-
+            .alignment = alignof(T)};
 
         return value;
     }
 
-
 private:
 
     [[nodiscard]]
-    static auto create()
-        -> TypeID
+    static auto create() -> TypeID
     {
         if (nextID_ >= MaxTypes)
         {
-            throw std::runtime_error(
-                "ECS component type limit exceeded"
-            );
+            throw std::runtime_error("ECS component type limit exceeded");
         }
 
-
-        return TypeID{
-            nextID_++
-        };
+        return TypeID{nextID_++};
     }
-
 
     inline static TypeIndex nextID_ = 1;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_CORE_TYPEREGISTRY_HPP

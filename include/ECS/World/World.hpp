@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_WORLD_WORLD_HPP
+#define ECS_WORLD_WORLD_HPP
 
 #include "ECS/Asset/AssetManager.hpp"
 #include "ECS/Component/Component.hpp"
@@ -31,10 +32,8 @@
 #include <utility>
 #include <vector>
 
-
 namespace ECS
 {
-
 
 class CommandBuffer;
 
@@ -42,39 +41,33 @@ class Scheduler;
 
 class SystemContext;
 
-
-class World final :
-    public QueryAccess,
-    public EntityAccess
+class World final : public QueryAccess, public EntityAccess
 {
 public:
 
     World();
 
+    World(const World&) = delete;
+
+    World(World&&) = delete;
+
+    auto operator=(const World&) -> World& = delete;
+
+    auto operator=(World&&) -> World& = delete;
 
     ~World() override;
 
+    [[nodiscard]]
+    auto create() -> Entity override;
 
     [[nodiscard]]
-    auto create()
-        -> Entity override;
+    auto isValid(Entity entity) const -> bool;
 
+    auto destroy(Entity entity) -> void;
 
-    [[nodiscard]]
-    auto isValid(
-        Entity entity
-    ) const -> bool;
-
-
-    auto destroy(
-        Entity entity
-    ) -> void;
-
-
-    template<Component Component>
+    template <Component Component>
     auto add(
-        Entity entity,
-        Component component
+        Entity entity, Component component
     ) -> void
     {
         if (!isValid(entity))
@@ -82,18 +75,12 @@ public:
             return;
         }
 
-
-        storages_.add(
-            entity,
-            std::move(component)
-        );
+        storages_.add(entity, std::move(component));
     }
 
-
-    template<Component Component>
+    template <Component Component>
     auto replace(
-        Entity entity,
-        Component component
+        Entity entity, Component component
     ) -> void
     {
         if (!isValid(entity))
@@ -101,15 +88,10 @@ public:
             return;
         }
 
-
-        storages_.replace(
-            entity,
-            std::move(component)
-        );
+        storages_.replace(entity, std::move(component));
     }
 
-
-    template<Component Component>
+    template <Component Component>
     auto remove(
         Entity entity
     ) -> void
@@ -119,14 +101,10 @@ public:
             return;
         }
 
-
-        storages_.remove<Component>(
-            entity
-        );
+        storages_.remove<Component>(entity);
     }
 
-
-    template<Component Component>
+    template <Component Component>
     [[nodiscard]]
     auto has(
         Entity entity
@@ -137,209 +115,140 @@ public:
             return false;
         }
 
-
-        return storages_.has<Component>(
-            entity
-        );
+        return storages_.has<Component>(entity);
     }
 
-
-    template<Component Component>
+    template <Component Component>
     [[nodiscard]]
     auto get(
         Entity entity
     ) -> Component&
     {
-        assert(
-            isValid(entity)
-        );
+        assert(isValid(entity));
 
-
-        return storages_.get<Component>(
-            entity
-        );
+        return storages_.get<Component>(entity);
     }
 
-
-    template<
-        Component First,
-        Component... Components
-    >
+    template <Component First, Component... Components>
     [[nodiscard]]
-    auto query()
-        -> QueryBuilder<
-            std::tuple<First, Components...>,
-            std::tuple<>
-        >
+    auto query() -> QueryBuilder<std::tuple<First, Components...>, std::tuple<>>
     {
-        return QueryBuilder<
-            std::tuple<First, Components...>,
-            std::tuple<>
-        >(
-            *this,
-            queries_,
-            queryExecutor_
+        return QueryBuilder<std::tuple<First, Components...>, std::tuple<>>(
+            *this, queries_, queryExecutor_
         );
     }
 
+    [[nodiscard]]
+    auto signature(Entity entity) const -> const ComponentMask& override;
+
+    auto getComponent(Entity entity, TypeID type) -> void* override;
 
     [[nodiscard]]
-    auto signature(
-        Entity entity
-    ) const -> const ComponentMask& override;
-
-
-    auto getComponent(
-        Entity entity,
-        TypeID type
-    ) -> void* override;
-
+    auto commands() -> CommandBuffer&;
 
     [[nodiscard]]
-    auto commands()
-        -> CommandBuffer&;
+    auto scheduler() -> Scheduler&;
 
+    auto update(float deltaTime) -> void;
 
-    [[nodiscard]]
-    auto scheduler()
-        -> Scheduler&;
-
-
-    auto update(
-        float deltaTime
-    ) -> void;
-
-
-    auto commit() // ! `commit` should be private, but we currently set it public for tests -> TODO: make the tests able to access these private methods
+    auto commit() // ! `commit` should be private, but we currently set it public for tests -> TODO:
+                  // make the tests able to access these private methods
         -> void;
 
-
-    template<Resource T, typename... Args>
+    template <Resource T, typename... Args>
     auto addResource(
         Args&&... args
     ) -> T&
     {
-        return resources_.add<T>(
-            std::forward<Args>(args)...
-        );
+        return resources_.add<T>(std::forward<Args>(args)...);
     }
 
-
-    template<Resource T>
+    template <Resource T>
     auto addResource(
         T resource
     ) -> T&
     {
-        return resources_.add<T>(
-            std::move(resource)
-        );
+        return resources_.add<T>(std::move(resource));
     }
 
-
-    template<Resource T>
-    auto removeResource()
-        -> void
+    template <Resource T> auto removeResource() -> void
     {
         resources_.remove<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto hasResource() const
-        -> bool
+    auto hasResource() const -> bool
     {
         return resources_.has<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto resource()
-        -> T&
+    auto resource() -> T&
     {
         return resources_.get<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto resource() const
-        -> const T&
+    auto resource() const -> const T&
     {
         return resources_.get<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto tryResource()
-        -> T*
+    auto tryResource() -> T*
     {
         return resources_.tryGet<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto tryResource() const
-        -> const T*
+    auto tryResource() const -> const T*
     {
         return resources_.tryGet<T>();
     }
 
-
     [[nodiscard]]
-    auto assets()
-        -> AssetManager&
+    auto assets() -> AssetManager&
     {
         return assets_;
     }
 
-
     [[nodiscard]]
-    auto assets() const
-        -> const AssetManager&
+    auto assets() const -> const AssetManager&
     {
         return assets_;
     }
 
-
     [[nodiscard]]
-    auto scenes()
-        -> SceneManager&
+    auto scenes() -> SceneManager&
     {
         return scenes_;
     }
 
-
     [[nodiscard]]
-    auto scenes() const
-        -> const SceneManager&
+    auto scenes() const -> const SceneManager&
     {
         return scenes_;
     }
 
-
     [[nodiscard]]
-    auto layers()
-        -> LayerManager&
+    auto layers() -> LayerManager&
     {
         return layers_;
     }
 
-
     [[nodiscard]]
-    auto layers() const
-        -> const LayerManager&
+    auto layers() const -> const LayerManager&
     {
         return layers_;
     }
-
 
     auto setScene(
-        Entity entity,
-        SceneHandle scene
+        Entity entity, SceneHandle scene
     ) -> void
     {
         if (!isValid(entity))
@@ -347,19 +256,13 @@ public:
             return;
         }
 
-
         if (!scenes_.isValid(scene))
         {
             return;
         }
 
-
-        scenes_.assign(
-            entity,
-            scene
-        );
+        scenes_.assign(entity, scene);
     }
-
 
     auto removeFromScene(
         Entity entity
@@ -370,82 +273,39 @@ public:
             return;
         }
 
-
-        scenes_.remove(
-            entity
-        );
+        scenes_.remove(entity);
     }
 
+    [[nodiscard]]
+    auto scene(Entity entity) const -> std::optional<SceneHandle> override;
+
+    auto setLayer(Entity entity, LayerID layer) -> void;
 
     [[nodiscard]]
-    auto scene(
-        Entity entity
-    ) const
-        -> std::optional<SceneHandle> override;
-
-
-    auto setLayer(
-        Entity entity,
-        LayerID layer
-    ) -> void;
-
+    auto layer(Entity entity) const -> LayerID override;
 
     [[nodiscard]]
-    auto layer(
-        Entity entity
-    ) const
-        -> LayerID override;
-
+    auto relationships() -> RelationshipManager&;
 
     [[nodiscard]]
-    auto relationships()
-        -> RelationshipManager&;
+    auto relationships() const -> const RelationshipManager&;
 
+    auto setParent(Entity child, Entity parent) -> void;
 
-    [[nodiscard]]
-    auto relationships() const
-        -> const RelationshipManager&;
-
-
-    auto setParent(
-        Entity child,
-        Entity parent
-    ) -> void;
-
-
-    auto detach(
-        Entity child
-    ) -> void;
-
+    auto detach(Entity child) -> void;
 
     [[nodiscard]]
-    auto parent(
-        Entity child
-    ) const
-        -> std::optional<Entity> override;
-
+    auto parent(Entity child) const -> std::optional<Entity> override;
 
     [[nodiscard]]
-    auto children(
-        Entity parent
-    ) const
-        -> const std::vector<Entity>&;
-
+    auto children(Entity parent) const -> const std::vector<Entity>&;
 
     [[nodiscard]]
-    auto hasChildren(
-        Entity entity
-    ) const
-        -> bool override;
-
+    auto hasChildren(Entity entity) const -> bool override;
 
 private:
 
-    auto runPhase(
-        SystemContext& context,
-        SystemPhase phase
-    ) -> void;
-
+    auto runPhase(SystemContext& context, SystemPhase phase) -> void;
 
     EntityManager entities_;
 
@@ -459,7 +319,8 @@ private:
 
     QueryExecutor queryExecutor_;
 
-    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory? same question applies to similar fields
+    std::unique_ptr<CommandBuffer> commands_; // ? is this unique_ptr approach satisfactory? same
+                                              // question applies to similar fields
 
     std::unique_ptr<Scheduler> scheduler_;
 
@@ -476,5 +337,6 @@ private:
     RelationshipManager relationships_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_WORLD_WORLD_HPP

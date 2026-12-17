@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SYSTEMS_PLAYERINPUTSYSTEM_HPP
+#define SYSTEMS_PLAYERINPUTSYSTEM_HPP
 
 #include "Components/Player.hpp"
 #include "Components/Velocity.hpp"
@@ -6,10 +7,8 @@
 
 #include <raylib.h>
 
-
 namespace ArenaSurvival
 {
-
 
 struct PlayerInputSystem
 {
@@ -19,9 +18,7 @@ struct PlayerInputSystem
     {
         const auto speed = 250.0F;
 
-        auto query =
-            context.query<Player, Velocity>()
-                .build();
+        auto query = context.query<Player, Velocity>().build();
 
         for (auto [player, velocity] : query)
         {
@@ -51,5 +48,6 @@ struct PlayerInputSystem
     }
 };
 
+} // namespace ArenaSurvival
 
-}
+#endif // SYSTEMS_PLAYERINPUTSYSTEM_HPP

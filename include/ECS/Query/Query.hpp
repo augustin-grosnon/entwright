@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_QUERY_QUERY_HPP
+#define ECS_QUERY_QUERY_HPP
 
 #include "ECS/Component/Component.hpp"
 #include "ECS/Query/QueryAccess.hpp"
@@ -7,69 +8,43 @@
 
 #include <tuple>
 
-
 namespace ECS
 {
 
-
-template<typename RequiredTuple, typename OptionalTuple>
-class Query;
-
+template <typename RequiredTuple, typename OptionalTuple> class Query;
 
 /*
-    A query must never outlive the World from which it was created. // TODO: apply this comment to all related element of the engine that has the same constraint
+    A query must never outlive the World from which it was created. // TODO: apply this comment to
+   all related element of the engine that has the same constraint
 */
-template<Component... Required, Component... Optional>
-class Query<
-    std::tuple<Required...>,
-    std::tuple<Optional...>
->
+template <Component... Required, Component... Optional>
+class Query<std::tuple<Required...>, std::tuple<Optional...>>
 {
 public:
 
-    using Iterator =
-        QueryIterator<
-            std::tuple<Required...>,
-            std::tuple<Optional...>
-        >;
-
+    using Iterator = QueryIterator<std::tuple<Required...>, std::tuple<Optional...>>;
 
     Query(
-        QueryAccess& access,
-        QueryContext context
+        QueryAccess& access, QueryContext context
     )
-        :
-        access_(access),
-        context_(context)
+        : access_(access)
+        , context_(context)
     {
     }
-
 
     [[nodiscard]]
-    auto begin()
-        -> Iterator
+    auto begin() -> Iterator
     {
-        return Iterator(
-            access_,
-            context_,
-            0
-        );
+        return Iterator(access_, context_, 0);
     }
-
 
     [[nodiscard]]
-    auto end()
-        -> Iterator
+    auto end() -> Iterator
     {
         return Iterator(
-            access_,
-            context_,
-            context_.storage != nullptr
-                ? context_.storage->size()
-                : 0
+            access_, context_, context_.storage != nullptr ? context_.storage->size() : 0
         );
     }
-
 
 private:
 
@@ -78,5 +53,6 @@ private:
     QueryContext context_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_QUERY_QUERY_HPP

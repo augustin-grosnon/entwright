@@ -1,7 +1,7 @@
-#include "ECS/Core/Types.hpp"
-#include "ECS/Entity/Entity.hpp"
 #include "ECS/Entity/EntityManager.hpp"
 
+#include "ECS/Core/Types.hpp"
+#include "ECS/Entity/Entity.hpp"
 
 namespace ECS
 {
@@ -11,11 +11,9 @@ EntityManager::EntityManager()
     entities_.resize(1);
 }
 
-
 auto EntityManager::create() -> Entity
 {
     EntityID id = 0;
-
 
     if (!freeIDs_.empty())
     {
@@ -25,30 +23,20 @@ auto EntityManager::create() -> Entity
     }
     else
     {
-        id =
-            static_cast<EntityID>(
-                entities_.size()
-            );
+        id = static_cast<EntityID>(entities_.size());
 
         entities_.push_back({});
     }
 
-
-    auto& data =
-        entities_[id];
-
+    auto& data = entities_[id];
 
     data.alive = true;
 
-
-    return
-    {
+    return {
         .id = id,
 
-        .generation = data.generation
-    };
+        .generation = data.generation};
 }
-
 
 void EntityManager::destroy(
     Entity entity
@@ -59,22 +47,14 @@ void EntityManager::destroy(
         return;
     }
 
-
-    auto& data =
-        entities_[entity.id];
-
+    auto& data = entities_[entity.id];
 
     data.alive = false;
 
-
     ++data.generation;
 
-
-    freeIDs_.push(
-        entity.id
-    );
+    freeIDs_.push(entity.id);
 }
-
 
 auto EntityManager::isValid(
     Entity entity
@@ -85,14 +65,9 @@ auto EntityManager::isValid(
         return false;
     }
 
+    const auto& data = entities_[entity.id];
 
-    const auto& data =
-        entities_[entity.id];
-
-
-    return data.alive &&
-        data.generation == entity.generation;
+    return data.alive && data.generation == entity.generation;
 }
 
-
-}
+} // namespace ECS

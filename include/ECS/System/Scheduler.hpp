@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_SYSTEM_SCHEDULER_HPP
+#define ECS_SYSTEM_SCHEDULER_HPP
 
 #include "ECS/System/System.hpp"
 #include "ECS/System/SystemContext.hpp"
@@ -13,21 +14,16 @@
 #include <utility>
 #include <vector>
 
-
 namespace ECS
 {
-
 
 class Scheduler
 {
 private:
 
-    using SystemID =
-        std::type_index;
-
+    using SystemID = std::type_index;
 
     struct SystemEntry;
-
 
     struct Dependency
     {
@@ -36,7 +32,6 @@ private:
         SystemID to;
     };
 
-
 public:
 
     class Registration
@@ -44,48 +39,28 @@ public:
     public:
 
         Registration(
-            Scheduler& scheduler,
-            SystemEntry& system
+            Scheduler& scheduler, SystemEntry& system
         )
-            :
-            scheduler_(scheduler),
-            system_(system)
+            : scheduler_(scheduler)
+            , system_(system)
         {
         }
 
-
-        template<System T>
-        auto after()
-            -> Registration&
+        template <System T> auto after() -> Registration&
         {
-            scheduler_.addDependency(
-                SystemID(typeid(T)),
-                system_.id
-            );
-
+            scheduler_.addDependency(SystemID(typeid(T)), system_.id);
 
             return *this;
         }
 
-
-        template<System T>
-        auto before()
-            -> Registration&
+        template <System T> auto before() -> Registration&
         {
-            scheduler_.addDependency(
-                system_.id,
-                SystemID(typeid(T))
-            );
-
+            scheduler_.addDependency(system_.id, SystemID(typeid(T)));
 
             return *this;
         }
 
-
-        auto at(
-            SystemPhase phase
-        ) -> Registration&;
-
+        auto at(SystemPhase phase) -> Registration&;
 
     private:
 
@@ -94,319 +69,178 @@ public:
         SystemEntry& system_;
     };
 
-
     Scheduler() = default;
 
+    Scheduler(const Scheduler&) = delete;
 
-    Scheduler(
-        const Scheduler&
-    ) = delete;
+    Scheduler(Scheduler&&) noexcept = default;
 
+    auto operator=(const Scheduler&) -> Scheduler& = delete;
 
-    Scheduler(
-        Scheduler&&
-    ) noexcept = default;
-
-
-    auto operator=(
-        const Scheduler&
-    ) -> Scheduler& = delete;
-
-
-    auto operator=(
-        Scheduler&&
-    ) noexcept -> Scheduler& = default;
-
+    auto operator=(Scheduler&&) noexcept -> Scheduler& = default;
 
     ~Scheduler() = default;
 
+    template <System T> auto add() -> Registration;
 
-    template<System T>
-    auto add()
-        -> Registration;
+    template <System T> auto add(T system) -> Registration;
 
-
-    template<System T>
-    auto add(
-        T system
-    ) -> Registration;
-
-
-    template<System T>
+    template <System T>
     [[nodiscard]]
-    auto get()
-        -> T*;
+    auto get() -> T*;
 
-
-    template<System T>
+    template <System T>
     [[nodiscard]]
-    auto get() const
-        -> const T*;
+    auto get() const -> const T*;
 
+    template <System T> auto pause() -> void;
 
-    template<System T>
-    auto pause()
-        -> void;
+    template <System T> auto resume() -> void;
 
-
-    template<System T>
-    auto resume()
-        -> void;
-
-
-    auto run(
-        SystemContext& context,
-        SystemPhase phase
-    ) -> void;
-
+    auto run(SystemContext& context, SystemPhase phase) -> void;
 
     [[nodiscard]]
-    auto size() const
-        -> std::size_t;
-
+    auto size() const -> std::size_t;
 
 private:
 
     struct SystemEntry
     {
+        SystemEntry() = default;
+
+        SystemEntry(const SystemEntry&) = delete;
+
+        SystemEntry(SystemEntry&&) = delete;
+
+        auto operator=(const SystemEntry&) -> SystemEntry& = delete;
+
+        auto operator=(SystemEntry&&) -> SystemEntry& = delete;
+
         virtual ~SystemEntry() = default;
 
+        virtual auto execute(SystemContext& context) -> void = 0;
 
-        virtual auto execute(
-            SystemContext& context
-        ) -> void = 0;
-
-
-        virtual auto instance()
-            -> void* = 0;
-
+        virtual auto instance() -> void* = 0;
 
         [[nodiscard]]
-        virtual auto instance() const
-            -> const void* = 0;
+        virtual auto instance() const -> const void* = 0;
 
-
-        SystemID id =
-            SystemID(typeid(void));
-
+        SystemID id = SystemID(typeid(void));
 
         std::size_t registrationIndex = 0;
 
-
-        SystemPhase phase =
-            SystemPhase::Gameplay;
-
+        SystemPhase phase = SystemPhase::Gameplay;
 
         bool enabled = true;
     };
 
-
-    template<System T>
-    struct TypedSystemEntry final :
-        SystemEntry
+    template <System T> struct TypedSystemEntry final : SystemEntry
     {
         explicit TypedSystemEntry(
             T system
         )
-            :
-            system_(
-                std::move(system)
-            )
+            : system(std::move(system))
         {
         }
-
 
         auto execute(
             SystemContext& context
         ) -> void override
         {
-            system_(context);
+            system(context);
         }
 
-
-        auto instance()
-            -> void* override
+        auto instance() -> void* override
         {
-            return &system_;
+            return &system;
         }
-
 
         [[nodiscard]]
-        auto instance() const
-            -> const void* override
+        auto instance() const -> const void* override
         {
-            return &system_;
+            return &system;
         }
 
-
-        T system_;
+        T system;
     };
 
-
-    template<System T>
+    template <System T>
     [[nodiscard]]
-    auto find()
-        -> SystemEntry*;
+    auto find() -> SystemEntry*;
 
-
-    template<System T>
+    template <System T>
     [[nodiscard]]
-    auto find() const
-        -> const SystemEntry*;
-
+    auto find() const -> const SystemEntry*;
 
     [[nodiscard]]
-    auto find(
-        SystemID id
-    ) -> SystemEntry*;
-
+    auto find(SystemID id) -> SystemEntry*;
 
     [[nodiscard]]
-    auto find(
-        SystemID id
-    ) const -> const SystemEntry*;
+    auto find(SystemID id) const -> const SystemEntry*;
 
+    auto addDependency(SystemID from, SystemID to) -> void;
 
-    auto addDependency(
-        SystemID from,
-        SystemID to
-    ) -> void;
+    auto sortPhase(SystemPhase phase) -> std::vector<SystemEntry*>;
 
+    std::vector<std::unique_ptr<SystemEntry>> systems_;
 
-    auto sortPhase(
-        SystemPhase phase
-    ) -> std::vector<SystemEntry*>;
-
-
-    std::vector<
-        std::unique_ptr<SystemEntry>
-    > systems_;
-
-
-    std::unordered_map<
-        SystemID,
-        SystemEntry*
-    > lookup_;
-
+    std::unordered_map<SystemID, SystemEntry*> lookup_;
 
     std::vector<Dependency> dependencies_;
 };
 
-
-template<System T>
-auto Scheduler::add()
-    -> Registration
+template <System T> auto Scheduler::add() -> Registration
 {
-    const auto id =
-        SystemID(typeid(T));
-
+    const auto id = SystemID(typeid(T));
 
     if (auto* existing = find<T>())
     {
-        return Registration(
-            *this,
-            *existing
-        );
+        return Registration(*this, *existing);
     }
 
+    auto system = std::make_unique<TypedSystemEntry<T>>(T{});
 
-    auto system =
-        std::make_unique<
-            TypedSystemEntry<T>
-        >(
-            T{}
-        );
+    auto* entry = system.get();
 
+    entry->id = id;
 
-    auto* entry =
-        system.get();
+    entry->registrationIndex = systems_.size();
 
+    systems_.push_back(std::move(system));
 
-    entry->id =
-        id;
+    lookup_.emplace(id, entry);
 
-
-    entry->registrationIndex =
-        systems_.size();
-
-
-    systems_.push_back(
-        std::move(system)
-    );
-
-
-    lookup_.emplace(
-        id,
-        entry
-    );
-
-
-    return Registration(
-        *this,
-        *entry
-    );
+    return Registration(*this, *entry);
 }
 
-
-template<System T>
+template <System T>
 auto Scheduler::add(
     T system
 ) -> Registration
 {
-    const auto id =
-        SystemID(typeid(T));
-
+    const auto id = SystemID(typeid(T));
 
     if (auto* existing = find<T>())
     {
-        return Registration(
-            *this,
-            *existing
-        );
+        return Registration(*this, *existing);
     }
 
+    auto entry = std::make_unique<TypedSystemEntry<T>>(std::move(system));
 
-    auto entry =
-        std::make_unique<
-            TypedSystemEntry<T>
-        >(
-            std::move(system)
-        );
+    auto* result = entry.get();
 
+    result->id = id;
 
-    auto* result =
-        entry.get();
+    result->registrationIndex = systems_.size();
 
+    systems_.push_back(std::move(entry));
 
-    result->id =
-        id;
+    lookup_.emplace(id, result);
 
-
-    result->registrationIndex =
-        systems_.size();
-
-
-    systems_.push_back(
-        std::move(entry)
-    );
-
-
-    lookup_.emplace(
-        id,
-        result
-    );
-
-
-    return Registration(
-        *this,
-        *result
-    );
+    return Registration(*this, *result);
 }
 
-
-template<System T>
-auto Scheduler::get()
-    -> T*
+template <System T> auto Scheduler::get() -> T*
 {
     auto* entry = find<T>();
 
@@ -415,15 +249,10 @@ auto Scheduler::get()
         return nullptr;
     }
 
-    return static_cast<T*>(
-        entry->instance()
-    );
+    return static_cast<T*>(entry->instance());
 }
 
-
-template<System T>
-auto Scheduler::get() const
-    -> const T*
+template <System T> auto Scheduler::get() const -> const T*
 {
     const auto* entry = find<T>();
 
@@ -432,15 +261,10 @@ auto Scheduler::get() const
         return nullptr;
     }
 
-    return static_cast<const T*>(
-        entry->instance()
-    );
+    return static_cast<const T*>(entry->instance());
 }
 
-
-template<System T>
-auto Scheduler::pause()
-    -> void
+template <System T> auto Scheduler::pause() -> void
 {
     if (auto* system = find<T>())
     {
@@ -448,10 +272,7 @@ auto Scheduler::pause()
     }
 }
 
-
-template<System T>
-auto Scheduler::resume()
-    -> void
+template <System T> auto Scheduler::resume() -> void
 {
     if (auto* system = find<T>())
     {
@@ -459,25 +280,16 @@ auto Scheduler::resume()
     }
 }
 
-
-template<System T>
-auto Scheduler::find()
-    -> SystemEntry*
+template <System T> auto Scheduler::find() -> SystemEntry*
 {
-    return find(
-        SystemID(typeid(T))
-    );
+    return find(SystemID(typeid(T)));
 }
 
-
-template<System T>
-auto Scheduler::find() const
-    -> const SystemEntry*
+template <System T> auto Scheduler::find() const -> const SystemEntry*
 {
-    return find(
-        SystemID(typeid(T))
-    );
+    return find(SystemID(typeid(T)));
 }
 
+} // namespace ECS
 
-}
+#endif // ECS_SYSTEM_SCHEDULER_HPP

@@ -9,26 +9,20 @@
 #include <sstream>
 #include <string>
 
-
 namespace ECS
 {
 
-
 UUID::UUID()
-    :
-    bytes_{}
+    : bytes_{}
 {
 }
-
 
 UUID::UUID(
     std::array<std::uint8_t, 16> bytes
 )
-    :
-    bytes_(bytes)
+    : bytes_(bytes)
 {
 }
-
 
 auto UUID::random() -> UUID
 {
@@ -38,15 +32,11 @@ auto UUID::random() -> UUID
 
     for (auto& byte : bytes)
     {
-        byte =
-            static_cast<std::uint8_t>(
-                device()
-            );
+        byte = static_cast<std::uint8_t>(device());
     }
 
     return UUID(bytes);
 }
-
 
 auto UUID::toString() const -> std::string
 {
@@ -59,15 +49,10 @@ auto UUID::toString() const -> std::string
             stream << '-';
         }
 
-        stream
-            << std::hex
-            << std::setw(2)
-            << std::setfill('0')
-            << static_cast<int>(bytes_[i]);
+        stream << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(bytes_[i]);
     }
 
     return stream.str();
 }
 
-
-}
+} // namespace ECS

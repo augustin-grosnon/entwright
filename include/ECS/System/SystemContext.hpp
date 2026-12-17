@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_SYSTEM_SYSTEMCONTEXT_HPP
+#define ECS_SYSTEM_SYSTEMCONTEXT_HPP
 
 #include "ECS/Asset/Asset.hpp"
 #include "ECS/Asset/AssetHandle.hpp"
@@ -17,15 +18,12 @@
 
 #include <tuple>
 
-
 namespace ECS
 {
-
 
 class QueryAccess;
 
 class Scheduler;
-
 
 class SystemContext
 {
@@ -42,174 +40,128 @@ public:
         AssetManager& assets,
         float deltaTime
     )
-        :
-        queryAccess_(queryAccess),
-        entityAccess_(entityAccess),
-        queries_(queries),
-        executor_(executor),
-        commands_(commands),
-        resources_(resources),
-        events_(events),
-        assets_(assets),
-        deltaTime_(deltaTime)
+        : queryAccess_(queryAccess)
+        , entityAccess_(entityAccess)
+        , queries_(queries)
+        , executor_(executor)
+        , commands_(commands)
+        , resources_(resources)
+        , events_(events)
+        , assets_(assets)
+        , deltaTime_(deltaTime)
     {
     }
 
-
     [[nodiscard]]
-    auto createEntity()
-        -> Entity
+    auto createEntity() -> Entity
     {
         return entityAccess_.create();
     }
 
-
-    template<
+    template <
         Component First,
-        Component... Components
-    >
+        Component... Components>
     [[nodiscard]]
-    auto query() // * we could replace this and the world version by a factory/helper to avoid duplication
-        -> QueryBuilder<
-            std::tuple<First, Components...>,
-            std::tuple<>
-        >
+    auto query() // * we could replace this and the world version by a factory/helper to avoid
+                 // duplication
+        -> QueryBuilder<std::tuple<First, Components...>, std::tuple<>>
     {
-        return QueryBuilder<
-            std::tuple<First, Components...>,
-            std::tuple<>
-        >(
-            queryAccess_,
-            queries_,
-            executor_
+        return QueryBuilder<std::tuple<First, Components...>, std::tuple<>>(
+            queryAccess_, queries_, executor_
         );
     }
 
-
     [[nodiscard]]
-    auto commands()
-        -> CommandBuffer&
+    auto commands() -> CommandBuffer&
     {
         return commands_;
     }
 
-
     [[nodiscard]]
-    auto phase() const
-        -> SystemPhase
+    auto phase() const -> SystemPhase
     {
         return phase_;
     }
 
-
     [[nodiscard]]
-    auto deltaTime() const
-        -> float
+    auto deltaTime() const -> float
     {
         return deltaTime_;
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto resource()
-        -> T&
+    auto resource() -> T&
     {
         return resources_.get<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto resource() const
-        -> const T&
+    auto resource() const -> const T&
     {
         return resources_.get<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto tryResource()
-        -> T*
+    auto tryResource() -> T*
     {
         return resources_.tryGet<T>();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
-    auto tryResource() const
-        -> const T*
+    auto tryResource() const -> const T*
     {
         return resources_.tryGet<T>();
     }
 
-
     [[nodiscard]]
-    auto events()
-        -> EventBus&
+    auto events() -> EventBus&
     {
         return events_;
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto asset(
         AssetHandle<T> handle
-    )
-        -> T&
+    ) -> T&
     {
-        return assets_.get(
-            handle
-        );
+        return assets_.get(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto asset(
         AssetHandle<T> handle
-    ) const
-        -> const T&
+    ) const -> const T&
     {
-        return assets_.get(
-            handle
-        );
+        return assets_.get(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryAsset(
         AssetHandle<T> handle
-    )
-        -> T*
+    ) -> T*
     {
-        return assets_.tryGet(
-            handle
-        );
+        return assets_.tryGet(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryAsset(
         AssetHandle<T> handle
-    ) const
-        -> const T*
+    ) const -> const T*
     {
-        return assets_.tryGet(
-            handle
-        );
+        return assets_.tryGet(handle);
     }
-
 
 private:
 
     friend class Scheduler;
-
 
     auto setPhase(
         SystemPhase phase
@@ -217,7 +169,6 @@ private:
     {
         phase_ = phase;
     }
-
 
     QueryAccess& queryAccess_;
 
@@ -240,5 +191,6 @@ private:
     float deltaTime_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_SYSTEM_SYSTEMCONTEXT_HPP

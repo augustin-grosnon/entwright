@@ -1,47 +1,33 @@
 #include "ECS/Asset/AssetRegistry.hpp"
+
 #include "ECS/Asset/AssetHandle.hpp"
 
 #include <cstddef>
 
-
 namespace ECS
 {
 
-
-auto AssetRegistry::acquireSlot()
-    -> AssetIndex
+auto AssetRegistry::acquireSlot() -> AssetIndex
 {
     if (!freeSlots_.empty())
     {
-        const auto index =
-            freeSlots_.back();
-
+        const auto index = freeSlots_.back();
 
         freeSlots_.pop_back();
-
 
         return index;
     }
 
-
-    const auto index =
-        static_cast<AssetIndex>(
-            assets_.size()
-        );
-
+    const auto index = static_cast<AssetIndex>(assets_.size());
 
     assets_.emplace_back();
-
 
     return index;
 }
 
-
-auto AssetRegistry::size() const
-    -> std::size_t
+auto AssetRegistry::size() const -> std::size_t
 {
     std::size_t count = 0;
-
 
     for (const auto& entry : assets_)
     {
@@ -51,9 +37,7 @@ auto AssetRegistry::size() const
         }
     }
 
-
     return count;
 }
 
-
-}
+} // namespace ECS

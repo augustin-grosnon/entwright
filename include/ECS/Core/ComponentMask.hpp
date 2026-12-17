@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_CORE_COMPONENTMASK_HPP
+#define ECS_CORE_COMPONENTMASK_HPP
 
 #include "ECS/Core/ComponentLimits.hpp"
 #include "ECS/Core/TypeID.hpp"
@@ -9,7 +10,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-
 
 namespace ECS
 {
@@ -22,106 +22,67 @@ public:
         TypeID id
     ) -> void
     {
-        assert(
-            id.value() < MaxTypes
-        );
+        assert(id.value() < MaxTypes);
 
+        const auto index = id.value();
 
-        const auto index =
-            id.value();
-
-
-        words_[index / 64]
-            |= (1ULL << (index % 64));
+        words_[index / 64] |= (1ULL << (index % 64));
     }
-
 
     constexpr auto reset(
         TypeID id
     ) -> void
     {
-        assert(
-            id.value() < MaxTypes
-        );
+        assert(id.value() < MaxTypes);
 
+        const auto index = id.value();
 
-        const auto index =
-            id.value();
-
-
-        words_[index / 64]
-            &=
-            ~(1ULL << (index % 64));
+        words_[index / 64] &= ~(1ULL << (index % 64));
     }
-
 
     [[nodiscard]]
     constexpr auto test(
         TypeID id
     ) const -> bool
     {
-        assert(
-            id.value() < MaxTypes
-        );
+        assert(id.value() < MaxTypes);
 
+        const auto index = id.value();
 
-        const auto index =
-            id.value();
-
-
-        return (
-            words_[index / 64]
-            &
-            (1ULL << (index % 64))
-        ) != 0;
+        return (words_[index / 64] & (1ULL << (index % 64))) != 0;
     }
-
 
     [[nodiscard]]
     constexpr auto contains(
         const ComponentMask& other
     ) const -> bool
     {
-        for (std::size_t index = 0;
-             index < words_.size();
-             ++index)
+        for (std::size_t index = 0; index < words_.size(); ++index)
         {
-            if (
-                (words_[index] & other.words_[index])
-                != other.words_[index]
-            )
+            if ((words_[index] & other.words_[index]) != other.words_[index])
             {
                 return false;
             }
         }
 
-
         return true;
     }
-
 
     [[nodiscard]]
     constexpr auto intersects(
         const ComponentMask& other
     ) const -> bool
     {
-        for (std::size_t index = 0;
-             index < words_.size();
-             ++index)
+        for (std::size_t index = 0; index < words_.size(); ++index)
         {
-            if (
-                (words_[index] & other.words_[index])
-                != 0
-            )
+            if ((words_[index] & other.words_[index]) != 0)
             {
                 return true;
             }
         }
 
-
         return false;
     }
-
 
     [[nodiscard]]
     constexpr auto operator==(
@@ -131,65 +92,45 @@ public:
         return words_ == other.words_;
     }
 
-
     [[nodiscard]]
-    constexpr auto words() const
-        -> const auto&
+    constexpr auto words() const -> const auto&
     {
         return words_;
     }
 
-
     [[nodiscard]]
     constexpr auto empty() const -> bool
     {
-        return std::ranges::all_of(words_, [](std::uint64_t word) -> bool
-            {
-                return (word == 0);
-            }
-        );
+        return std::ranges::all_of(words_, [](std::uint64_t word) -> bool { return (word == 0); });
     }
-
 
 private:
 
-    std::array<
-        std::uint64_t,
-        MaxTypes / 64
-    > words_{};
+    std::array<std::uint64_t, MaxTypes / 64> words_{};
 };
 
-
-}
-
+} // namespace ECS
 
 namespace std
 {
 
-
-template<>
-struct hash<ECS::ComponentMask>
+template <> struct hash<ECS::ComponentMask>
 {
     auto operator()(
         const ECS::ComponentMask& mask
-    ) const noexcept
-        -> std::size_t
+    ) const noexcept -> std::size_t
     {
         std::size_t result = 0;
 
-
         for (const auto word : mask.words())
         {
-            result ^= std::hash<std::uint64_t>{}(word)
-                + 0x9e3779b9
-                + (result << 6)
-                + (result >> 2);
+            result ^= std::hash<std::uint64_t>{}(word) + 0x9e3779b9 + (result << 6) + (result >> 2);
         }
-
 
         return result;
     }
 };
 
+} // namespace std
 
-}
+#endif // ECS_CORE_COMPONENTMASK_HPP

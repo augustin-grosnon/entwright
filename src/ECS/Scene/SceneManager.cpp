@@ -1,4 +1,5 @@
 #include "ECS/Scene/SceneManager.hpp"
+
 #include "ECS/Entity/Entity.hpp"
 #include "ECS/Scene/Scene.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
@@ -9,34 +10,19 @@
 #include <optional>
 #include <vector>
 
-
 namespace ECS
 {
 
-
-auto SceneManager::create()
-    -> SceneHandle
+auto SceneManager::create() -> SceneHandle
 {
-    const auto index =
-        acquireSlot();
+    const auto index = acquireSlot();
 
+    auto& entry = scenes_[index];
 
-    auto& entry =
-        scenes_[index];
-
-
-    entry.scene =
-        Scene{
-            SceneHandle{
-                index,
-                entry.generation
-            }
-        };
-
+    entry.scene = Scene{SceneHandle{index, entry.generation}};
 
     return entry.scene.handle();
 }
-
 
 auto SceneManager::isValid(
     SceneHandle scene
@@ -47,58 +33,33 @@ auto SceneManager::isValid(
         return false;
     }
 
-
-    if (
-        scene.index()
-        >=
-        scenes_.size()
-    )
+    if (scene.index() >= scenes_.size())
     {
         return false;
     }
 
+    const auto& entry = scenes_[scene.index()];
 
-    const auto& entry =
-        scenes_[scene.index()];
-
-
-    return
-        entry.scene.handle().valid()
-        &&
-        entry.generation ==
-            scene.generation();
+    return entry.scene.handle().valid() && entry.generation == scene.generation();
 }
-
 
 auto SceneManager::get(
     SceneHandle scene
 ) -> Scene&
 {
-    assert(
-        isValid(scene)
-        &&
-        "Requested scene handle is invalid"
-    );
-
+    assert(isValid(scene) && "Requested scene handle is invalid");
 
     return scenes_[scene.index()].scene;
 }
-
 
 auto SceneManager::get(
     SceneHandle scene
 ) const -> const Scene&
 {
-    assert(
-        isValid(scene)
-        &&
-        "Requested scene handle is invalid"
-    );
-
+    assert(isValid(scene) && "Requested scene handle is invalid");
 
     return scenes_[scene.index()].scene;
 }
-
 
 auto SceneManager::activate(
     SceneHandle scene
@@ -109,12 +70,8 @@ auto SceneManager::activate(
         return;
     }
 
-
-    scenes_[scene.index()]
-        .scene.state_ =
-        SceneState::Active;
+    scenes_[scene.index()].scene.state_ = SceneState::Active;
 }
-
 
 auto SceneManager::pause(
     SceneHandle scene
@@ -125,12 +82,8 @@ auto SceneManager::pause(
         return;
     }
 
-
-    scenes_[scene.index()]
-        .scene.state_ =
-        SceneState::Paused;
+    scenes_[scene.index()].scene.state_ = SceneState::Paused;
 }
-
 
 auto SceneManager::isActive(
     SceneHandle scene
@@ -141,15 +94,11 @@ auto SceneManager::isActive(
         return false;
     }
 
-
-    return scenes_[scene.index()]
-        .scene.isActive();
+    return scenes_[scene.index()].scene.isActive();
 }
 
-
 auto SceneManager::assign(
-    Entity entity,
-    SceneHandle scene
+    Entity entity, SceneHandle scene
 ) -> void
 {
     if (!isValid(scene))
@@ -157,116 +106,67 @@ auto SceneManager::assign(
         return;
     }
 
-
-    const auto iterator =
-        memberships_.find(
-            entity
-        );
-
+    const auto iterator = memberships_.find(entity);
 
     if (iterator != memberships_.end())
     {
-        if (
-            iterator->second.scene ==
-            scene
-        )
+        if (iterator->second.scene == scene)
         {
             return;
         }
 
-
-        removeFromScene(
-            entity,
-            iterator->second
-        );
+        removeFromScene(entity, iterator->second);
     }
 
+    auto& sceneEntry = scenes_[scene.index()];
 
-    auto& sceneEntry =
-        scenes_[scene.index()];
+    const auto position = sceneEntry.scene.entities_.size();
 
+    sceneEntry.scene.entities_.push_back(entity);
 
-    const auto position =
-        sceneEntry.scene.entities_.size();
-
-
-    sceneEntry.scene.entities_.push_back(
-        entity
-    );
-
-
-    memberships_[entity] =
-        EntityMembership{
-            .scene = scene,
-            .position = position
-        };
+    memberships_[entity] = EntityMembership{.scene = scene, .position = position};
 }
-
 
 auto SceneManager::remove(
     Entity entity
 ) -> void
 {
-    const auto iterator =
-        memberships_.find(
-            entity
-        );
-
+    const auto iterator = memberships_.find(entity);
 
     if (iterator == memberships_.end())
     {
         return;
     }
 
-
-    removeFromScene(
-        entity,
-        iterator->second
-    );
+    removeFromScene(entity, iterator->second);
 }
-
 
 auto SceneManager::scene(
     Entity entity
 ) const -> std::optional<SceneHandle>
 {
-    const auto iterator =
-        memberships_.find(
-            entity
-        );
-
+    const auto iterator = memberships_.find(entity);
 
     if (iterator == memberships_.end())
     {
         return std::nullopt;
     }
 
-
     return iterator->second.scene;
 }
-
 
 auto SceneManager::entities(
     SceneHandle scene
 ) const -> const std::vector<Entity>&
 {
-    assert(
-        isValid(scene)
-        &&
-        "Requested scene handle is invalid"
-    );
+    assert(isValid(scene) && "Requested scene handle is invalid");
 
-
-    return scenes_[scene.index()]
-        .scene.entities_;
+    return scenes_[scene.index()].scene.entities_;
 }
 
-
-auto SceneManager::size() const
-    -> std::size_t
+auto SceneManager::size() const -> std::size_t
 {
     std::size_t count = 0;
-
 
     for (const auto& entry : scenes_)
     {
@@ -276,79 +176,47 @@ auto SceneManager::size() const
         }
     }
 
-
     return count;
 }
 
-
-auto SceneManager::acquireSlot()
-    -> SceneIndex
+auto SceneManager::acquireSlot() -> SceneIndex
 {
     if (!freeSlots_.empty())
     {
-        const auto index =
-            freeSlots_.back();
-
+        const auto index = freeSlots_.back();
 
         freeSlots_.pop_back();
-
 
         return index;
     }
 
-
-    const auto index =
-        static_cast<SceneIndex>(
-            scenes_.size()
-        );
-
+    const auto index = static_cast<SceneIndex>(scenes_.size());
 
     scenes_.emplace_back();
-
 
     return index;
 }
 
-
 auto SceneManager::removeFromScene(
-    Entity entity,
-    EntityMembership membership
+    Entity entity, EntityMembership membership
 ) -> void
 {
-    auto& scene =
-        scenes_[membership.scene.index()]
-            .scene;
+    auto& scene = scenes_[membership.scene.index()].scene;
 
+    const auto lastPosition = scene.entities_.size() - 1;
 
-    const auto lastPosition =
-        scene.entities_.size() - 1;
-
-
-    if (
-        membership.position
-        !=
-        lastPosition
-    )
+    if (membership.position != lastPosition)
     {
-        const auto movedEntity =
-            scene.entities_.back();
+        const auto movedEntity = scene.entities_.back();
 
+        scene.entities_[membership.position] = movedEntity;
 
-        scene.entities_[membership.position] =
-            movedEntity;
-
-
-        memberships_[movedEntity].position =
-            membership.position;
+        memberships_[movedEntity].position = membership.position;
     }
-
 
     scene.entities_.pop_back();
 
-    memberships_.erase(
-        entity
-    );
+    memberships_.erase(entity);
 }
 
-
-}
+} // namespace ECS

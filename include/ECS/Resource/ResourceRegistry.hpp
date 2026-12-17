@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_RESOURCE_RESOURCEREGISTRY_HPP
+#define ECS_RESOURCE_RESOURCEREGISTRY_HPP
 
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
@@ -12,267 +13,144 @@
 #include <unordered_map>
 #include <utility>
 
-
 namespace ECS
 {
-
 
 class ResourceRegistry
 {
 private:
 
-    using ResourceMap =
-        std::unordered_map<
-            TypeID,
-            std::unique_ptr<IResource>
-        >;
-
+    using ResourceMap = std::unordered_map<TypeID, std::unique_ptr<IResource>>;
 
 public:
 
     ResourceRegistry() = default;
 
-    ResourceRegistry(
-        const ResourceRegistry&
-    ) = delete;
+    ResourceRegistry(const ResourceRegistry&) = delete;
 
-    ResourceRegistry(
-        ResourceRegistry&&
-    ) noexcept = default;
+    ResourceRegistry(ResourceRegistry&&) noexcept = default;
 
-    auto operator=(
-        const ResourceRegistry&
-    ) -> ResourceRegistry& = delete;
+    auto operator=(const ResourceRegistry&) -> ResourceRegistry& = delete;
 
-    auto operator=(
-        ResourceRegistry&&
-    ) noexcept -> ResourceRegistry& = default;
+    auto operator=(ResourceRegistry&&) noexcept -> ResourceRegistry& = default;
 
     ~ResourceRegistry() = default;
 
-
-    template<Resource T, typename... Args>
+    template <Resource T, typename... Args>
     auto add(
         Args&&... args
     ) -> T&
     {
-        const auto id =
-            TypeRegistry::id<T>();
+        const auto id = TypeRegistry::id<T>();
 
+        assert(!resources_.contains(id) && "Resource is already registered");
 
-        assert(
-            !resources_.contains(id)
-            &&
-            "Resource is already registered"
-        );
+        auto resource = std::make_unique<ResourceHolder<T>>(std::forward<Args>(args)...);
 
+        auto* result = static_cast<ResourceHolder<T>*>(resource.get());
 
-        auto resource =
-            std::make_unique<
-                ResourceHolder<T>
-            >(
-                std::forward<Args>(args)...
-            );
-
-
-        auto* result =
-            static_cast<
-                ResourceHolder<T>*
-            >(
-                resource.get()
-            );
-
-
-        resources_.emplace(
-            id,
-            std::move(resource)
-        );
-
+        resources_.emplace(id, std::move(resource));
 
         return result->get();
     }
 
-
-    template<Resource T>
-    auto add( // * we might be able to merge both adds at least partially since the approach is similar
+    template <Resource T>
+    auto add(
+        // * we might be able to merge both adds at least partially since the approach is similar
         T resource
     ) -> T&
     {
-        const auto id =
-            TypeRegistry::id<T>();
+        const auto id = TypeRegistry::id<T>();
 
+        assert(!resources_.contains(id) && "Resource is already registered");
 
-        assert(
-            !resources_.contains(id)
-            &&
-            "Resource is already registered"
-        );
+        auto holder = std::make_unique<ResourceHolder<T>>(std::move(resource));
 
+        auto* result = holder.get();
 
-        auto holder =
-            std::make_unique<
-                ResourceHolder<T>
-            >(
-                std::move(resource)
-            );
-
-
-        auto* result =
-            holder.get();
-
-
-        resources_.emplace(
-            id,
-            std::move(holder)
-        );
-
+        resources_.emplace(id, std::move(holder));
 
         return result->get();
     }
 
-
-    template<Resource T>
-    auto remove() -> void
+    template <Resource T> auto remove() -> void
     {
-        resources_.erase(
-            TypeRegistry::id<T>()
-        );
+        resources_.erase(TypeRegistry::id<T>());
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
     auto has() const -> bool
     {
-        return resources_.contains(
-            TypeRegistry::id<T>()
-        );
+        return resources_.contains(TypeRegistry::id<T>());
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
     auto get() -> T&
     {
-        const auto iterator =
-            resources_.find(
-                TypeRegistry::id<T>()
-            );
+        const auto iterator = resources_.find(TypeRegistry::id<T>());
 
+        assert(iterator != resources_.end() && "Requested resource is not registered");
 
-        assert(
-            iterator != resources_.end()
-            &&
-            "Requested resource is not registered"
-        );
-
-
-        auto* holder =
-            static_cast<
-                ResourceHolder<T>*
-            >(
-                iterator->second.get()
-            );
-
+        auto* holder = static_cast<ResourceHolder<T>*>(iterator->second.get());
 
         return holder->get();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
     auto get() const -> const T&
     {
-        const auto iterator =
-            resources_.find(
-                TypeRegistry::id<T>()
-            );
+        const auto iterator = resources_.find(TypeRegistry::id<T>());
 
+        assert(iterator != resources_.end() && "Requested resource is not registered");
 
-        assert(
-            iterator != resources_.end()
-            &&
-            "Requested resource is not registered"
-        );
-
-
-        const auto* holder =
-            static_cast<
-                const ResourceHolder<T>*
-            >(
-                iterator->second.get()
-            );
-
+        const auto* holder = static_cast<const ResourceHolder<T>*>(iterator->second.get());
 
         return holder->get();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
     auto tryGet() -> T*
     {
-        const auto iterator =
-            resources_.find(
-                TypeRegistry::id<T>()
-            );
-
+        const auto iterator = resources_.find(TypeRegistry::id<T>());
 
         if (iterator == resources_.end())
         {
             return nullptr;
         }
 
-
-        auto* holder =
-            static_cast<
-                ResourceHolder<T>*
-            >(
-                iterator->second.get()
-            );
-
+        auto* holder = static_cast<ResourceHolder<T>*>(iterator->second.get());
 
         return &holder->get();
     }
 
-
-    template<Resource T>
+    template <Resource T>
     [[nodiscard]]
     auto tryGet() const -> const T*
     {
-        const auto iterator =
-            resources_.find(
-                TypeRegistry::id<T>()
-            );
-
+        const auto iterator = resources_.find(TypeRegistry::id<T>());
 
         if (iterator == resources_.end())
         {
             return nullptr;
         }
 
-
-        const auto* holder =
-            static_cast<
-                const ResourceHolder<T>*
-            >(
-                iterator->second.get()
-            );
-
+        const auto* holder = static_cast<const ResourceHolder<T>*>(iterator->second.get());
 
         return &holder->get();
     }
 
-
     [[nodiscard]]
-    auto size() const
-        -> std::size_t;
-
+    auto size() const -> std::size_t;
 
 private:
 
     ResourceMap resources_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_RESOURCE_RESOURCEREGISTRY_HPP

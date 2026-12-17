@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_ENTITY_ENTITY_HPP
+#define ECS_ENTITY_ENTITY_HPP
 
 #include "ECS/Core/Types.hpp"
 
@@ -7,10 +8,8 @@
 #include <cstdint>
 #include <functional>
 
-
 namespace ECS
 {
-
 
 struct Entity
 {
@@ -18,61 +17,40 @@ struct Entity
 
     Generation generation = 0;
 
-
     [[nodiscard]]
     constexpr auto isNull() const -> bool
     {
         return id == 0;
     }
 
-
     static constexpr auto null() -> Entity
     {
         return {};
     }
 
-
     auto operator<=>(const Entity&) const -> std::strong_ordering = default;
 };
 
-
-}
-
+} // namespace ECS
 
 namespace std
 {
 
-
-template<>
-struct hash<ECS::Entity>
+template <> struct hash<ECS::Entity>
 {
     [[nodiscard]]
     auto operator()(
         const ECS::Entity& entity
-    ) const noexcept
-        -> std::size_t
+    ) const noexcept -> std::size_t
     {
-        const auto id =
-            std::hash<std::uint32_t>{}(
-                entity.id
-            );
+        const auto id = std::hash<std::uint32_t>{}(entity.id);
 
+        const auto generation = std::hash<std::uint32_t>{}(entity.generation);
 
-        const auto generation =
-            std::hash<std::uint32_t>{}(
-                entity.generation
-            );
-
-
-        return id
-            ^ (
-                generation
-                + 0x9e3779b9
-                + (id << 6)
-                + (id >> 2)
-            );
+        return id ^ (generation + 0x9e3779b9 + (id << 6) + (id >> 2));
     }
 };
 
+} // namespace std
 
-}
+#endif // ECS_ENTITY_ENTITY_HPP

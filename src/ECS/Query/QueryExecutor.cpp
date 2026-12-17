@@ -1,60 +1,39 @@
 #include "ECS/Query/QueryExecutor.hpp"
+
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Query/QueryContext.hpp"
 #include "ECS/Query/QueryPlan.hpp"
 #include "ECS/Storage/IStorage.hpp"
-#include <cassert>
 
+#include <cassert>
 
 namespace ECS
 {
-
 
 auto QueryExecutor::execute(
     const QueryPlan& plan
 ) -> QueryContext
 {
-    const auto& definition =
-        plan.definition();
+    const auto& definition = plan.definition();
 
-
-    assert(
-        !definition.required.empty()
-        &&
-        "Query requires at least one component"
-    );
-
+    assert(!definition.required.empty() && "Query requires at least one component");
 
     const IStorage* selected = nullptr;
 
-
-    for (const auto& [type, storage] :
-         storages_.storages())
+    for (const auto& [type, storage] : storages_.storages())
     {
         if (!definition.required.test(type))
         {
             continue;
         }
 
-
-        if (
-            selected == nullptr
-            ||
-            storage->size()
-            <
-            selected->size()
-        )
+        if (selected == nullptr || storage->size() < selected->size())
         {
             selected = storage.get();
         }
     }
 
-
-    return QueryContext{
-        .plan = &plan,
-        .storage = selected
-    };
+    return QueryContext{.plan = &plan, .storage = selected};
 }
 
-
-}
+} // namespace ECS

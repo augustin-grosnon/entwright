@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_CORE_RESULT_HPP
+#define ECS_CORE_RESULT_HPP
 
 #include "ECS/Core/Error.hpp"
 
@@ -7,13 +8,10 @@
 #include <utility>
 #include <variant>
 
-
 namespace ECS
 {
 
-
-template<typename T, Error E>
-class Result
+template <typename T, Error E> class Result
 {
 public:
 
@@ -21,172 +19,102 @@ public:
         T value
     ) -> Result
     {
-        return Result(
-            std::in_place_index<0>,
-            std::move(value)
-        );
+        return Result(std::in_place_index<0>, std::move(value));
     }
-
 
     static auto failure(
         E error
     ) -> Result
     {
-        return Result(
-            std::in_place_index<1>,
-            std::move(error)
-        );
+        return Result(std::in_place_index<1>, std::move(error));
     }
 
-
     [[nodiscard]]
-    auto hasValue() const
-        -> bool
+    auto hasValue() const -> bool
     {
         return value_.index() == 0;
     }
 
-
     [[nodiscard]]
     explicit operator bool() const
     {
         return hasValue();
     }
 
-
     [[nodiscard]]
-    auto value()
-        -> T&
+    auto value() -> T&
     {
-        assert(
-            hasValue()
-            &&
-            "Result does not contain a value"
-        );
+        assert(hasValue() && "Result does not contain a value");
 
-
-        return std::get<0>(
-            value_
-        );
+        return std::get<0>(value_);
     }
 
-
     [[nodiscard]]
-    auto value() const
-        -> const T&
+    auto value() const -> const T&
     {
-        assert(
-            hasValue()
-            &&
-            "Result does not contain a value"
-        );
+        assert(hasValue() && "Result does not contain a value");
 
-
-        return std::get<0>(
-            value_
-        );
+        return std::get<0>(value_);
     }
 
-
     [[nodiscard]]
-    auto error()
-        -> E&
+    auto error() -> E&
     {
-        assert(
-            !hasValue()
-            &&
-            "Result does not contain an error"
-        );
+        assert(!hasValue() && "Result does not contain an error");
 
-
-        return std::get<1>(
-            value_
-        );
+        return std::get<1>(value_);
     }
 
-
     [[nodiscard]]
-    auto error() const
-        -> const E&
+    auto error() const -> const E&
     {
-        assert(
-            !hasValue()
-            &&
-            "Result does not contain an error"
-        );
+        assert(!hasValue() && "Result does not contain an error");
 
-
-        return std::get<1>(
-            value_
-        );
+        return std::get<1>(value_);
     }
-
 
 private:
 
-    template<typename... Args>
+    template <typename... Args>
     explicit Result(
-        std::in_place_index_t<0> /*unused*/,
-        Args&&... args
+        std::in_place_index_t<0> /*unused*/, Args&&... args
     )
-        :
-        value_(
-            std::in_place_index<0>,
-            std::forward<Args>(args)...
-        )
+        : value_(std::in_place_index<0>, std::forward<Args>(args)...)
     {
     }
 
-
-    template<typename... Args>
+    template <typename... Args>
     explicit Result(
-        std::in_place_index_t<1> /*unused*/,
-        Args&&... args
+        std::in_place_index_t<1> /*unused*/, Args&&... args
     )
-        :
-        value_(
-            std::in_place_index<1>,
-            std::forward<Args>(args)...
-        )
+        : value_(std::in_place_index<1>, std::forward<Args>(args)...)
     {
     }
-
 
     std::variant<T, E> value_;
 };
 
-
-template<Error E>
-class Result<void, E>
+template <Error E> class Result<void, E>
 {
 public:
 
-    static auto success()
-        -> Result
+    static auto success() -> Result
     {
-        return Result(
-            std::nullopt
-        );
+        return Result(std::nullopt);
     }
-
 
     static auto failure(
         E error
     ) -> Result
     {
-        return Result(
-            std::move(error)
-        );
+        return Result(std::move(error));
     }
 
-
     [[nodiscard]]
-    auto hasValue() const
-        -> bool
+    auto hasValue() const -> bool
     {
         return !error_.has_value();
     }
-
 
     [[nodiscard]]
     explicit operator bool() const
@@ -194,36 +122,21 @@ public:
         return hasValue();
     }
 
-
     [[nodiscard]]
-    auto error()
-        -> E&
+    auto error() -> E&
     {
-        assert(
-            !hasValue()
-            &&
-            "Result does not contain an error"
-        );
-
+        assert(!hasValue() && "Result does not contain an error");
 
         return *error_;
     }
 
-
     [[nodiscard]]
-    auto error() const
-        -> const E&
+    auto error() const -> const E&
     {
-        assert(
-            !hasValue()
-            &&
-            "Result does not contain an error"
-        );
-
+        assert(!hasValue() && "Result does not contain an error");
 
         return *error_;
     }
-
 
 private:
 
@@ -233,20 +146,16 @@ private:
     {
     }
 
-
     explicit Result(
         E error
     )
-        :
-        error_(
-            std::move(error)
-        )
+        : error_(std::move(error))
     {
     }
-
 
     std::optional<E> error_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_CORE_RESULT_HPP

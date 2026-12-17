@@ -1,152 +1,82 @@
-#include "ECS/Entity/Entity.hpp"
 #include "ECS/Relationship/RelationshipManager.hpp"
 
-#include <gtest/gtest.h>
+#include "ECS/Entity/Entity.hpp"
 
 #include <algorithm>
-
+#include <gtest/gtest.h>
 
 namespace
 {
 
-
 TEST(
-    RelationshipManagerTest,
-    ChildCanBeAssignedToParent
+    RelationshipManagerTest, ChildCanBeAssignedToParent
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    const ECS::Entity child{
-        .id = 2,
-        .generation = 0
-    };
+    const ECS::Entity child{.id = 2, .generation = 0};
 
-    relationships.setParent(
-        child,
-        parent
-    );
+    relationships.setParent(child, parent);
 
-    ASSERT_TRUE(
-        relationships.hasParent(child)
-    );
+    ASSERT_TRUE(relationships.hasParent(child));
 
-    EXPECT_EQ(
-        relationships.parent(child),
-        parent
-    );
+    EXPECT_EQ(relationships.parent(child), parent);
 
-    EXPECT_TRUE(
-        relationships.hasChildren(parent)
-    );
+    EXPECT_TRUE(relationships.hasChildren(parent));
 
     EXPECT_NE(
-        std::ranges::find(
-            relationships.children(parent),
-            child
-        ),
+        std::ranges::find(relationships.children(parent), child),
         relationships.children(parent).end()
     );
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    ChildCanBeDetached
+    RelationshipManagerTest, ChildCanBeDetached
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    const ECS::Entity child{
-        .id = 2,
-        .generation = 0
-    };
+    const ECS::Entity child{.id = 2, .generation = 0};
 
-    relationships.setParent(
-        child,
-        parent
-    );
+    relationships.setParent(child, parent);
 
-    relationships.detach(
-        child
-    );
+    relationships.detach(child);
 
-    EXPECT_FALSE(
-        relationships.hasParent(child)
-    );
+    EXPECT_FALSE(relationships.hasParent(child));
 
-    EXPECT_FALSE(
-        relationships.hasChildren(parent)
-    );
+    EXPECT_FALSE(relationships.hasChildren(parent));
 
-    EXPECT_TRUE(
-        relationships.children(parent).empty()
-    );
+    EXPECT_TRUE(relationships.children(parent).empty());
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    ChildCanChangeParent
+    RelationshipManagerTest, ChildCanChangeParent
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity firstParent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity firstParent{.id = 1, .generation = 0};
 
-    const ECS::Entity secondParent{
-        .id = 2,
-        .generation = 0
-    };
+    const ECS::Entity secondParent{.id = 2, .generation = 0};
 
-    const ECS::Entity child{
-        .id = 3,
-        .generation = 0
-    };
+    const ECS::Entity child{.id = 3, .generation = 0};
 
-    relationships.setParent(
-        child,
-        firstParent
-    );
+    relationships.setParent(child, firstParent);
 
-    relationships.setParent(
-        child,
-        secondParent
-    );
+    relationships.setParent(child, secondParent);
 
-    EXPECT_EQ(
-        relationships.parent(child),
-        secondParent
-    );
+    EXPECT_EQ(relationships.parent(child), secondParent);
 
-    EXPECT_TRUE(
-        relationships.children(firstParent).empty()
-    );
+    EXPECT_TRUE(relationships.children(firstParent).empty());
 
-    EXPECT_EQ(
-        relationships.children(secondParent).size(),
-        1
-    );
+    EXPECT_EQ(relationships.children(secondParent).size(), 1);
 
-    EXPECT_EQ(
-        relationships.children(secondParent).front(),
-        child
-    );
+    EXPECT_EQ(relationships.children(secondParent).front(), child);
 }
-
 
 // TEST(
 //     RelationshipManagerTest,
@@ -169,7 +99,6 @@ TEST(
 //         relationships.hasParent(entity)
 //     );
 // }
-
 
 // TEST(
 //     RelationshipManagerTest,
@@ -223,257 +152,135 @@ TEST(
 //     );
 // }
 
-
 TEST(
-    RelationshipManagerTest,
-    RemovingParentDetachesItsChildren
+    RelationshipManagerTest, RemovingParentDetachesItsChildren
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    const ECS::Entity firstChild{
-        .id = 2,
-        .generation = 0
-    };
+    const ECS::Entity firstChild{.id = 2, .generation = 0};
 
-    const ECS::Entity secondChild{
-        .id = 3,
-        .generation = 0
-    };
+    const ECS::Entity secondChild{.id = 3, .generation = 0};
 
-    relationships.setParent(
-        firstChild,
-        parent
-    );
+    relationships.setParent(firstChild, parent);
 
-    relationships.setParent(
-        secondChild,
-        parent
-    );
+    relationships.setParent(secondChild, parent);
 
-    relationships.remove(
-        parent
-    );
+    relationships.remove(parent);
 
-    EXPECT_FALSE(
-        relationships.hasChildren(parent)
-    );
+    EXPECT_FALSE(relationships.hasChildren(parent));
 
-    EXPECT_FALSE(
-        relationships.hasParent(firstChild)
-    );
+    EXPECT_FALSE(relationships.hasParent(firstChild));
 
-    EXPECT_FALSE(
-        relationships.hasParent(secondChild)
-    );
+    EXPECT_FALSE(relationships.hasParent(secondChild));
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    RemovingChildRemovesParentReference
+    RelationshipManagerTest, RemovingChildRemovesParentReference
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    const ECS::Entity child{
-        .id = 2,
-        .generation = 0
-    };
+    const ECS::Entity child{.id = 2, .generation = 0};
 
-    relationships.setParent(
-        child,
-        parent
-    );
+    relationships.setParent(child, parent);
 
-    relationships.remove(
-        child
-    );
+    relationships.remove(child);
 
-    EXPECT_FALSE(
-        relationships.hasParent(child)
-    );
+    EXPECT_FALSE(relationships.hasParent(child));
 
-    EXPECT_FALSE(
-        relationships.hasChildren(parent)
-    );
+    EXPECT_FALSE(relationships.hasChildren(parent));
 }
 
+TEST(
+    RelationshipManagerTest, UnknownEntityHasNoRelationships
+)
+{
+    ECS::RelationshipManager const relationships;
+
+    const ECS::Entity entity{.id = 42, .generation = 7};
+
+    EXPECT_FALSE(relationships.hasParent(entity));
+
+    EXPECT_FALSE(relationships.hasChildren(entity));
+
+    EXPECT_FALSE(relationships.parent(entity).has_value());
+
+    EXPECT_TRUE(relationships.children(entity).empty());
+}
 
 TEST(
-    RelationshipManagerTest,
-    UnknownEntityHasNoRelationships
+    RelationshipManagerTest, SettingSameParentTwiceDoesNotDuplicateChild
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity entity{
-        .id = 42,
-        .generation = 7
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    EXPECT_FALSE(
-        relationships.hasParent(entity)
-    );
+    const ECS::Entity child{.id = 2, .generation = 0};
 
-    EXPECT_FALSE(
-        relationships.hasChildren(entity)
-    );
+    relationships.setParent(child, parent);
 
-    EXPECT_FALSE(
-        relationships.parent(entity).has_value()
-    );
+    relationships.setParent(child, parent);
 
-    EXPECT_TRUE(
-        relationships.children(entity).empty()
-    );
+    EXPECT_EQ(relationships.parent(child), parent);
+
+    EXPECT_EQ(relationships.children(parent).size(), 1);
+
+    EXPECT_EQ(relationships.children(parent).front(), child);
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    SettingSameParentTwiceDoesNotDuplicateChild
+    RelationshipManagerTest, RemovingUnknownEntityIsSafe
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
+    const ECS::Entity entity{.id = 42, .generation = 7};
 
-    const ECS::Entity child{
-        .id = 2,
-        .generation = 0
-    };
-
-    relationships.setParent(
-        child,
-        parent
-    );
-
-    relationships.setParent(
-        child,
-        parent
-    );
-
-    EXPECT_EQ(
-        relationships.parent(child),
-        parent
-    );
-
-    EXPECT_EQ(
-        relationships.children(parent).size(),
-        1
-    );
-
-    EXPECT_EQ(
-        relationships.children(parent).front(),
-        child
-    );
+    EXPECT_NO_THROW(relationships.remove(entity));
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    RemovingUnknownEntityIsSafe
+    RelationshipManagerTest, DetachingUnknownEntityIsSafe
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity entity{
-        .id = 42,
-        .generation = 7
-    };
+    const ECS::Entity entity{.id = 42, .generation = 7};
 
-    EXPECT_NO_THROW(
-        relationships.remove(entity)
-    );
+    EXPECT_NO_THROW(relationships.detach(entity));
 }
 
-
 TEST(
-    RelationshipManagerTest,
-    DetachingUnknownEntityIsSafe
+    RelationshipManagerTest, RemovingChildPreservesOtherChildren
 )
 {
     ECS::RelationshipManager relationships;
 
-    const ECS::Entity entity{
-        .id = 42,
-        .generation = 7
-    };
+    const ECS::Entity parent{.id = 1, .generation = 0};
 
-    EXPECT_NO_THROW(
-        relationships.detach(entity)
-    );
+    const ECS::Entity firstChild{.id = 2, .generation = 0};
+
+    const ECS::Entity secondChild{.id = 3, .generation = 0};
+
+    relationships.setParent(firstChild, parent);
+
+    relationships.setParent(secondChild, parent);
+
+    relationships.remove(firstChild);
+
+    EXPECT_FALSE(relationships.hasParent(firstChild));
+
+    EXPECT_TRUE(relationships.hasParent(secondChild));
+
+    EXPECT_EQ(relationships.children(parent).size(), 1);
+
+    EXPECT_EQ(relationships.children(parent).front(), secondChild);
 }
 
-
-TEST(
-    RelationshipManagerTest,
-    RemovingChildPreservesOtherChildren
-)
-{
-    ECS::RelationshipManager relationships;
-
-    const ECS::Entity parent{
-        .id = 1,
-        .generation = 0
-    };
-
-    const ECS::Entity firstChild{
-        .id = 2,
-        .generation = 0
-    };
-
-    const ECS::Entity secondChild{
-        .id = 3,
-        .generation = 0
-    };
-
-    relationships.setParent(
-        firstChild,
-        parent
-    );
-
-    relationships.setParent(
-        secondChild,
-        parent
-    );
-
-    relationships.remove(
-        firstChild
-    );
-
-    EXPECT_FALSE(
-        relationships.hasParent(firstChild)
-    );
-
-    EXPECT_TRUE(
-        relationships.hasParent(secondChild)
-    );
-
-    EXPECT_EQ(
-        relationships.children(parent).size(),
-        1
-    );
-
-    EXPECT_EQ(
-        relationships.children(parent).front(),
-        secondChild
-    );
-}
-
-
-}
+} // namespace

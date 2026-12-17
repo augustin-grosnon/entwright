@@ -3,384 +3,203 @@
 
 #include <gtest/gtest.h>
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    SetParentIsDeferredUntilCommit
+    ECSCommandRelationshipTest, SetParentIsDeferredUntilCommit
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.commands().setParent(child, parent);
 
-    world.commands().setParent(
-        child,
-        parent
-    );
+    EXPECT_FALSE(world.parent(child).has_value());
 
-
-    EXPECT_FALSE(
-        world.parent(child).has_value()
-    );
-
-    EXPECT_TRUE(
-        world.children(parent).empty()
-    );
-
+    EXPECT_TRUE(world.children(parent).empty());
 
     world.commit();
 
+    EXPECT_EQ(world.parent(child), parent);
 
-    ASSERT_TRUE(
-        world.parent(child).has_value()
-    );
+    ASSERT_EQ(world.children(parent).size(), 1);
 
-    EXPECT_EQ(
-        *world.parent(child),
-        parent
-    );
-
-    ASSERT_EQ(
-        world.children(parent).size(),
-        1
-    );
-
-    EXPECT_EQ(
-        world.children(parent).front(),
-        child
-    );
+    EXPECT_EQ(world.children(parent).front(), child);
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    DetachIsDeferredUntilCommit
+    ECSCommandRelationshipTest, DetachIsDeferredUntilCommit
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.setParent(child, parent);
 
-    world.setParent(
-        child,
-        parent
-    );
+    world.commands().detach(child);
 
-    world.commands().detach(
-        child
-    );
-
-
-    ASSERT_TRUE(
-        world.parent(child).has_value()
-    );
-
+    ASSERT_TRUE(world.parent(child).has_value());
 
     world.commit();
 
+    EXPECT_FALSE(world.parent(child).has_value());
 
-    EXPECT_FALSE(
-        world.parent(child).has_value()
-    );
-
-    EXPECT_TRUE(
-        world.children(parent).empty()
-    );
+    EXPECT_TRUE(world.children(parent).empty());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    SetParentThenDetachExecutesInOrder
+    ECSCommandRelationshipTest, SetParentThenDetachExecutesInOrder
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.commands().setParent(child, parent);
 
-    world.commands().setParent(
-        child,
-        parent
-    );
-
-    world.commands().detach(
-        child
-    );
-
+    world.commands().detach(child);
 
     world.commit();
 
+    EXPECT_FALSE(world.parent(child).has_value());
 
-    EXPECT_FALSE(
-        world.parent(child).has_value()
-    );
-
-    EXPECT_TRUE(
-        world.children(parent).empty()
-    );
+    EXPECT_TRUE(world.children(parent).empty());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    DetachThenSetParentExecutesInOrder
+    ECSCommandRelationshipTest, DetachThenSetParentExecutesInOrder
 )
 {
     ECS::World world;
 
-    const auto firstParent =
-        world.create();
+    const auto firstParent = world.create();
 
-    const auto secondParent =
-        world.create();
+    const auto secondParent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.setParent(child, firstParent);
 
-    world.setParent(
-        child,
-        firstParent
-    );
+    world.commands().detach(child);
 
-
-    world.commands().detach(
-        child
-    );
-
-    world.commands().setParent(
-        child,
-        secondParent
-    );
-
+    world.commands().setParent(child, secondParent);
 
     world.commit();
 
+    EXPECT_EQ(world.parent(child), secondParent);
 
-    ASSERT_TRUE(
-        world.parent(child).has_value()
-    );
+    EXPECT_TRUE(world.children(firstParent).empty());
 
-    EXPECT_EQ(
-        *world.parent(child),
-        secondParent
-    );
+    ASSERT_EQ(world.children(secondParent).size(), 1);
 
-    EXPECT_TRUE(
-        world.children(firstParent).empty()
-    );
-
-    ASSERT_EQ(
-        world.children(secondParent).size(),
-        1
-    );
-
-    EXPECT_EQ(
-        world.children(secondParent).front(),
-        child
-    );
+    EXPECT_EQ(world.children(secondParent).front(), child);
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    SetParentForInvalidChildIsSafe
+    ECSCommandRelationshipTest, SetParentForInvalidChildIsSafe
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.destroy(child);
 
-    world.destroy(
-        child
-    );
+    world.commands().setParent(child, parent);
 
+    EXPECT_NO_THROW(world.commit());
 
-    world.commands().setParent(
-        child,
-        parent
-    );
-
-
-    EXPECT_NO_THROW(
-        world.commit()
-    );
-
-    EXPECT_TRUE(
-        world.children(parent).empty()
-    );
+    EXPECT_TRUE(world.children(parent).empty());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    SetParentForInvalidParentIsSafe
+    ECSCommandRelationshipTest, SetParentForInvalidParentIsSafe
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.destroy(parent);
 
-    world.destroy(
-        parent
-    );
+    world.commands().setParent(child, parent);
 
+    EXPECT_NO_THROW(world.commit());
 
-    world.commands().setParent(
-        child,
-        parent
-    );
-
-
-    EXPECT_NO_THROW(
-        world.commit()
-    );
-
-    EXPECT_FALSE(
-        world.parent(child).has_value()
-    );
+    EXPECT_FALSE(world.parent(child).has_value());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    DestroyChildRemovesParentRelationship
+    ECSCommandRelationshipTest, DestroyChildRemovesParentRelationship
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto child =
-        world.create();
+    const auto child = world.create();
 
+    world.setParent(child, parent);
 
-    world.setParent(
-        child,
-        parent
-    );
-
-    world.commands().destroy(
-        child
-    );
-
+    world.commands().destroy(child);
 
     world.commit();
 
+    EXPECT_FALSE(world.isValid(child));
 
-    EXPECT_FALSE(
-        world.isValid(child)
-    );
-
-    EXPECT_TRUE(
-        world.children(parent).empty()
-    );
+    EXPECT_TRUE(world.children(parent).empty());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    DestroyParentDetachesChildren
+    ECSCommandRelationshipTest, DestroyParentDetachesChildren
 )
 {
     ECS::World world;
 
-    const auto parent =
-        world.create();
+    const auto parent = world.create();
 
-    const auto firstChild =
-        world.create();
+    const auto firstChild = world.create();
 
-    const auto secondChild =
-        world.create();
+    const auto secondChild = world.create();
 
+    world.setParent(firstChild, parent);
 
-    world.setParent(
-        firstChild,
-        parent
-    );
+    world.setParent(secondChild, parent);
 
-    world.setParent(
-        secondChild,
-        parent
-    );
-
-
-    world.commands().destroy(
-        parent
-    );
-
+    world.commands().destroy(parent);
 
     world.commit();
 
+    EXPECT_FALSE(world.isValid(parent));
 
-    EXPECT_FALSE(
-        world.isValid(parent)
-    );
+    EXPECT_FALSE(world.parent(firstChild).has_value());
 
-    EXPECT_FALSE(
-        world.parent(firstChild).has_value()
-    );
-
-    EXPECT_FALSE(
-        world.parent(secondChild).has_value()
-    );
+    EXPECT_FALSE(world.parent(secondChild).has_value());
 }
 
-
 TEST(
-    ECSCommandRelationshipTest,
-    SelfParentIsRejected
+    ECSCommandRelationshipTest, SelfParentIsRejected
 )
 {
     ECS::World world;
 
-    const auto entity =
-        world.create();
+    const auto entity = world.create();
 
+    world.commands().setParent(entity, entity);
 
-    world.commands().setParent(
-        entity,
-        entity
-    );
+    EXPECT_NO_THROW(world.commit());
 
+    EXPECT_FALSE(world.parent(entity).has_value());
 
-    EXPECT_NO_THROW(
-        world.commit()
-    );
-
-
-    EXPECT_FALSE(
-        world.parent(entity).has_value()
-    );
-
-    EXPECT_TRUE(
-        world.children(entity).empty()
-    );
+    EXPECT_TRUE(world.children(entity).empty());
 }

@@ -2,10 +2,8 @@
 
 #include <cstddef>
 
-
 namespace ECS
 {
-
 
 auto EventBus::clear() -> void
 {
@@ -17,17 +15,14 @@ auto EventBus::clear() -> void
     }
 }
 
-
 auto EventBus::empty() const -> bool
 {
     return size() == 0;
 }
 
-
 auto EventBus::size() const -> std::size_t
 {
     std::size_t count = 0;
-
 
     for (const auto& [type, storage] : events_)
     {
@@ -36,9 +31,7 @@ auto EventBus::size() const -> std::size_t
         count += storage->size();
     }
 
-
     return count;
 }
 
-
-}
+} // namespace ECS

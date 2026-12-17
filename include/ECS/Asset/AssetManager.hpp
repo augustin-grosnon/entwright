@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_ASSET_ASSETMANAGER_HPP
+#define ECS_ASSET_ASSETMANAGER_HPP
 
 #include "ECS/Asset/Asset.hpp"
 #include "ECS/Asset/AssetError.hpp"
@@ -11,10 +12,8 @@
 #include <filesystem>
 #include <utility>
 
-
 namespace ECS
 {
-
 
 class AssetManager
 {
@@ -22,193 +21,128 @@ public:
 
     AssetManager() = default;
 
-    AssetManager(
-        const AssetManager&
-    ) = delete;
+    AssetManager(const AssetManager&) = delete;
 
-    AssetManager(
-        AssetManager&&
-    ) noexcept = default;
+    AssetManager(AssetManager&&) noexcept = default;
 
-    auto operator=(
-        const AssetManager&
-    ) -> AssetManager& = delete;
+    auto operator=(const AssetManager&) -> AssetManager& = delete;
 
-    auto operator=(
-        AssetManager&&
-    ) noexcept -> AssetManager& = default;
+    auto operator=(AssetManager&&) noexcept -> AssetManager& = default;
 
     ~AssetManager() = default;
 
-
-    template<Asset T, typename... Args>
+    template <Asset T, typename... Args>
     [[nodiscard]]
     auto add(
         Args&&... args
     ) -> AssetHandle<T>
     {
-        return registry_.add<T>(
-            std::forward<Args>(args)...
-        );
+        return registry_.add<T>(std::forward<Args>(args)...);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto add(
         T asset
     ) -> AssetHandle<T>
     {
-        return registry_.add<T>(
-            std::move(asset)
-        );
+        return registry_.add<T>(std::move(asset));
     }
 
-
-    template<Asset T>
+    template <Asset T>
     auto unload(
         AssetHandle<T> handle
     ) -> void
     {
-        registry_.remove(
-            handle
-        );
+        registry_.remove(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto isValid(
         AssetHandle<T> handle
     ) const -> bool
     {
-        return registry_.isValid(
-            handle
-        );
+        return registry_.isValid(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto get(
         AssetHandle<T> handle
     ) -> T&
     {
-        return registry_.get(
-            handle
-        );
+        return registry_.get(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto get(
         AssetHandle<T> handle
     ) const -> const T&
     {
-        return registry_.get(
-            handle
-        );
+        return registry_.get(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryGet(
         AssetHandle<T> handle
     ) -> T*
     {
-        return registry_.tryGet(
-            handle
-        );
+        return registry_.tryGet(handle);
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryGet(
         AssetHandle<T> handle
     ) const -> const T*
     {
-        return registry_.tryGet(
-            handle
-        );
+        return registry_.tryGet(handle);
     }
 
-
-    template<Asset T, typename Loader>
-    requires AssetLoaderFor<T, Loader>
+    template <Asset T, typename Loader>
+        requires AssetLoaderFor<T, Loader>
     auto registerLoader(
         Loader loader
     ) -> void
     {
-        loader_.registerLoader<T>(
-            std::move(loader)
-        );
+        loader_.registerLoader<T>(std::move(loader));
     }
 
-
-    template<Asset T>
-    auto unregisterLoader()
-        -> void
+    template <Asset T> auto unregisterLoader() -> void
     {
         loader_.unregisterLoader<T>();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
-    auto hasLoader() const
-        -> bool
+    auto hasLoader() const -> bool
     {
         return loader_.hasLoader<T>();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto load(
         const std::filesystem::path& path
-    )
-        -> Result<
-            AssetHandle<T>,
-            AssetError
-        >
+    ) -> Result<AssetHandle<T>, AssetError>
     {
-        auto result =
-            loader_.load<T>(
-                path
-            );
-
+        auto result = loader_.load<T>(path);
 
         if (!result)
         {
-            return Result<
-                AssetHandle<T>,
-                AssetError
-            >::failure(
-                result.error()
-            );
+            return Result<AssetHandle<T>, AssetError>::failure(result.error());
         }
 
-
-        return Result<
-            AssetHandle<T>,
-            AssetError
-        >::success(
-            registry_.add<T>(
-                std::move(
-                    result.value()
-                )
-            )
+        return Result<AssetHandle<T>, AssetError>::success(
+            registry_.add<T>(std::move(result.value()))
         );
     }
 
-
     [[nodiscard]]
-    auto size() const
-        -> std::size_t;
-
+    auto size() const -> std::size_t;
 
 private:
 
@@ -217,5 +151,6 @@ private:
     AssetLoader loader_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_ASSET_ASSETMANAGER_HPP

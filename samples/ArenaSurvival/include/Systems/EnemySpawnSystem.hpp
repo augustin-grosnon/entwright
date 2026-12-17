@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SYSTEMS_ENEMYSPAWNSYSTEM_HPP
+#define SYSTEMS_ENEMYSPAWNSYSTEM_HPP
 
 #include "Components/Enemy.hpp"
 #include "Components/Position.hpp"
@@ -7,10 +8,8 @@
 
 #include <raylib.h>
 
-
 namespace ArenaSurvival
 {
-
 
 struct EnemySpawnSystem
 {
@@ -20,8 +19,7 @@ struct EnemySpawnSystem
     {
         static float timer = 0.0F;
 
-        timer +=
-            context.deltaTime();
+        timer += context.deltaTime();
 
         if (timer < 1.0F)
         {
@@ -30,11 +28,7 @@ struct EnemySpawnSystem
 
         timer = 0.0F;
 
-        const auto side =
-            GetRandomValue(
-                0,
-                3
-            );
+        const auto side = GetRandomValue(0, 3);
 
         float x = 0.0F;
         float y = 0.0F;
@@ -43,70 +37,37 @@ struct EnemySpawnSystem
         {
         case 0:
             x = -20.0F;
-            y = static_cast<float>(
-                GetRandomValue(
-                    0,
-                    720
-                )
-            );
+            y = static_cast<float>(GetRandomValue(0, 720));
             break;
 
         case 1:
             x = 1300.0F;
-            y = static_cast<float>(
-                GetRandomValue(
-                    0,
-                    720
-                )
-            );
+            y = static_cast<float>(GetRandomValue(0, 720));
             break;
 
         case 2:
-            x = static_cast<float>(
-                GetRandomValue(
-                    0,
-                    1280
-                )
-            );
+            x = static_cast<float>(GetRandomValue(0, 1280));
             y = -20.0F;
             break;
 
         default:
-            x = static_cast<float>(
-                GetRandomValue(
-                    0,
-                    1280
-                )
-            );
+            x = static_cast<float>(GetRandomValue(0, 1280));
             y = 740.0F;
             break;
         }
 
-        auto& commands =
-            context.commands();
+        auto& commands = context.commands();
 
-        const auto entity =
-            context.createEntity();
+        const auto entity = context.createEntity();
 
-        commands.add(
-            entity,
-            Enemy{}
-        );
+        commands.add(entity, Enemy{});
 
-        commands.add(
-            entity,
-            Position{
-                .x = x,
-                .y = y
-            }
-        );
+        commands.add(entity, Position{.x = x, .y = y});
 
-        commands.add(
-            entity,
-            Velocity{}
-        );
+        commands.add(entity, Velocity{});
     }
 };
 
+} // namespace ArenaSurvival
 
-}
+#endif // SYSTEMS_ENEMYSPAWNSYSTEM_HPP

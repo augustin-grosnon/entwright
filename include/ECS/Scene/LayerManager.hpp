@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_SCENE_LAYERMANAGER_HPP
+#define ECS_SCENE_LAYERMANAGER_HPP
 
 #include "ECS/Scene/Layer.hpp"
 
@@ -9,10 +10,8 @@
 #include <unordered_map>
 #include <vector>
 
-
 namespace ECS
 {
-
 
 class LayerManager
 {
@@ -25,73 +24,42 @@ private:
         std::string name;
     };
 
-
 public:
 
     LayerManager();
 
+    LayerManager(const LayerManager&) = delete;
 
-    LayerManager(
-        const LayerManager&
-    ) = delete;
+    LayerManager(LayerManager&&) noexcept = default;
 
+    auto operator=(const LayerManager&) -> LayerManager& = delete;
 
-    LayerManager(
-        LayerManager&&
-    ) noexcept = default;
-
-
-    auto operator=(
-        const LayerManager&
-    ) -> LayerManager& = delete;
-
-
-    auto operator=(
-        LayerManager&&
-    ) noexcept -> LayerManager& = default;
-
+    auto operator=(LayerManager&&) noexcept -> LayerManager& = default;
 
     ~LayerManager() = default;
 
+    [[nodiscard]]
+    auto create(std::string name) -> LayerID;
 
     [[nodiscard]]
-    auto create(
-        std::string name
-    ) -> LayerID;
-
+    auto isValid(LayerID layer) const -> bool;
 
     [[nodiscard]]
-    auto isValid(
-        LayerID layer
-    ) const -> bool;
-
+    auto find(std::string_view name) const -> LayerID;
 
     [[nodiscard]]
-    auto find(
-        std::string_view name
-    ) const -> LayerID;
-
+    auto name(LayerID layer) const -> std::string_view;
 
     [[nodiscard]]
-    auto name(
-        LayerID layer
-    ) const -> std::string_view;
-
-
-    [[nodiscard]]
-    auto size() const
-        -> std::size_t;
-
+    auto size() const -> std::size_t;
 
 private:
 
     std::vector<LayerEntry> layers_;
 
-    std::unordered_map<
-        std::string,
-        LayerID
-    > idsByName_;
+    std::unordered_map<std::string, LayerID> idsByName_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_SCENE_LAYERMANAGER_HPP

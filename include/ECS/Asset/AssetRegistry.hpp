@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_ASSET_ASSETREGISTRY_HPP
+#define ECS_ASSET_ASSETREGISTRY_HPP
 
 #include "ECS/Asset/Asset.hpp"
 #include "ECS/Asset/AssetHandle.hpp"
@@ -13,10 +14,8 @@
 #include <utility>
 #include <vector>
 
-
 namespace ECS
 {
-
 
 class AssetRegistry
 {
@@ -31,103 +30,59 @@ private:
         AssetGeneration generation = 1;
     };
 
-
 public:
 
     AssetRegistry() = default;
 
-    AssetRegistry(
-        const AssetRegistry&
-    ) = delete;
+    AssetRegistry(const AssetRegistry&) = delete;
 
-    AssetRegistry(
-        AssetRegistry&&
-    ) noexcept = default;
+    AssetRegistry(AssetRegistry&&) noexcept = default;
 
-    auto operator=(
-        const AssetRegistry&
-    ) -> AssetRegistry& = delete;
+    auto operator=(const AssetRegistry&) -> AssetRegistry& = delete;
 
-    auto operator=(
-        AssetRegistry&&
-    ) noexcept -> AssetRegistry& = default;
+    auto operator=(AssetRegistry&&) noexcept -> AssetRegistry& = default;
 
     ~AssetRegistry() = default;
 
-
-    template<Asset T, typename... Args>
+    template <Asset T, typename... Args>
     [[nodiscard]]
     auto add(
         Args&&... args
     ) -> AssetHandle<T>
     {
-        auto holder =
-            std::make_unique<
-                AssetHolder<T>
-            >(
-                std::forward<Args>(args)...
-            );
+        auto holder = std::make_unique<AssetHolder<T>>(std::forward<Args>(args)...);
 
+        const auto index = acquireSlot();
 
-        const auto index =
-            acquireSlot();
+        auto& entry = assets_[index];
 
+        entry.asset = std::move(holder);
 
-        auto& entry =
-            assets_[index];
+        entry.type = TypeRegistry::id<T>();
 
-
-        entry.asset =
-            std::move(holder);
-
-        entry.type =
-            TypeRegistry::id<T>();
-
-
-        return AssetHandle<T>{
-            index,
-            entry.generation
-        };
+        return AssetHandle<T>{index, entry.generation};
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto add(
         T asset
     ) -> AssetHandle<T>
     {
-        auto holder =
-            std::make_unique<
-                AssetHolder<T>
-            >(
-                std::move(asset)
-            );
+        auto holder = std::make_unique<AssetHolder<T>>(std::move(asset));
 
+        const auto index = acquireSlot();
 
-        const auto index =
-            acquireSlot();
+        auto& entry = assets_[index];
 
+        entry.asset = std::move(holder);
 
-        auto& entry =
-            assets_[index];
+        entry.type = TypeRegistry::id<T>();
 
-
-        entry.asset =
-            std::move(holder);
-
-        entry.type =
-            TypeRegistry::id<T>();
-
-
-        return AssetHandle<T>{
-            index,
-            entry.generation
-        };
+        return AssetHandle<T>{index, entry.generation};
     }
 
-
-    template<Asset T>
+    template <Asset T>
     auto remove(
         AssetHandle<T> handle
     ) -> void
@@ -137,29 +92,21 @@ public:
             return;
         }
 
-
-        auto& entry =
-            assets_[handle.index()];
-
+        auto& entry = assets_[handle.index()];
 
         entry.asset.reset();
 
         ++entry.generation;
-
 
         if (entry.generation == 0)
         {
             entry.generation = 1;
         }
 
-
-        freeSlots_.push_back(
-            handle.index()
-        );
+        freeSlots_.push_back(handle.index());
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto isValid(
         AssetHandle<T> handle
@@ -170,91 +117,48 @@ public:
             return false;
         }
 
-
-        if (
-            handle.index()
-            >=
-            assets_.size()
-        )
+        if (handle.index() >= assets_.size())
         {
             return false;
         }
 
+        const auto& entry = assets_[handle.index()];
 
-        const auto& entry =
-            assets_[handle.index()];
-
-
-        return
-            entry.asset != nullptr
-            &&
-            entry.generation ==
-                handle.generation()
-            &&
-            entry.type ==
-                TypeRegistry::id<T>();
+        return entry.asset != nullptr && entry.generation == handle.generation() &&
+               entry.type == TypeRegistry::id<T>();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto get(
         AssetHandle<T> handle
     ) -> T&
     {
-        assert(
-            isValid(handle)
-            &&
-            "Requested asset handle is invalid"
-        );
+        assert(isValid(handle) && "Requested asset handle is invalid");
 
+        auto& entry = assets_[handle.index()];
 
-        auto& entry =
-            assets_[handle.index()];
-
-
-        auto* holder =
-            static_cast<
-                AssetHolder<T>*
-            >(
-                entry.asset.get()
-            );
-
+        auto* holder = static_cast<AssetHolder<T>*>(entry.asset.get());
 
         return holder->get();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto get(
         AssetHandle<T> handle
     ) const -> const T&
     {
-        assert(
-            isValid(handle)
-            &&
-            "Requested asset handle is invalid"
-        );
+        assert(isValid(handle) && "Requested asset handle is invalid");
 
+        const auto& entry = assets_[handle.index()];
 
-        const auto& entry =
-            assets_[handle.index()];
-
-
-        const auto* holder =
-            static_cast<
-                const AssetHolder<T>*
-            >(
-                entry.asset.get()
-            );
-
+        const auto* holder = static_cast<const AssetHolder<T>*>(entry.asset.get());
 
         return holder->get();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryGet(
         AssetHandle<T> handle
@@ -265,24 +169,14 @@ public:
             return nullptr;
         }
 
+        auto& entry = assets_[handle.index()];
 
-        auto& entry =
-            assets_[handle.index()];
-
-
-        auto* holder =
-            static_cast<
-                AssetHolder<T>*
-            >(
-                entry.asset.get()
-            );
-
+        auto* holder = static_cast<AssetHolder<T>*>(entry.asset.get());
 
         return &holder->get();
     }
 
-
-    template<Asset T>
+    template <Asset T>
     [[nodiscard]]
     auto tryGet(
         AssetHandle<T> handle
@@ -293,39 +187,26 @@ public:
             return nullptr;
         }
 
+        const auto& entry = assets_[handle.index()];
 
-        const auto& entry =
-            assets_[handle.index()];
-
-
-        const auto* holder =
-            static_cast<
-                const AssetHolder<T>*
-            >(
-                entry.asset.get()
-            );
-
+        const auto* holder = static_cast<const AssetHolder<T>*>(entry.asset.get());
 
         return &holder->get();
     }
 
-
     [[nodiscard]]
-    auto size() const
-        -> std::size_t;
-
+    auto size() const -> std::size_t;
 
 private:
 
     [[nodiscard]]
-    auto acquireSlot()
-        -> AssetIndex;
-
+    auto acquireSlot() -> AssetIndex;
 
     std::vector<AssetEntry> assets_;
 
     std::vector<AssetIndex> freeSlots_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_ASSET_ASSETREGISTRY_HPP

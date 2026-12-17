@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SYSTEMS_RENDERSYSTEM_HPP
+#define SYSTEMS_RENDERSYSTEM_HPP
 
 #include "Components/Enemy.hpp"
 #include "Components/Player.hpp"
@@ -7,10 +8,8 @@
 
 #include <raylib.h>
 
-
 namespace ArenaSurvival
 {
-
 
 struct RenderSystem
 {
@@ -28,41 +27,27 @@ private:
         ECS::SystemContext& context
     ) -> void
     {
-        auto playerQuery =
-            context.query<Player, Position>()
-                .build();
+        auto playerQuery = context.query<Player, Position>().build();
 
         for (auto [player, position] : playerQuery)
         {
-            DrawCircle(
-                static_cast<int>(position.x),
-                static_cast<int>(position.y),
-                20.0F,
-                BLUE
-            );
+            DrawCircle(static_cast<int>(position.x), static_cast<int>(position.y), 20.0F, BLUE);
         }
     }
-
 
     static auto renderEnemy(
         ECS::SystemContext& context
     ) -> void
     {
-        auto enemyQuery =
-            context.query<Enemy, Position>()
-                .build();
+        auto enemyQuery = context.query<Enemy, Position>().build();
 
         for (auto [enemy, position] : enemyQuery)
         {
-            DrawCircle(
-                static_cast<int>(position.x),
-                static_cast<int>(position.y),
-                15.0F,
-                RED
-            );
+            DrawCircle(static_cast<int>(position.x), static_cast<int>(position.y), 15.0F, RED);
         }
     }
 };
 
+} // namespace ArenaSurvival
 
-}
+#endif // SYSTEMS_RENDERSYSTEM_HPP

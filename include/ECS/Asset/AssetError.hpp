@@ -1,11 +1,10 @@
-#pragma once
+#ifndef ECS_ASSET_ASSETERROR_HPP
+#define ECS_ASSET_ASSETERROR_HPP
 
 #include <cstdint>
 
-
 namespace ECS
 {
-
 
 enum class AssetError : std::uint8_t
 {
@@ -20,5 +19,6 @@ enum class AssetError : std::uint8_t
     LoaderNotRegistered
 };
 
-
 }
+
+#endif // ECS_ASSET_ASSETERROR_HPP

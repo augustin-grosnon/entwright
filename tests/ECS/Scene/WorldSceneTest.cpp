@@ -3,142 +3,81 @@
 
 #include <gtest/gtest.h>
 
-
 namespace
 {
 
-
 TEST(
-    WorldSceneTest,
-    EntityCanBeAssignedToScene
+    WorldSceneTest, EntityCanBeAssignedToScene
 )
 {
     ECS::World world;
 
-    const auto scene =
-        world.scenes().create();
+    const auto scene = world.scenes().create();
 
-    const auto entity =
-        world.create();
+    const auto entity = world.create();
 
-    world.setScene(
-        entity,
-        scene
-    );
+    world.setScene(entity, scene);
 
-    ASSERT_TRUE(
-        world.scene(entity).has_value()
-    );
+    EXPECT_EQ(world.scene(entity), scene);
 
-    EXPECT_EQ(
-        world.scene(entity).value(),
-        scene
-    );
+    ASSERT_EQ(world.scenes().entities(scene).size(), 1);
 
-    ASSERT_EQ(
-        world.scenes().entities(scene).size(),
-        1
-    );
-
-    EXPECT_EQ(
-        world.scenes().entities(scene).front(),
-        entity
-    );
+    EXPECT_EQ(world.scenes().entities(scene).front(), entity);
 }
 
-
 TEST(
-    WorldSceneTest,
-    InvalidEntityCannotBeAssignedToScene
+    WorldSceneTest, InvalidEntityCannotBeAssignedToScene
 )
 {
     ECS::World world;
 
-    const auto scene =
-        world.scenes().create();
+    const auto scene = world.scenes().create();
 
-    const auto entity =
-        world.create();
+    const auto entity = world.create();
 
-    world.destroy(
-        entity
-    );
+    world.destroy(entity);
 
-    world.setScene(
-        entity,
-        scene
-    );
+    world.setScene(entity, scene);
 
-    EXPECT_FALSE(
-        world.scene(entity).has_value()
-    );
+    EXPECT_FALSE(world.scene(entity).has_value());
 
-    EXPECT_TRUE(
-        world.scenes().entities(scene).empty()
-    );
+    EXPECT_TRUE(world.scenes().entities(scene).empty());
 }
 
-
 TEST(
-    WorldSceneTest,
-    InvalidSceneDoesNotChangeAssignment
+    WorldSceneTest, InvalidSceneDoesNotChangeAssignment
 )
 {
     ECS::World world;
 
-    const auto scene =
-        world.scenes().create();
+    const auto scene = world.scenes().create();
 
-    const auto entity =
-        world.create();
+    const auto entity = world.create();
 
-    world.setScene(
-        entity,
-        scene
-    );
+    world.setScene(entity, scene);
 
-    world.setScene(
-        entity,
-        ECS::SceneHandle{}
-    );
+    world.setScene(entity, ECS::SceneHandle{});
 
-    EXPECT_EQ(
-        world.scene(entity),
-        scene
-    );
+    EXPECT_EQ(world.scene(entity), scene);
 }
 
-
 TEST(
-    WorldSceneTest,
-    DestroyingEntityRemovesSceneMembership
+    WorldSceneTest, DestroyingEntityRemovesSceneMembership
 )
 {
     ECS::World world;
 
-    const auto scene =
-        world.scenes().create();
+    const auto scene = world.scenes().create();
 
-    const auto entity =
-        world.create();
+    const auto entity = world.create();
 
-    world.setScene(
-        entity,
-        scene
-    );
+    world.setScene(entity, scene);
 
-    world.destroy(
-        entity
-    );
+    world.destroy(entity);
 
-    EXPECT_FALSE(
-        world.scene(entity).has_value()
-    );
+    EXPECT_FALSE(world.scene(entity).has_value());
 
-    EXPECT_TRUE(
-        world.scenes().entities(scene).empty()
-    );
+    EXPECT_TRUE(world.scenes().entities(scene).empty());
 }
 
-
-}
+} // namespace

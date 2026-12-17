@@ -1,19 +1,17 @@
-#pragma once
+#ifndef ECS_SCENE_SCENEHANDLE_HPP
+#define ECS_SCENE_SCENEHANDLE_HPP
 
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <limits>
 
-
 namespace ECS
 {
-
 
 using SceneIndex = std::uint32_t;
 
 using SceneGeneration = std::uint32_t;
-
 
 class SceneHandle
 {
@@ -21,50 +19,35 @@ public:
 
     constexpr SceneHandle() = default;
 
-
     constexpr SceneHandle(
-        SceneIndex index,
-        SceneGeneration generation
+        SceneIndex index, SceneGeneration generation
     )
-        :
-        index_(index),
-        generation_(generation)
+        : index_(index)
+        , generation_(generation)
     {
     }
 
-
     [[nodiscard]]
-    constexpr auto index() const
-        -> SceneIndex
+    constexpr auto index() const -> SceneIndex
     {
         return index_;
     }
 
-
     [[nodiscard]]
-    constexpr auto generation() const
-        -> SceneGeneration
+    constexpr auto generation() const -> SceneGeneration
     {
         return generation_;
     }
 
-
     [[nodiscard]]
-    constexpr auto valid() const
-        -> bool
+    constexpr auto valid() const -> bool
     {
         return index_ != invalidIndex;
     }
 
+    constexpr auto operator==(const SceneHandle&) const -> bool = default;
 
-    constexpr auto operator==(
-        const SceneHandle&
-    ) const -> bool = default;
-
-
-    static constexpr SceneIndex invalidIndex =
-        std::numeric_limits<SceneIndex>::max();
-
+    static constexpr SceneIndex invalidIndex = std::numeric_limits<SceneIndex>::max();
 
 private:
 
@@ -73,44 +56,26 @@ private:
     SceneGeneration generation_ = 0;
 };
 
-
-}
-
+} // namespace ECS
 
 namespace std
 {
 
-
-template<>
-struct hash<ECS::SceneHandle>
+template <> struct hash<ECS::SceneHandle>
 {
     [[nodiscard]]
     auto operator()(
         ECS::SceneHandle handle
-    ) const noexcept
-        -> std::size_t
+    ) const noexcept -> std::size_t
     {
-        const auto index =
-            std::hash<ECS::SceneIndex>{}(
-                handle.index()
-            );
+        const auto index = std::hash<ECS::SceneIndex>{}(handle.index());
 
+        const auto generation = std::hash<ECS::SceneGeneration>{}(handle.generation());
 
-        const auto generation =
-            std::hash<ECS::SceneGeneration>{}(
-                handle.generation()
-            );
-
-
-        return index
-            ^ (
-                generation
-                + 0x9e3779b9
-                + (index << 6)
-                + (index >> 2)
-            );
+        return index ^ (generation + 0x9e3779b9 + (index << 6) + (index >> 2));
     }
 };
 
+} // namespace std
 
-}
+#endif // ECS_SCENE_SCENEHANDLE_HPP

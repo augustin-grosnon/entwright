@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_QUERY_QUERYDEFINITION_HPP
+#define ECS_QUERY_QUERYDEFINITION_HPP
 
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Entity/Entity.hpp"
@@ -11,10 +12,8 @@
 #include <optional>
 #include <type_traits>
 
-
 namespace ECS
 {
-
 
 enum class QueryRelationshipFilter : std::uint8_t
 {
@@ -24,7 +23,6 @@ enum class QueryRelationshipFilter : std::uint8_t
     WithChildren,
     OnlyChildOf
 };
-
 
 struct QueryDefinition
 {
@@ -38,25 +36,17 @@ struct QueryDefinition
 
     std::optional<SceneHandle> scene;
 
-    QueryRelationshipFilter relationship =
-        QueryRelationshipFilter::None;
+    QueryRelationshipFilter relationship = QueryRelationshipFilter::None;
 
     std::optional<Entity> parent;
 
-
     [[nodiscard]]
-    auto operator==(
-        const QueryDefinition&
-    ) const -> bool = default;
-
+    auto operator==(const QueryDefinition&) const -> bool = default;
 
     [[nodiscard]]
     auto isValid() const -> bool
     {
-        if (
-            relationship ==
-            QueryRelationshipFilter::OnlyChildOf
-        )
+        if (relationship == QueryRelationshipFilter::OnlyChildOf)
         {
             return parent.has_value();
         }
@@ -65,130 +55,61 @@ struct QueryDefinition
     }
 };
 
-
-}
-
+} // namespace ECS
 
 namespace std
 {
 
-
-template<>
-struct hash<ECS::QueryDefinition>
+template <> struct hash<ECS::QueryDefinition>
 {
     [[nodiscard]]
     auto operator()(
         const ECS::QueryDefinition& definition
-    ) const noexcept
-        -> std::size_t
+    ) const noexcept -> std::size_t
     {
-        const auto required =
-            std::hash<ECS::ComponentMask>{}(
-                definition.required
-            );
+        const auto required = std::hash<ECS::ComponentMask>{}(definition.required);
 
+        const auto excluded = std::hash<ECS::ComponentMask>{}(definition.excluded);
 
-        const auto excluded =
-            std::hash<ECS::ComponentMask>{}(
-                definition.excluded
-            );
+        const auto optional = std::hash<ECS::ComponentMask>{}(definition.optional);
 
+        auto result = required ^ (excluded + 0x9e3779b9 + (required << 6) + (required >> 2));
 
-        const auto optional =
-            std::hash<ECS::ComponentMask>{}(
-                definition.optional
-            );
-
-
-        auto result =
-            required
-            ^ (
-                excluded
-                + 0x9e3779b9
-                + (required << 6)
-                + (required >> 2)
-            );
-
-
-        result ^=
-            optional
-            + 0x9e3779b9
-            + (result << 6)
-            + (result >> 2);
-
+        result ^= optional + 0x9e3779b9 + (result << 6) + (result >> 2);
 
         if (definition.layer.has_value())
         {
-            const auto layer =
-                std::hash<ECS::LayerID>{}(
-                    *definition.layer
-                );
+            const auto layer = std::hash<ECS::LayerID>{}(*definition.layer);
 
-
-            result ^=
-                layer
-                + 0x9e3779b9
-                + (result << 6)
-                + (result >> 2);
+            result ^= layer + 0x9e3779b9 + (result << 6) + (result >> 2);
         }
-
 
         if (definition.scene.has_value())
         {
-            const auto scene =
-                std::hash<ECS::SceneHandle>{}(
-                    *definition.scene
-                );
+            const auto scene = std::hash<ECS::SceneHandle>{}(*definition.scene);
 
-
-            result ^=
-                scene
-                + 0x9e3779b9
-                + (result << 6)
-                + (result >> 2);
+            result ^= scene + 0x9e3779b9 + (result << 6) + (result >> 2);
         }
 
+        const auto relationship = std::hash<std::underlying_type_t<ECS::QueryRelationshipFilter>>{}(
+            static_cast<std::underlying_type_t<ECS::QueryRelationshipFilter>>(
+                definition.relationship
+            )
+        );
 
-        const auto relationship =
-            std::hash<std::underlying_type_t<
-                ECS::QueryRelationshipFilter
-            >>{}(
-                static_cast<
-                    std::underlying_type_t<
-                        ECS::QueryRelationshipFilter
-                    >
-                >(
-                    definition.relationship
-                )
-            );
-
-
-        result ^=
-            relationship
-            + 0x9e3779b9
-            + (result << 6)
-            + (result >> 2);
-
+        result ^= relationship + 0x9e3779b9 + (result << 6) + (result >> 2);
 
         if (definition.parent.has_value())
         {
-            const auto parent =
-                std::hash<ECS::Entity>{}(
-                    *definition.parent
-                );
+            const auto parent = std::hash<ECS::Entity>{}(*definition.parent);
 
-
-            result ^=
-                parent
-                + 0x9e3779b9
-                + (result << 6)
-                + (result >> 2);
+            result ^= parent + 0x9e3779b9 + (result << 6) + (result >> 2);
         }
-
 
         return result;
     }
 };
 
+} // namespace std
 
-}
+#endif // ECS_QUERY_QUERYDEFINITION_HPP

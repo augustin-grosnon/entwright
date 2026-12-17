@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ECS_QUERY_QUERYITERATOR_HPP
+#define ECS_QUERY_QUERYITERATOR_HPP
 
 #include "ECS/Component/Component.hpp"
 #include "ECS/Core/TypeRegistry.hpp"
@@ -9,46 +10,29 @@
 #include <cstddef>
 #include <tuple>
 
-
 namespace ECS
 {
 
+template <typename RequiredTuple, typename OptionalTuple> class QueryIterator;
 
-template<typename RequiredTuple, typename OptionalTuple>
-class QueryIterator;
-
-
-template<Component... Required, Component... Optional>
-class QueryIterator<
-    std::tuple<Required...>,
-    std::tuple<Optional...>
->
+template <Component... Required, Component... Optional>
+class QueryIterator<std::tuple<Required...>, std::tuple<Optional...>>
 {
 public:
 
-    using Value =
-        std::tuple<
-            Required&...,
-            Optional*...
-        >;
-
+    using Value = std::tuple<Required&..., Optional*...>;
 
     QueryIterator(
-        QueryAccess& access,
-        const QueryContext& context,
-        std::size_t index
+        QueryAccess& access, const QueryContext& context, std::size_t index
     )
-        :
-        access_(access),
-        context_(context),
-        index_(index)
+        : access_(access)
+        , context_(context)
+        , index_(index)
     {
         skipInvalid();
     }
 
-
-    auto operator++()
-        -> QueryIterator&
+    auto operator++() -> QueryIterator&
     {
         ++index_;
 
@@ -57,99 +41,60 @@ public:
         return *this;
     }
 
-
     [[nodiscard]]
-    auto operator*()
-        -> Value
+    auto operator*() -> Value
     {
-        const auto entity =
-            context_.storage->entities()[index_];
+        const auto entity = context_.storage->entities()[index_];
 
-
-        return {
-            access_.get<Required>(entity)...,
-            getOptional<Optional>(entity)...
-        };
+        return {access_.get<Required>(entity)..., getOptional<Optional>(entity)...};
     }
-
 
     [[nodiscard]]
     auto operator==(
         const QueryIterator& other
     ) const -> bool
     {
-        return
-            index_ == other.index_
-            &&
-            context_.storage == other.context_.storage
-            &&
-            context_.plan == other.context_.plan;
+        return index_ == other.index_ && context_.storage == other.context_.storage &&
+               context_.plan == other.context_.plan;
     }
-
 
 private:
 
-    template<Component Component>
+    template <Component Component>
     [[nodiscard]]
     auto getOptional(
         Entity entity
     ) -> Component*
     {
-        if (
-            !access_.signature(entity).test(
-                TypeRegistry::id<Component>()
-            )
-        )
+        if (!access_.signature(entity).test(TypeRegistry::id<Component>()))
         {
             return nullptr;
         }
 
-
-        return &access_.get<Component>(
-            entity
-        );
+        return &access_.get<Component>(entity);
     }
 
-
-    auto skipInvalid()
-        -> void
+    auto skipInvalid() -> void
     {
-        if (
-            context_.storage == nullptr
-            ||
-            context_.plan == nullptr
-        )
+        if (context_.storage == nullptr || context_.plan == nullptr)
         {
             return;
         }
 
-
-        const auto& entities =
-            context_.storage->entities();
-
+        const auto& entities = context_.storage->entities();
 
         while (index_ < entities.size())
         {
-            const auto entity =
-                entities[index_];
+            const auto entity = entities[index_];
 
-
-            if (
-                context_.plan->matches(
-                    access_,
-                    entity,
-                    access_.signature(entity)
-                )
-            )
+            if (context_.plan->matches(access_, entity, access_.signature(entity)))
             {
                 return;
             }
 
-
             ++index_;
         }
     }
-
 
     QueryAccess& access_;
 
@@ -158,5 +103,6 @@ private:
     std::size_t index_;
 };
 
+} // namespace ECS
 
-}
+#endif // ECS_QUERY_QUERYITERATOR_HPP

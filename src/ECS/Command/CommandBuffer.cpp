@@ -1,52 +1,39 @@
 #include "ECS/Command/CommandBuffer.hpp"
+
 #include "ECS/World/World.hpp"
 
 #include <cstddef>
 
-
 namespace ECS
 {
-
 
 auto CommandBuffer::execute(
     World& world
 ) -> void
 {
-    const auto count =
-        commands_.size();
-
+    const auto count = commands_.size();
 
     for (std::size_t index = 0; index < count; ++index)
     {
-        commands_[index](
-            world
-        );
+        commands_[index](world);
     }
-
 
     commands_.clear();
 }
 
-
-auto CommandBuffer::clear()
-    -> void
+auto CommandBuffer::clear() -> void
 {
     commands_.clear();
 }
 
-
-auto CommandBuffer::empty() const
-    -> bool
+auto CommandBuffer::empty() const -> bool
 {
     return commands_.empty();
 }
 
-
-auto CommandBuffer::size() const
-    -> std::size_t
+auto CommandBuffer::size() const -> std::size_t
 {
     return commands_.size();
 }
 
-
-}
+} // namespace ECS

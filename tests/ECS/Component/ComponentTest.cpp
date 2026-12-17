@@ -2,10 +2,8 @@
 
 #include <gtest/gtest.h>
 
-
 namespace
 {
-
 
 struct Position
 {
@@ -13,73 +11,45 @@ struct Position
     float y;
 };
 
-
 struct Velocity
 {
     float x;
     float y;
 };
 
-
 TEST(
-    TypeRegistryTest,
-    SameTypeAlwaysHasSameID
+    TypeRegistryTest, SameTypeAlwaysHasSameID
 )
 {
-    const auto first =
-        ECS::TypeRegistry::id<Position>();
+    const auto first = ECS::TypeRegistry::id<Position>();
 
-    const auto second =
-        ECS::TypeRegistry::id<Position>();
+    const auto second = ECS::TypeRegistry::id<Position>();
 
-    EXPECT_EQ(
-        first,
-        second
-    );
+    EXPECT_EQ(first, second);
 }
-
 
 TEST(
-    TypeRegistryTest,
-    DifferentTypesHaveDifferentIDs
+    TypeRegistryTest, DifferentTypesHaveDifferentIDs
 )
 {
-    const auto position =
-        ECS::TypeRegistry::id<Position>();
+    const auto position = ECS::TypeRegistry::id<Position>();
 
-    const auto velocity =
-        ECS::TypeRegistry::id<Velocity>();
+    const auto velocity = ECS::TypeRegistry::id<Velocity>();
 
-    EXPECT_NE(
-        position,
-        velocity
-    );
+    EXPECT_NE(position, velocity);
 }
-
 
 TEST(
-    TypeRegistryTest,
-    TypeInfoMatchesRegisteredType
+    TypeRegistryTest, TypeInfoMatchesRegisteredType
 )
 {
-    const auto& info =
-        ECS::TypeRegistry::info<Position>();
+    const auto& info = ECS::TypeRegistry::info<Position>();
 
-    EXPECT_EQ(
-        info.id,
-        ECS::TypeRegistry::id<Position>()
-    );
+    EXPECT_EQ(info.id, ECS::TypeRegistry::id<Position>());
 
-    EXPECT_EQ(
-        info.size,
-        sizeof(Position)
-    );
+    EXPECT_EQ(info.size, sizeof(Position));
 
-    EXPECT_EQ(
-        info.alignment,
-        alignof(Position)
-    );
+    EXPECT_EQ(info.alignment, alignof(Position));
 }
 
-
-}
+} // namespace
