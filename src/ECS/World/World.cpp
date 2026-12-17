@@ -4,6 +4,7 @@
 #include "ECS/Core/ComponentMask.hpp"
 #include "ECS/Core/TypeID.hpp"
 #include "ECS/Entity/Entity.hpp"
+#include "ECS/Entity/EntityRef.hpp"
 #include "ECS/Relationship/RelationshipManager.hpp"
 #include "ECS/Scene/Layer.hpp"
 #include "ECS/Scene/SceneHandle.hpp"
@@ -53,6 +54,14 @@ auto World::destroy(
     storages_.removeEntity(entity);
 
     entities_.destroy(entity);
+}
+
+[[nodiscard]]
+auto World::getEntityRef(
+    Entity entity
+) -> EntityRef
+{
+    return EntityRef{.entity = entity, .world = *this};
 }
 
 [[nodiscard]]

@@ -37,6 +37,8 @@ namespace ECS
 
 class CommandBuffer;
 
+struct EntityRef;
+
 class Scheduler;
 
 class SystemContext;
@@ -64,6 +66,9 @@ public:
     auto isValid(Entity entity) const -> bool override;
 
     auto destroy(Entity entity) -> void;
+
+    [[nodiscard]]
+    auto getEntityRef(Entity entity) -> EntityRef;
 
     template <Component Component>
     auto add(

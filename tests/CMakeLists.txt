@@ -84,6 +84,11 @@ ecs_add_test(
 )
 
 ecs_add_test(
+    ECSEntityRefTest
+    ECS/Entity/EntityRefTest.cpp
+)
+
+ecs_add_test(
     ECSComponentTest
     ECS/Component/ComponentTest.cpp
 )
