@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
-#include <type_traits>
 
 namespace ECS
 {
@@ -67,46 +66,31 @@ template <> struct hash<ECS::QueryDefinition>
         const ECS::QueryDefinition& definition
     ) const noexcept -> std::size_t
     {
-        const auto required = std::hash<ECS::ComponentMask>{}(definition.required);
+        auto result = std::hash<ECS::ComponentMask>{}(definition.required);
 
-        const auto excluded = std::hash<ECS::ComponentMask>{}(definition.excluded);
+        combine(result, definition.excluded);
 
-        const auto optional = std::hash<ECS::ComponentMask>{}(definition.optional);
+        combine(result, definition.optional);
 
-        auto result = required ^ (excluded + 0x9e3779b9 + (required << 6) + (required >> 2));
+        combine(result, definition.layer);
 
-        result ^= optional + 0x9e3779b9 + (result << 6) + (result >> 2);
+        combine(result, definition.scene);
 
-        if (definition.layer.has_value())
-        {
-            const auto layer = std::hash<ECS::LayerID>{}(*definition.layer);
+        combine(result, definition.relationship);
 
-            result ^= layer + 0x9e3779b9 + (result << 6) + (result >> 2);
-        }
-
-        if (definition.scene.has_value())
-        {
-            const auto scene = std::hash<ECS::SceneHandle>{}(*definition.scene);
-
-            result ^= scene + 0x9e3779b9 + (result << 6) + (result >> 2);
-        }
-
-        const auto relationship = std::hash<std::underlying_type_t<ECS::QueryRelationshipFilter>>{}(
-            static_cast<std::underlying_type_t<ECS::QueryRelationshipFilter>>(
-                definition.relationship
-            )
-        );
-
-        result ^= relationship + 0x9e3779b9 + (result << 6) + (result >> 2);
-
-        if (definition.parent.has_value())
-        {
-            const auto parent = std::hash<ECS::Entity>{}(*definition.parent);
-
-            result ^= parent + 0x9e3779b9 + (result << 6) + (result >> 2);
-        }
+        combine(result, definition.parent);
 
         return result;
+    }
+
+private:
+
+    template <typename T>
+    static auto combine(
+        std::size_t& seed, const T& value
+    ) noexcept -> void
+    {
+        seed ^= std::hash<T>{}(value) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
     }
 };
 
